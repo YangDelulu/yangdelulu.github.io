@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import PageNavigation from '../components/PageNavigation'
 import QRCode from 'qrcode'
 import './QrGenerator.css'
 
@@ -64,8 +64,8 @@ export default function QrGenerator() {
   }
 
   return (
-    <div className="qr-page">
-      <Link to="/" className="back-link">&larr; Home</Link>
+    <div className="tool-page qr-page">
+      <PageNavigation section="Small tools" />
 
       <h1 className="qr-title">QR Code Generator</h1>
       <p className="qr-desc">Type text or paste a URL, get a QR code instantly.</p>

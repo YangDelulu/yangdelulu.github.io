@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import PageNavigation from '../components/PageNavigation'
 import './UnitConverter.css'
 
 interface Unit {
@@ -32,7 +32,7 @@ const categories: Record<string, Unit[]> = {
     ratio('Nautical Mile', 'nmi', 1852),
     ratio('Astronomical Unit', 'AU', 1.495978707e11),
     ratio('Light-Year', 'ly', 9.4607304725808e15),
-    ratio('Parsec', 'pc', 3.0856775814913673e16),
+    ratio('Parsec', 'pc', 3.085677581491367e16),
     ratio('Planck Length', 'ℓP', 1.616255e-35),
     ratio('Fermi', 'fm', 1e-15),
   ],
@@ -272,11 +272,11 @@ export default function UnitConverter() {
   const [category, setCategory] = useState(categoryNames[0])
   const [fromUnit, setFromUnit] = useState(0)
   const [inputValue, setInputValue] = useState('1')
-  const [cascade, setCascade] = useState(false)
+  const [cascade, setCascade] = useState(true)
 
   const units = categories[category]
   const parsed = parseFloat(inputValue)
-  const hasValue = inputValue !== '' && !isNaN(parsed)
+  const hasValue = inputValue !== '' && Number.isFinite(parsed)
 
   const results = useMemo(() => {
     if (!hasValue) return []
@@ -293,7 +293,7 @@ export default function UnitConverter() {
     })
     if (cascade) list.sort((a, b) => b.value - a.value)
     return list
-  }, [category, fromUnit, parsed, hasValue, units, cascade])
+  }, [fromUnit, parsed, hasValue, units, cascade])
 
   const switchCategory = (cat: string) => {
     setCategory(cat)
@@ -302,8 +302,8 @@ export default function UnitConverter() {
   }
 
   return (
-    <div className="uc-page">
-      <Link to="/" className="back-link">&larr; Home</Link>
+    <div className="tool-page uc-page">
+      <PageNavigation section="Small tools" />
 
       <h1 className="uc-title">Unit Converter</h1>
       <p className="uc-desc">Convert between units across {categoryNames.length} categories.</p>
@@ -336,7 +336,7 @@ export default function UnitConverter() {
           onChange={(e) => setFromUnit(Number(e.target.value))}
         >
           {units.map((u, i) => (
-            <option key={i} value={i}>{u.name} ({u.symbol})</option>
+            <option key={u.name} value={i}>{u.name} ({u.symbol})</option>
           ))}
         </select>
       </div>
@@ -353,8 +353,8 @@ export default function UnitConverter() {
       {/* Results */}
       {hasValue && (
         <div className="uc-results">
-          {results.map(({ unit, value, isSelf, smartPrefix }, i) => (
-            <div key={i} className={`uc-result ${isSelf ? 'uc-result--self' : ''}`}>
+          {results.map(({ unit, value, isSelf, smartPrefix }) => (
+            <div key={unit.name} className={`uc-result ${isSelf ? 'uc-result--self' : ''}`}>
               <span className="uc-result-value">{formatNumber(value)}</span>
               <span className="uc-result-unit">{unit.symbol}</span>
               <span className="uc-result-name">{unit.name}</span>

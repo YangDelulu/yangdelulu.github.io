@@ -1,22 +1,4 @@
 /* Unit Converter page */
-.uc-page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-}
-
-.uc-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #f4f4f5;
-  margin-bottom: 0.35rem;
-}
-
-.uc-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
 
 /* Category pills */
 .uc-categories {
@@ -58,10 +40,11 @@
 
 .uc-input {
   flex: 1;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 1.1rem;
   padding: 0.6rem 0.85rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text);
@@ -76,7 +59,7 @@
   font-family: var(--font);
   font-size: 0.9rem;
   padding: 0.6rem 0.85rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text);
@@ -116,7 +99,9 @@
 }
 
 .uc-result {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 5.5rem minmax(0, 1fr) minmax(0, 1fr);
+  border-left: 3px solid transparent;
   align-items: baseline;
   gap: 0.6rem;
   padding: 0.5rem 0.75rem;
@@ -130,15 +115,16 @@
 }
 
 .uc-result--self {
-  border-left: 3px solid var(--accent);
+  border-left-color: var(--accent);
 }
 
 .uc-result-value {
   font-family: var(--font-mono);
   font-size: 0.95rem;
   font-weight: 600;
-  color: #f4f4f5;
-  min-width: 180px;
+  color: var(--text-strong);
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: right;
 }
 
@@ -146,13 +132,15 @@
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--accent);
-  min-width: 60px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .uc-result-name {
   font-size: 0.82rem;
   color: var(--text-muted);
-  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .uc-result-smart {
@@ -160,15 +148,13 @@
   font-size: 0.78rem;
   color: var(--accent);
   opacity: 0.75;
-  margin-left: auto;
-  white-space: nowrap;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* Responsive */
 @media (max-width: 600px) {
-  .uc-page {
-    padding: 1.5rem 1rem;
-  }
 
   .uc-input-row {
     flex-direction: column;
@@ -179,7 +165,13 @@
   }
 
   .uc-result-value {
-    min-width: 120px;
+    min-width: 0;
     font-size: 0.85rem;
+    text-align: left;
+    overflow-wrap: anywhere;
   }
+
+  .uc-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.6rem; }
+  .uc-result-unit { min-width: 0; text-align: right; }
+  .uc-result-smart { white-space: normal; text-align: right; overflow-wrap: anywhere; }
 }

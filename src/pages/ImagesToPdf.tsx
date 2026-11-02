@@ -1,6 +1,5 @@
-import { useState, useCallback, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { jsPDF } from 'jspdf'
+import { useState, useCallback, useRef, useEffect } from 'react'
+import PageNavigation from '../components/PageNavigation'
 import './ImagesToPdf.css'
 
 interface ImageEntry {
@@ -16,17 +15,28 @@ export default function ImagesToPdf() {
   const [images, setImages] = useState<ImageEntry[]>([])
   const [pageSize, setPageSize] = useState<'a4' | 'letter' | 'fit'>('a4')
   const [generating, setGenerating] = useState(false)
+  const [error, setError] = useState('')
+  const busyRef = useRef(false)
+  const urls = useRef(new Set<string>())
+  useEffect(() => {
+    const ownedUrls = urls.current
+    return () => { ownedUrls.forEach((url) => URL.revokeObjectURL(url)); ownedUrls.clear() }
+  }, [])
   const dragItem = useRef<number | null>(null)
   const dragOver = useRef<number | null>(null)
 
   const addFiles = useCallback((files: FileList | File[]) => {
+    if (busyRef.current) return
+    setError('')
     const newEntries: ImageEntry[] = []
     for (const file of Array.from(files)) {
       if (!file.type.startsWith('image/')) continue
+      const url = URL.createObjectURL(file)
+      urls.current.add(url)
       newEntries.push({
         id: `img-${nextId++}`,
         file,
-        url: URL.createObjectURL(file),
+        url,
         rotation: 0,
       })
     }
@@ -44,14 +54,14 @@ export default function ImagesToPdf() {
   }
 
   const removeImage = (id: string) => {
-    setImages((prev) => {
-      const entry = prev.find((e) => e.id === id)
-      if (entry) URL.revokeObjectURL(entry.url)
-      return prev.filter((e) => e.id !== id)
-    })
+    if (busyRef.current) return
+    const entry = images.find((e) => e.id === id)
+    if (entry) { URL.revokeObjectURL(entry.url); urls.current.delete(entry.url) }
+    setImages((prev) => prev.filter((e) => e.id !== id))
   }
 
   const rotateImage = (id: string) => {
+    if (busyRef.current) return
     setImages((prev) =>
       prev.map((e) => (e.id === id ? { ...e, rotation: (e.rotation + 90) % 360 } : e))
     )
@@ -66,9 +76,12 @@ export default function ImagesToPdf() {
   }
 
   const handleDragEnd = () => {
+    if (busyRef.current) return
     if (dragItem.current === null || dragOver.current === null) return
     const from = dragItem.current
     const to = dragOver.current
+    dragItem.current = null
+    dragOver.current = null
     if (from === to) return
     setImages((prev) => {
       const copy = [...prev]
@@ -106,24 +119,23 @@ export default function ImagesToPdf() {
   }
 
   const generate = async () => {
-    if (images.length === 0) return
+    if (images.length === 0 || busyRef.current) return
+    busyRef.current = true
     setGenerating(true)
+    setError('')
 
     try {
+      const { jsPDF, createImagePdf, addImagePage } = await import('../lib/imagePdf')
       if (pageSize === 'fit') {
         const firstImg = await loadImg(images[0].url)
         const firstCanvas = flattenImg(firstImg, images[0].rotation)
-        const pdf = new jsPDF({
-          unit: 'px',
-          format: [firstCanvas.width, firstCanvas.height],
-          hotfixes: ['px_scaling'],
-        })
+        const pdf = createImagePdf(firstCanvas.width, firstCanvas.height)
         pdf.addImage(firstCanvas, 'JPEG', 0, 0, firstCanvas.width, firstCanvas.height)
 
         for (let i = 1; i < images.length; i++) {
           const img = await loadImg(images[i].url)
           const canvas = flattenImg(img, images[i].rotation)
-          pdf.addPage([canvas.width, canvas.height])
+          addImagePage(pdf, canvas.width, canvas.height)
           pdf.addImage(canvas, 'JPEG', 0, 0, canvas.width, canvas.height)
         }
         pdf.save('images.pdf')
@@ -151,19 +163,24 @@ export default function ImagesToPdf() {
         }
         pdf.save('images.pdf')
       }
+    } catch {
+      setError('Could not create the PDF. Remove any unreadable images and try again.')
     } finally {
+      busyRef.current = false
       setGenerating(false)
     }
   }
 
   return (
-    <div className="i2p-page">
-      <Link to="/" className="back-link">&larr; Home</Link>
+    <div className="tool-page i2p-page">
+      <PageNavigation section="Small tools" />
 
       <h1 className="i2p-title">Images to PDF</h1>
       <p className="i2p-desc">
         Combine multiple images into a single PDF. Drag to reorder.
       </p>
+
+      {error && <p className="tool-error" role="alert">{error}</p>}
 
       {/* Drop zone */}
       <div
@@ -175,6 +192,7 @@ export default function ImagesToPdf() {
           type="file"
           accept="image/*"
           multiple
+          disabled={generating}
           onChange={handleFile}
           className="i2p-file-input"
           id="i2p-upload"
@@ -192,7 +210,7 @@ export default function ImagesToPdf() {
               <div
                 key={entry.id}
                 className="i2p-item"
-                draggable
+                draggable={!generating}
                 onDragStart={() => handleDragStart(idx)}
                 onDragEnter={() => handleDragEnter(idx)}
                 onDragEnd={handleDragEnd}
@@ -209,6 +227,7 @@ export default function ImagesToPdf() {
                 <button
                   className="i2p-item-rotate"
                   onClick={() => rotateImage(entry.id)}
+                  disabled={generating}
                   aria-label="Rotate"
                   title="Rotate 90°"
                 >
@@ -217,6 +236,7 @@ export default function ImagesToPdf() {
                 <button
                   className="i2p-item-remove"
                   onClick={() => removeImage(entry.id)}
+                  disabled={generating}
                   aria-label="Remove"
                 >
                   &times;
@@ -231,6 +251,7 @@ export default function ImagesToPdf() {
               <label htmlFor="pageSize">Page size</label>
               <select
                 id="pageSize"
+                disabled={generating}
                 value={pageSize}
                 onChange={(e) => setPageSize(e.target.value as 'a4' | 'letter' | 'fit')}
               >
@@ -241,7 +262,7 @@ export default function ImagesToPdf() {
             </div>
             <button
               className="i2p-generate"
-              onClick={generate}
+              onClick={() => { void generate() }}
               disabled={generating}
             >
               {generating ? 'Generating...' : `Create PDF (${images.length} image${images.length !== 1 ? 's' : ''})`}

@@ -14,3 +14,17 @@ dist
 .idea
 .DS_Store
 *.sw?
+
+# Local goals, recovery evidence, and development tools
+/GOALS.md
+/REFACTOR.md
+/.recovery/
+/.tools/
+/.npm-cache/
+/test-results/
+/playwright-report/
+
+# Local handoff notes and directory guides
+/.context/
+DIRECTORY.md
+__pycache__/

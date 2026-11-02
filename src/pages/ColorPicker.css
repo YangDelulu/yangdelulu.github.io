@@ -1,28 +1,10 @@
 /* Color Picker page */
-.cp-page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-}
-
-.cp-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #f4f4f5;
-  margin-bottom: 0.35rem;
-}
-
-.cp-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
 
 /* Drop zone */
 .cp-dropzone {
   position: relative;
   border: 2px dashed var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 2.5rem 1.5rem;
   text-align: center;
   transition: border-color 0.2s;
@@ -53,7 +35,7 @@
   gap: 0.75rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 0.6rem 1rem;
   margin-bottom: 1rem;
 }
@@ -69,7 +51,7 @@
 .cp-hex {
   font-family: var(--font-mono);
   font-size: 0.9rem;
-  color: #f4f4f5;
+  color: var(--text-strong);
   font-weight: 500;
 }
 
@@ -91,7 +73,7 @@
   max-width: 100%;
   height: auto;
   display: block;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 /* Zoom lens */
@@ -99,7 +81,7 @@
   position: absolute;
   pointer-events: none;
   z-index: 10;
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
   border: 2px solid var(--border);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
@@ -143,7 +125,7 @@
   gap: 0.75rem;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 0.6rem 0.75rem;
 }
 
@@ -167,7 +149,7 @@
   border: none;
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: #f4f4f5;
+  color: var(--text-strong);
   cursor: pointer;
   text-align: left;
   padding: 0.1rem 0.3rem;
@@ -207,7 +189,4 @@
 
 /* Responsive */
 @media (max-width: 600px) {
-  .cp-page {
-    padding: 1.5rem 1rem;
-  }
 }

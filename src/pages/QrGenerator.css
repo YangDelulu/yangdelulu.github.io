@@ -1,22 +1,4 @@
 /* QR Code Generator */
-.qr-page {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-}
-
-.qr-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #f4f4f5;
-  margin-bottom: 0.35rem;
-}
-
-.qr-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
 
 /* Two-column layout */
 .qr-layout {
@@ -37,7 +19,7 @@
   font-family: var(--font-mono);
   font-size: 0.9rem;
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text);
@@ -120,7 +102,7 @@
   border: none;
   border-radius: 6px;
   background: var(--accent);
-  color: #0f0f0f;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -149,7 +131,7 @@
   justify-content: center;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 1.5rem;
   min-width: 200px;
   min-height: 200px;
@@ -170,9 +152,6 @@
 
 /* Responsive */
 @media (max-width: 600px) {
-  .qr-page {
-    padding: 1.5rem 1rem;
-  }
 
   .qr-layout {
     grid-template-columns: 1fr;

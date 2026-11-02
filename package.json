@@ -8,9 +8,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "data:dota": "python3 scripts/refresh-dota.py",
+    "data:deadlock": "python3 scripts/refresh-deadlock.py",
+    "data:deadlock-art": "python3 scripts/refresh-deadlock-art.py",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "pretest": "npm run build",
+    "test": "playwright test"
   },
   "dependencies": {
     "jspdf": "^4.2.1",
@@ -21,8 +26,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
-    "@types/qrcode": "^1.5.6",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^24.6.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.4",
@@ -33,7 +39,6 @@
     "eslint-plugin-react-x": "^2.2.3",
     "gh-pages": "^6.3.0",
     "globals": "^16.4.0",
-    "sharp": "^0.34.5",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.45.0",
     "vite": "npm:rolldown-vite@7.1.14"

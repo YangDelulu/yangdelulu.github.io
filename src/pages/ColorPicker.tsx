@@ -1,5 +1,6 @@
-import { useState, useRef, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useRef, useEffect } from 'react'
+import PageNavigation from '../components/PageNavigation'
+import { useImageUpload } from '../hooks/useImageUpload'
 import './ColorPicker.css'
 
 interface SavedColor {
@@ -21,25 +22,22 @@ export default function ColorPicker() {
   const ZOOM = 8 // how many pixels to show across the lens
   const PIXEL_SIZE = LENS_SIZE / ZOOM
 
-  const loadImage = useCallback((file: File) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = canvasRef.current!
-      canvas.width = img.width
-      canvas.height = img.height
-      const ctx = canvas.getContext('2d')!
-      ctx.drawImage(img, 0, 0)
-      setHasImage(true)
-      setHoveredColor(null)
-      setCursorPos(null)
-      setSavedColors([])
-    }
-    img.src = URL.createObjectURL(file)
-  }, [])
+  const { loadImage, error, setError } = useImageUpload((img) => {
+    const canvas = canvasRef.current!
+    canvas.width = img.width
+    canvas.height = img.height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(img, 0, 0)
+    setHasImage(true)
+    setHoveredColor(null)
+    setCursorPos(null)
+    setSavedColors([])
+  })
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) loadImage(file)
+    e.target.value = ''
   }
 
   const handleDrop = (e: React.DragEvent) => {
@@ -52,8 +50,8 @@ export default function ColorPicker() {
     const rect = canvas.getBoundingClientRect()
     const scaleX = canvas.width / rect.width
     const scaleY = canvas.height / rect.height
-    const px = Math.floor((clientX - rect.left) * scaleX)
-    const py = Math.floor((clientY - rect.top) * scaleY)
+    const px = Math.max(0, Math.min(canvas.width - 1, Math.floor((clientX - rect.left) * scaleX)))
+    const py = Math.max(0, Math.min(canvas.height - 1, Math.floor((clientY - rect.top) * scaleY)))
     const ctx = canvas.getContext('2d')!
     const pixel = ctx.getImageData(px, py, 1, 1).data
     return { r: pixel[0], g: pixel[1], b: pixel[2], px, py }
@@ -144,10 +142,19 @@ export default function ColorPicker() {
     setCursorPos(null)
   }
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text)
-    setCopied(text)
-    setTimeout(() => setCopied(null), 1200)
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current) }, [])
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setError('')
+      setCopied(text)
+      if (copyTimer.current) clearTimeout(copyTimer.current)
+      copyTimer.current = setTimeout(() => setCopied(null), 1200)
+    } catch {
+      setCopied(null)
+      setError('Could not copy. Please copy the displayed color manually.')
+    }
   }
 
   const removeColor = (hex: string) => {
@@ -155,13 +162,15 @@ export default function ColorPicker() {
   }
 
   return (
-    <div className="cp-page">
-      <Link to="/" className="back-link">&larr; Home</Link>
+    <div className="tool-page cp-page">
+      <PageNavigation section="Small tools" />
 
       <h1 className="cp-title">Color Picker</h1>
       <p className="cp-desc">
         Upload an image and hover to inspect pixel colors. Click to save colors to your palette.
       </p>
+
+      {error && <p className="tool-error" role="alert">{error}</p>}
 
       {/* Drop zone */}
       <div
@@ -231,14 +240,14 @@ export default function ColorPicker() {
                 <div className="cp-palette-info">
                   <button
                     className={`cp-palette-value ${copied === color.hex ? 'cp-palette-value--copied' : ''}`}
-                    onClick={() => copyToClipboard(color.hex)}
+                    onClick={() => { void copyToClipboard(color.hex) }}
                     title="Copy hex"
                   >
                     {copied === color.hex ? 'Copied!' : color.hex}
                   </button>
                   <button
                     className={`cp-palette-value cp-palette-value--rgb ${copied === color.rgb ? 'cp-palette-value--copied' : ''}`}
-                    onClick={() => copyToClipboard(color.rgb)}
+                    onClick={() => { void copyToClipboard(color.rgb) }}
                     title="Copy rgb"
                   >
                     {copied === color.rgb ? 'Copied!' : color.rgb}

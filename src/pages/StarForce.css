@@ -1,27 +1,9 @@
 /* Star Force Simulator */
-.sf-page {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-}
-
-.sf-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #f4f4f5;
-  margin-bottom: 0.35rem;
-}
-
-.sf-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
 
 /* Two-column layout */
 .sf-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   height: 580px;
 }
@@ -30,12 +12,13 @@
 .sf-controls {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 1.25rem;
 }
 
 .sf-input-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem;
   margin-bottom: 1rem;
@@ -98,6 +81,7 @@
 
 .sf-select-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
@@ -192,7 +176,7 @@
   border: none;
   border-radius: 6px;
   background: var(--accent);
-  color: #0f0f0f;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -229,7 +213,7 @@
   border: none;
   border-radius: 6px;
   background: #f87171;
-  color: #0f0f0f;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -253,7 +237,7 @@
   min-width: 100px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 0.75rem;
   text-align: center;
 }
@@ -272,7 +256,7 @@
   font-family: var(--font-mono);
   font-size: 1.25rem;
   font-weight: 600;
-  color: #f4f4f5;
+  color: var(--text-strong);
 }
 
 .sf-stat--success .sf-stat-value {
@@ -280,7 +264,7 @@
 }
 
 .sf-stat--maintain .sf-stat-value {
-  color: #a1a1aa;
+  color: var(--text-muted);
 }
 
 .sf-stat--destroyed .sf-stat-value {
@@ -303,7 +287,7 @@
 .sf-log {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -324,7 +308,6 @@
 .sf-log-scroll {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -349,7 +332,7 @@
 }
 
 .sf-log-stars {
-  color: #f4f4f5;
+  color: var(--text-strong);
   min-width: 35px;
 }
 
@@ -368,7 +351,7 @@
 }
 
 .sf-log-entry--maintain .sf-log-result {
-  color: #a1a1aa;
+  color: var(--text-muted);
 }
 
 .sf-log-entry--destroyed .sf-log-result {
@@ -381,12 +364,9 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .sf-page {
-    padding: 1.5rem 1rem;
-  }
 
   .sf-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sf-layout {

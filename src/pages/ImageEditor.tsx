@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import PageNavigation from '../components/PageNavigation'
+import { useImageUpload } from '../hooks/useImageUpload'
 import './ImageEditor.css'
 
 interface CropRect {
@@ -35,17 +36,13 @@ export default function ImageEditor() {
   const fileRef = useRef<HTMLInputElement>(null)
   const previewImgRef = useRef<HTMLImageElement>(null)
 
-  const loadImage = useCallback((file: File) => {
+  const { loadImage, error, setError, clearImage } = useImageUpload((img, file) => {
     setFileName(file.name)
-    const img = new Image()
-    img.onload = () => {
-      setImage(img)
-      setOutW(img.naturalWidth)
-      setOutH(img.naturalHeight)
-      setCrop({ x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight })
-    }
-    img.src = URL.createObjectURL(file)
-  }, [])
+    setImage(img)
+    setOutW(img.naturalWidth)
+    setOutH(img.naturalHeight)
+    setCrop({ x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight })
+  })
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -56,6 +53,7 @@ export default function ImageEditor() {
   const handleFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) loadImage(file)
+    e.target.value = ''
   }, [loadImage])
 
   // Source dimensions from crop
@@ -73,24 +71,24 @@ export default function ImageEditor() {
   const handleOutW = (val: string) => {
     const w = Math.max(1, parseInt(val) || 1)
     setOutW(w)
-    if (lockAspect) setOutH(Math.round(w / aspectRatio))
+    if (lockAspect) setOutH(Math.max(1, Math.round(w / aspectRatio)))
   }
 
   const handleOutH = (val: string) => {
     const h = Math.max(1, parseInt(val) || 1)
     setOutH(h)
-    if (lockAspect) setOutW(Math.round(h * aspectRatio))
+    if (lockAspect) setOutW(Math.max(1, Math.round(h * aspectRatio)))
   }
 
   const handlePercentResize = (pct: number) => {
-    const w = Math.round(crop.w * pct / 100)
-    const h = Math.round(crop.h * pct / 100)
+    const w = Math.max(1, Math.round(crop.w * pct / 100))
+    const h = Math.max(1, Math.round(crop.h * pct / 100))
     setOutW(w)
     setOutH(h)
   }
 
   // Crop drag handlers
-  const handleCropMouseDown = (type: 'move' | 'tl' | 'tr' | 'bl' | 'br', e: React.MouseEvent) => {
+  const handleCropMouseDown = (type: 'move' | 'tl' | 'tr' | 'bl' | 'br', e: React.PointerEvent) => {
     e.preventDefault()
     e.stopPropagation()
     dragRef.current = {
@@ -102,7 +100,7 @@ export default function ImageEditor() {
   }
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e: PointerEvent) => {
       const drag = dragRef.current
       if (!drag || !image) return
 
@@ -123,20 +121,20 @@ export default function ImageEditor() {
       } else {
         let { x, y, w, h } = startCrop
         if (drag.type === 'tl' || drag.type === 'bl') {
-          const newX = Math.max(0, Math.min(x + w - 10, x + dx))
+          const newX = Math.max(0, Math.min(x + w - Math.min(10, w), x + dx))
           w = w - (newX - x)
           x = newX
         }
         if (drag.type === 'tr' || drag.type === 'br') {
-          w = Math.max(10, Math.min(maxW - x, w + dx))
+          w = Math.max(Math.min(10, maxW - x), Math.min(maxW - x, w + dx))
         }
         if (drag.type === 'tl' || drag.type === 'tr') {
-          const newY = Math.max(0, Math.min(y + h - 10, y + dy))
+          const newY = Math.max(0, Math.min(y + h - Math.min(10, h), y + dy))
           h = h - (newY - y)
           y = newY
         }
         if (drag.type === 'bl' || drag.type === 'br') {
-          h = Math.max(10, Math.min(maxH - y, h + dy))
+          h = Math.max(Math.min(10, maxH - y), Math.min(maxH - y, h + dy))
         }
         newCrop = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }
       }
@@ -145,13 +143,15 @@ export default function ImageEditor() {
 
     const handleMouseUp = () => { dragRef.current = null }
 
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseup', handleMouseUp)
+    window.addEventListener('pointermove', handleMouseMove)
+    window.addEventListener('pointerup', handleMouseUp)
+    window.addEventListener('pointercancel', handleMouseUp)
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mouseup', handleMouseUp)
+      window.removeEventListener('pointermove', handleMouseMove)
+      window.removeEventListener('pointerup', handleMouseUp)
+      window.removeEventListener('pointercancel', handleMouseUp)
     }
-  }, [crop, displayScale, image])
+  }, [displayScale, image])
 
   // Track display scale for crop overlay
   useEffect(() => {
@@ -168,19 +168,28 @@ export default function ImageEditor() {
   // Download
   const handleDownload = () => {
     if (!image) return
+    setError('')
+    if (![outW, outH].every((n) => Number.isSafeInteger(n) && n > 0)) {
+      setError('Output dimensions must be positive whole numbers.')
+      return
+    }
 
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')!
 
     canvas.width = outW
     canvas.height = outH
+    if (format === 'image/jpeg') {
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, outW, outH)
+    }
     ctx.drawImage(image, crop.x, crop.y, crop.w, crop.h, 0, 0, outW, outH)
 
     const ext = format === 'image/png' ? 'png' : format === 'image/jpeg' ? 'jpg' : 'webp'
     const mimeQuality = format === 'image/png' ? undefined : quality / 100
 
     canvas.toBlob((blob) => {
-      if (!blob) return
+      if (!blob) { setError('The image could not be exported. Try smaller dimensions.'); return }
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -191,10 +200,12 @@ export default function ImageEditor() {
   }
 
   return (
-    <div className="ime-page">
-      <Link to="/" className="back-link">← Home</Link>
+    <div className="tool-page ime-page">
+      <PageNavigation section="Small tools" />
       <h1 className="ime-title">Image Editor</h1>
       <p className="ime-desc">Resize, crop, and convert images. Everything runs in your browser.</p>
+
+      {error && <p className="tool-error" role="alert">{error}</p>}
 
       {/* Drop zone */}
       {!image && (
@@ -252,12 +263,12 @@ export default function ImageEditor() {
                     width: crop.w * displayScale,
                     height: crop.h * displayScale,
                   }}
-                  onMouseDown={(e) => handleCropMouseDown('move', e)}
+                  onPointerDown={(e) => handleCropMouseDown('move', e)}
                 >
-                  <div className="ime-crop-handle ime-crop-handle--tl" onMouseDown={(e) => handleCropMouseDown('tl', e)} />
-                  <div className="ime-crop-handle ime-crop-handle--tr" onMouseDown={(e) => handleCropMouseDown('tr', e)} />
-                  <div className="ime-crop-handle ime-crop-handle--bl" onMouseDown={(e) => handleCropMouseDown('bl', e)} />
-                  <div className="ime-crop-handle ime-crop-handle--br" onMouseDown={(e) => handleCropMouseDown('br', e)} />
+                  <div className="ime-crop-handle ime-crop-handle--tl" onPointerDown={(e) => handleCropMouseDown('tl', e)} />
+                  <div className="ime-crop-handle ime-crop-handle--tr" onPointerDown={(e) => handleCropMouseDown('tr', e)} />
+                  <div className="ime-crop-handle ime-crop-handle--bl" onPointerDown={(e) => handleCropMouseDown('bl', e)} />
+                  <div className="ime-crop-handle ime-crop-handle--br" onPointerDown={(e) => handleCropMouseDown('br', e)} />
                 </div>
               </div>
             </div>
@@ -341,6 +352,7 @@ export default function ImageEditor() {
                   Download
                 </button>
                 <button className="ime-btn ime-btn--secondary" onClick={() => {
+                  clearImage()
                   setImage(null)
                   setFileName('')
                   if (fileRef.current) fileRef.current.value = ''

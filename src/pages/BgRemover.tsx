@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import PageNavigation from '../components/PageNavigation'
+import { useImageUpload } from '../hooks/useImageUpload'
 import './BgRemover.css'
 
 type Tab = 'remove' | 'whiten'
@@ -21,22 +22,18 @@ export default function BgRemover() {
   const dragStart = useRef({ mx: 0, my: 0, rect: { x: 0, y: 0, w: 0, h: 0 } })
   const previewRef = useRef<HTMLDivElement>(null)
 
-  const loadImage = useCallback((file: File) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = canvasRef.current!
-      canvas.width = img.width
-      canvas.height = img.height
-      setDimensions({ w: img.width, h: img.height })
+  const { loadImage, error } = useImageUpload((img, file) => {
+    const canvas = canvasRef.current!
+    canvas.width = img.width
+    canvas.height = img.height
+    setDimensions({ w: img.width, h: img.height })
 
-      const ctx = canvas.getContext('2d')!
-      ctx.drawImage(img, 0, 0)
-      setOriginalData(ctx.getImageData(0, 0, img.width, img.height))
-      setHasImage(true)
-      setFileName(file.name.replace(/\.[^.]+$/, ''))
-    }
-    img.src = URL.createObjectURL(file)
-  }, [])
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(img, 0, 0)
+    setOriginalData(ctx.getImageData(0, 0, img.width, img.height))
+    setHasImage(true)
+    setFileName(file.name.replace(/\.[^.]+$/, ''))
+  })
 
   // Remove tab: make white-ish pixels transparent
   const processRemove = useCallback((tol: number) => {
@@ -128,6 +125,7 @@ export default function BgRemover() {
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) loadImage(file)
+    e.target.value = ''
   }
 
   const handleDrop = (e: React.DragEvent) => {
@@ -157,7 +155,7 @@ export default function BgRemover() {
   }
 
   // --- Exclusion rectangle drag logic ---
-  const getRelativePos = (e: React.MouseEvent | MouseEvent) => {
+  const getRelativePos = (e: React.PointerEvent | PointerEvent) => {
     const el = previewRef.current
     if (!el) return { rx: 0, ry: 0 }
     const canvas = canvasRef.current!
@@ -185,7 +183,7 @@ export default function BgRemover() {
     return null
   }
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handleMouseDown = (e: React.PointerEvent) => {
     if (tab !== 'whiten' || !hasImage) return
     const { rx, ry } = getRelativePos(e)
     const zone = getHitZone(rx, ry)
@@ -198,13 +196,13 @@ export default function BgRemover() {
   useEffect(() => {
     if (!dragging) return
 
-    const handleMove = (e: MouseEvent) => {
+    const handleMove = (e: PointerEvent) => {
       const { rx, ry } = getRelativePos(e)
       const { mx, my, rect: sr } = dragStart.current
       const dx = rx - mx
       const dy = ry - my
 
-      let newRect = { ...sr }
+      const newRect = { ...sr }
 
       if (dragging === 'move') {
         newRect.x = Math.max(0, Math.min(1 - sr.w, sr.x + dx))
@@ -233,19 +231,23 @@ export default function BgRemover() {
 
     const handleUp = () => setDragging(null)
 
-    window.addEventListener('mousemove', handleMove)
-    window.addEventListener('mouseup', handleUp)
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleUp)
+    window.addEventListener('pointercancel', handleUp)
     return () => {
-      window.removeEventListener('mousemove', handleMove)
-      window.removeEventListener('mouseup', handleUp)
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', handleUp)
     }
   }, [dragging])
 
   return (
-    <div className="bgr-page">
-      <Link to="/" className="back-link">&larr; Home</Link>
+    <div className="tool-page bgr-page">
+      <PageNavigation section="Small tools" />
 
       <h1 className="bgr-title">Simple White BG Editor</h1>
+
+      {error && <p className="tool-error" role="alert">{error}</p>}
 
       {/* Tabs */}
       <div className="bgr-tabs">
@@ -334,7 +336,7 @@ export default function BgRemover() {
       <div
         ref={previewRef}
         className={`bgr-preview ${hasImage ? 'bgr-preview--visible' : ''}`}
-        onMouseDown={handleMouseDown}
+        onPointerDown={handleMouseDown}
         style={{ cursor: tab === 'whiten' && hasImage ? (dragging ? 'grabbing' : 'default') : 'default' }}
       >
         <div className="bgr-canvas-wrapper">

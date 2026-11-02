@@ -1,22 +1,4 @@
 /* Time Zones page */
-.tz-page {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-}
-
-.tz-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #f4f4f5;
-  margin-bottom: 0.35rem;
-}
-
-.tz-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
 
 /* Controls */
 .tz-controls {
@@ -71,7 +53,7 @@
   text-align: center;
 }
 
-.tz-date-input {
+.tz-time-input .tz-date-input {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   padding: 0.4rem 0.6rem;
@@ -79,7 +61,8 @@
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text);
-  min-width: 180px;
+  width: 260px;
+  max-width: 100%;
   color-scheme: dark;
 }
 
@@ -114,7 +97,7 @@
 .tz-map-container {
   background: #1a2332;
   border: 1px solid #1e293b;
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
   margin-bottom: 1.5rem;
 }
@@ -127,7 +110,7 @@
 
 .tz-city-name {
   font-size: 2.2px;
-  fill: #a1a1aa;
+  fill: var(--text-muted);
   font-family: var(--font);
   font-weight: 500;
   pointer-events: none;
@@ -144,7 +127,7 @@
 }
 
 .tz-city-time--night {
-  fill: #818cf8;
+  fill: var(--accent);
 }
 
 /* City list */
@@ -180,7 +163,7 @@
 }
 
 .tz-city-row-name {
-  color: #f4f4f5;
+  color: var(--text-strong);
   font-weight: 500;
   min-width: 120px;
 }
@@ -208,14 +191,11 @@
 }
 
 .tz-city-row--night .tz-city-row-time {
-  color: #818cf8;
+  color: var(--accent);
 }
 
 /* Responsive */
 @media (max-width: 600px) {
-  .tz-page {
-    padding: 1.5rem 1rem;
-  }
 
   .tz-controls {
     flex-direction: column;
