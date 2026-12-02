@@ -15,6 +15,7 @@ import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import dota_update
+from game_source import github_revision
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 VALVE = 'https://www.dota2.com/datafeed/'
@@ -147,7 +148,7 @@ def main(heroes_only=False, audit_only=False, report_path=None):
     previous = json.loads(output.read_text()) if output.exists() else None
     if heroes_only and previous is None:
         raise ValueError('--heroes-only requires an existing snapshot')
-    commit = previous['supplementCommit'] if heroes_only else fetch('https://api.github.com/repos/dotabuff/d2vpkr/commits/master')['sha']
+    commit = previous['supplementCommit'] if heroes_only else github_revision('dotabuff/d2vpkr')
     raw = f'https://raw.githubusercontent.com/dotabuff/d2vpkr/{commit}/dota/scripts/npc/'
     base = vdf(fetch(raw + 'heroes/npc_dota_hero_base.txt'))['DOTAHeroes']['npc_dota_hero_base']
     common = vdf(fetch(raw + 'npc_abilities.txt'))['DOTAAbilities']

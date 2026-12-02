@@ -12,6 +12,7 @@ import sys
 import urllib.request
 
 from deadlock_data import localization, number, parse_kv3, plain
+from game_source import github_revision
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'src/data/deadlock.json'
@@ -193,7 +194,7 @@ def main():
     parser.add_argument('--output', type=Path, default=OUTPUT)
     parser.add_argument('--report-directory', type=Path, default=ROOT / '.context/deadlock')
     args = parser.parse_args()
-    revision = args.revision or json.loads(fetch(f'https://api.github.com/repos/{REPO}/commits/master'))['sha']
+    revision = args.revision or github_revision(REPO)
     if not re.fullmatch('[a-f0-9]{40}', revision):
         raise ValueError('Expected an exact Git commit')
     cache = args.offline or ROOT / '.tools/deadlock-cache' / revision

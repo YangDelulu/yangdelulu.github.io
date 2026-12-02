@@ -63,7 +63,7 @@
 @keyframes enter-orbit { from { transform: translate(-50%, -50%) scale(0.15); opacity: 0; } }
 @media (max-width: 1100px) and (min-width: 701px) {
   .home { padding: 0 1.5rem; }
-  .gravity-field { height: 800px; }
+  .gravity-field { height: 800px; margin-bottom: 185px; }
   .orbit-slot { --card-width: 170px; }
   .orbit-slot--stories { --card-width: 230px; --x: 76cqw; --y: 27cqh; }
   .orbit-slot--about { --x: 23cqw; --y: 9cqh; }
@@ -71,7 +71,7 @@
   .orbit-slot--backgrounds { --x: 59cqw; --y: 7cqh; }
   .orbit-slot--colors { --x: 14cqw; --y: 42cqh; }
   .orbit-slot--clock { --x: 18cqw; --y: 68cqh; }
-  .orbit-slot--deadlock { --x: 50cqw; --y: 109cqh; --card-width: 190px; }
+  .orbit-slot--deadlock { --x: 50cqw; --y: 115cqh; --card-width: 190px; }
   .orbit-slot--editor { --x: 65cqw; --y: 76cqh; }
   .orbit-slot--pdf { --x: 45cqw; --y: 93cqh; }
   .orbit-slot--qr { --x: 89cqw; --y: 94cqh; }
@@ -105,11 +105,11 @@
   .orbit-slot--dota { --x: 76cqw; --y: 19cqh; --card-width: 162px; }
   .orbit-slot--backgrounds { --x: 75cqw; --y: 32cqh; --card-width: 160px; }
   .orbit-slot--colors { --x: 23cqw; --y: 33cqh; --card-width: 140px; }
-  .orbit-slot--units { --x: 23cqw; --y: 61cqh; --card-width: 145px; }
-  .orbit-slot--clock { --x: 24cqw; --y: 73cqh; --card-width: 154px; }
+  .orbit-slot--units { --x: 23cqw; --y: 63cqh; --card-width: 145px; }
+  .orbit-slot--clock { --x: 24cqw; --y: 78cqh; --card-width: 154px; }
   .orbit-slot--deadlock { --x: 50cqw; --y: 108cqh; --card-width: 190px; }
-  .orbit-slot--editor { --x: 75cqw; --y: 80cqh; --card-width: 160px; }
-  .orbit-slot--pdf { --x: 24cqw; --y: 88cqh; --card-width: 150px; }
+  .orbit-slot--editor { --x: 75cqw; --y: 80cqh; --card-width: 152px; }
+  .orbit-slot--pdf { --x: 24cqw; --y: 93cqh; --card-width: 150px; }
   .orbit-slot--qr { --x: 76cqw; --y: 94cqh; --card-width: 150px; }
   .home-footer { flex-direction: column; gap: 0.5rem; }
 }
