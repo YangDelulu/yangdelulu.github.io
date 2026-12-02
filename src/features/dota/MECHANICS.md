@@ -5,7 +5,7 @@
 The current snapshot has 190 shop entries. It removes Javelin and Khanda even
 though Valve's item feed still lists them. Helm of the Overlord and Revenant's
 Brooch are also absent. It adds Bloodslinger, Caduceus, Ristul's Devotion,
-Berserker's Sabatons, Skypiercer, and Starforge. Two Mantles count independently
+Sabatons of Mordiggian, Skypiercer, and Starforge. Two Mantles count independently
 toward a Bloodslinger purchase. [Valve 7.42 patch notes](https://www.dota2.com/patches/7.42),
 [Valve 7.42a patch notes](https://www.dota2.com/patches/7.42a).
 
@@ -13,7 +13,7 @@ toward a Bloodslinger purchase. [Valve 7.42 patch notes](https://www.dota2.com/p
   either attack type. Bloodthorn loses passive Pierce. Monkey King Bar retains
   Pierce and uses its new recipe. Solar Crest applies 50% of Shine's attack-speed
   and movement-speed bonus when self-cast (+30 and +7.5%, respectively).
-- Berserker's Sabatons give +40 passive damage and another +40 damage and +30
+- Sabatons of Mordiggian give +40 passive damage and another +40 damage and +30
   Strength while Mordiggian's Oath is enabled. Ristul's Devotion applies its
   +18% base-damage aura to the hero. The Armlet/Sabatons and Vladmir/Ristul
   combinations withhold comparisons pending interaction checks.
