@@ -96,6 +96,7 @@ export interface HeroEffects {
   attackCycle?: { attacks: number; pause: number }
   itemBonusFactor?: number
   damageEcho?: { type: 'physical' | 'magical' | 'pure'; pct: number; spellOnly?: boolean }
+  itemPotency?: number
   itemProcMultiplier?: number
   itemCritChanceMultiplier?: number
   itemGuaranteedProcMultiplier?: number
@@ -106,12 +107,18 @@ export interface HeroEffects {
   attributeDamageMultiplier?: number
   warnings?: string[]
 }
+type AbilityCoverage = Record<string, { status: 'modeled' | 'outside-scope' | 'conditional-unverified'; reason?: string }>
+
+export function abilityCoverage(hero: Hero, model: HeroModel | undefined = heroModels[hero.key]) {
+  return typeof model?.coverage === 'function' ? model.coverage(hero) : model?.coverage ?? {}
+}
+
 export interface HeroModel {
   controls: HeroControl[]
   prepareAttributes?: (ctx: HeroContext) => void
   resolve: (ctx: HeroContext) => HeroEffects
   notes?: string[]
-  coverage?: Record<string, { status: 'modeled' | 'outside-scope' | 'conditional-unverified'; reason?: string }>
+  coverage?: AbilityCoverage | ((hero: Hero) => AbilityCoverage)
 }
 
 export function rankLimit(hero: Hero, abilityKey: string, level: number, control: HeroControl | undefined = heroModels[hero.key]?.controls.find(c => c.type === 'rank' && (c.key === abilityKey || c.ability === abilityKey))): number {
@@ -243,15 +250,18 @@ export function createHeroContext(hero: Hero, items: Item[], settings: Settings,
 export function itemMovementSpeed(hero: Hero, items: Item[], settings: Settings, heroBonusPercent = 0): number {
   const get = (item: Item, field: string) => item.values[field]?.[0] ?? 0
   const active = (item: Item) => (item.state ?? settings.itemStates[item.key])?.active ?? true
-  const boots = new Set(['boots', 'power_treads', 'phase_boots', 'arcane_boots', 'guardian_greaves', 'tranquil_boots', 'boots_of_bearing', 'travel_boots', 'travel_boots_2'])
+  const boots = new Set(['boots', 'power_treads', 'phase_boots', 'berserkers_sabatons', 'arcane_boots', 'guardian_greaves', 'tranquil_boots', 'boots_of_bearing', 'travel_boots', 'travel_boots_2'])
   const best = (keys: string[], field: string, enabled = false) => Math.max(0, ...items.filter(item => keys.includes(item.key) && (!enabled || active(item))).map(item => get(item, field)))
-  const bootSpeed = Math.max(0, ...items.filter(item => boots.has(item.key)).map(item => item.key === 'power_treads'
-    ? get(item, hero.ranged ? 'bonus_movement_speed_ranged' : 'bonus_movement_speed_melee')
-    : get(item, 'bonus_movement_speed') + get(item, 'bonus_movement')))
+  const bootSpeed = Math.max(0, ...items.filter(item => boots.has(item.key)).map(item =>
+    get(item, hero.ranged ? 'bonus_movement_speed_ranged' : 'bonus_movement_speed_melee')
+      + get(item, 'bonus_movement_speed') + get(item, 'bonus_movement')))
   const flat = bootSpeed + best(['wind_lace'], 'movement_speed') + best(['cyclone', 'wind_waker'], 'bonus_movement_speed')
     + best(['solar_crest'], 'self_movement_speed') + best(['ancient_janggo', 'boots_of_bearing'], 'aura_movement_speed')
   const yasha = Math.max(best(['yasha', 'sange_and_yasha', 'yasha_and_kaya'], 'movement_speed_percent_bonus'), best(['manta'], 'bonus_movement_speed'))
-  const percent = yasha + best(['mask_of_madness'], hero.ranged ? 'berserk_bonus_movement_speed' : 'berserk_bonus_movement_speed_melee', true)
+  const selfShine = Math.max(0, ...items.filter(item => item.key === 'solar_crest' && active(item))
+    .map(item => get(item, 'target_movement_speed') * get(item, 'self_efficacy') / 100))
+  const oath = best(['berserkers_sabatons'], hero.ranged ? 'phase_movement_speed_range' : 'phase_movement_speed', true)
+  const percent = yasha + selfShine + oath + best(['mask_of_madness'], hero.ranged ? 'berserk_bonus_movement_speed' : 'berserk_bonus_movement_speed_melee', true)
     + best(['ancient_janggo', 'boots_of_bearing'], 'bonus_movement_speed_pct', true) + best(['swift_blink'], 'bonus_movement', true)
   return Math.min(550, ((hero.baseMovementSpeed ?? 300) + flat) * (1 + (percent + heroBonusPercent) / 100))
 }

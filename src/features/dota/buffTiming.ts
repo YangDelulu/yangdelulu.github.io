@@ -1,4 +1,4 @@
-import { calculate, itemBuffNames, itemState, value } from './model'
+import { calculate, itemBuffName, itemState, value } from './model'
 import type { Hero, Item, Result, Settings } from './model'
 import { createHeroContext, heroControls, rankLimit } from './heroEngine'
 import type { HeroContext } from './heroEngine'
@@ -138,7 +138,7 @@ const untimedControls = new Set([
   'poison_attack', 'lightning_hands',
 ])
 
-const itemDurationFields: Record<string, string> = { mask_of_madness: 'berserk_duration', swift_blink: 'duration', ancient_janggo: 'duration', boots_of_bearing: 'duration' }
+const itemDurationFields: Record<string, string> = { mask_of_madness: 'berserk_duration', swift_blink: 'duration', ancient_janggo: 'duration', boots_of_bearing: 'duration', solar_crest: 'duration' }
 const finitePositive = (n: number | undefined): number | undefined => n !== undefined && Number.isFinite(n) && n > 0 ? n : undefined
 function context(input: TimingContext) {
   const stats = input.stats ?? calculate(input.hero, input.items, input.settings)
@@ -151,9 +151,9 @@ function withUptime(timing: BuffTiming): BuffTiming {
 }
 
 export function itemBuffTiming(item: Item, input?: TimingContext): BuffTiming | undefined {
-  const name = itemBuffNames[item.key]
+  const name = itemBuffName(item)
   if (!name) return undefined
-  if (['armlet', 'radiance'].includes(item.key)) return { key: item.key, name, kind: 'toggle', note: 'Maintained toggle; resource costs are not simulated.' }
+  if (['armlet', 'berserkers_sabatons', 'radiance'].includes(item.key)) return { key: item.key, name, kind: 'toggle', note: 'Maintained toggle; resource costs are not simulated.' }
   let factor = input ? cooldownFactor(input.items) : 1
   if (input) {
     const { ctx } = context(input)

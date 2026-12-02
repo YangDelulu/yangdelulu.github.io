@@ -179,7 +179,10 @@ def main(heroes_only=False, audit_only=False, report_path=None):
                 'values': {s['name']: s['values_float'] for s in a['special_values']},
                 'recipes': recipes, 'quality': definition.get('ItemQuality', '')}
 
-    eligible = [e for e in item_list if e['name'] in definitions and
+    # The Valve feed still exposes several obsolete entries removed in 7.42.
+    # Keep the exclusion patch-specific so a later reintroduction is audited normally.
+    retired = {'item_javelin', 'item_angels_demise', 'item_helm_of_the_overlord', 'item_revenants_brooch'} if patch in {'7.42', '7.42a'} else set()
+    eligible = [e for e in item_list if e['name'] not in retired and e['name'] in definitions and
                 not e['name'].startswith('item_recipe_') and
                 definitions[e['name']].get('ItemPurchasable', '1') != '0' and
                 definitions[e['name']].get('ItemObsolete', '0') != '1' and

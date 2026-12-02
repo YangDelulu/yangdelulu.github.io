@@ -1,13 +1,13 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases } from '../src/features/dota/model.ts'
 import { createHeroContext, heroControls } from '../src/features/dota/heroEngine.ts'
 import { heroSpells } from '../src/features/dota/spells/index.ts'
 import { burstDefaults, calculateBurst } from '../src/features/dota/burst.ts'
 import { recommendedTarget, targetHealth, targetMana } from '../src/features/dota/target.ts'
 import { attackPoison } from '../src/features/dota/attackPoison.ts'
 
-const data = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const data = legacySnapshot
 const hero = key => data.heroes.find(h => h.key === key)
 const item = key => data.items.find(i => i.key === key)
 const calc = (key, items = [], settings = {}) => calculate(hero(key), items.map(item), { ...defaults, ...settings })
@@ -115,7 +115,7 @@ test('both burst engines start Miasma after impact and exclude ticks at the cuto
 })
 
 test('dummy resource overrides survive purchases and hero changes and reset independently of percentages', async ({ page }, testInfo) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   const hp = page.getByLabel('Maximum HP', { exact: true }), mp = page.getByLabel('Maximum MP', { exact: true })
   await expect(hp).toHaveValue('600'); await expect(mp).toHaveValue('300')
   await hp.fill('5000')

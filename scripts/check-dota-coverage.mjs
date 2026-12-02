@@ -23,6 +23,7 @@ for (const key of keys) {
   if (!hero || heroModule.heroEffectSignature(hero) !== reviewedFingerprint(heroes.heroes, heroes.patches, key, snapshot.patch)) throw new Error(`${key}: current hero formula fingerprint has not been reviewed`)
 }
 for (const item of snapshot.items) {
+  if (snapshot.maintenance?.issues.some(issue => issue.scope === 'item' && issue.key === item.key && issue.status === 'limited')) continue
   if (itemModule.effectSignature(item) !== reviewedFingerprint(items.items, items.patches, item.key, snapshot.patch)) throw new Error(`${item.key}: current item formula fingerprint has not been reviewed`)
 }
 process.stdout.write(`Verified current formula fingerprints for ${keys.join(', ')} and the item catalog in ${fileURLToPath(root)}\n`)

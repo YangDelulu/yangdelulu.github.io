@@ -1,8 +1,8 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { armorMultiplier, calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { armorMultiplier, calculate, rankPurchases } from '../src/features/dota/model.ts'
 
-const data = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const data = legacySnapshot
 const hero = key => data.heroes.find(h => h.key === key)
 const item = key => data.items.find(i => i.key === key)
 const settings = { ...defaults, level: 18, armor: 16, resistance: 33, fierySoul: 4 }

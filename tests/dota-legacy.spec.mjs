@@ -1,7 +1,7 @@
+import { legacySnapshot as snapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import snapshot from '../src/data/dota.json' with { type: 'json' }
 import { availableHeroes, rebaseInventory, resolveHeroData } from '../src/features/dota/calculationData.ts'
-import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst } from '../src/features/dota/burst.ts'
 import { createHeroContext } from '../src/features/dota/heroEngine.ts'
 import { attackItemProcs, onHitValue } from '../src/features/dota/attackItemProcs.ts'
@@ -63,7 +63,7 @@ test('legacy data with an incompatible formula is not presented as verified', ()
 })
 
 test('skills use source order and active duration is visible beside the selected DPS window', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Level', { exact: true }).fill('18')
   const casts = page.locator('.dota-burst-spells input[type=checkbox]')
   await expect(casts.nth(0)).toHaveAttribute('aria-label', 'Cast Dragon Slave')

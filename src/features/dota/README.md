@@ -137,6 +137,15 @@ while maximum MP remains available for effects based on maximum or missing mana.
 Editing current MP enables replenishment again. Mana Break and EMP are capped by
 available current mana; each modeled burn reads the held pool independently.
 
+## Patch versions
+
+The calculator opens on the **7.42a** shop with 26 current hero profiles and
+190 shop entries. The other 101 heroes show **legacy calculation from 7.41f**
+and use that patch's shop, stats, and mechanics together. The **Patch version**
+menu starts a new comparison on a saved patch, and the chosen archive can be
+linked with `/#/tools/dota?patch=7.41f`. See the
+[7.42a mechanics review](MECHANICS.md#patch-742a-shop-and-attack-effects).
+
 ## Interpreting item efficiency
 
 Rankings measure marginal single-target damage per additional gold for the
@@ -230,7 +239,7 @@ Lina retains her dedicated timeline for Dragon Slave, Light Strike Array and Lag
 Blade. Spell hits add Fiery Soul stacks, and generated stacks expire after their
 refreshed duration; selected starting stacks stay held. Shard supercharge starts
 on Laguna cast and expires unless selected as a held starting buff. Flame Cloak
-requires Scepter or Blessing. Slow Burn uses separate one-second ticks for each
+requires Scepter or Blessing. It fills Fiery Soul only in the 7.41f archive. Slow Burn uses separate one-second ticks for each
 spell beginning one second after impact, and does not apply to Dagon. Talents are
 shared with the two-sided talent tree. Automatic ranks reserve Fiery Soul and attributes
 before prioritizing Laguna, Dragon Slave and Light Strike Array. Talents spend
@@ -296,11 +305,11 @@ melee builds can compare the supported poison and passive stats.
 - Batrider’s Resin/Napalm interactions and Jakiro’s enabled Liquid Frost bonus
   damage triggers remain partial. The UI identifies these cases and withholds
   rankings until their event interactions are validated.
-- Item effects include common crits, MKB/Bloodthorn/Javelin procs, Chain Lightning,
+- Item effects include common crits, Monkey King Bar Pierce, Chain Lightning,
   Mana Break, poison, armor reduction, self auras, Butterfly, and selected item buffs.
-  Focus Fire reduces attack damage separately from secondary item damage.
-  Pierce sources can trigger together with lightning. Duplicate Javelins and
-  Bloodthorns stack; duplicate MKB passives do not. The earliest-equipped
+  Focus Fire changes attack damage and applies patch-specific Item Potency.
+  Pierce sources can trigger together with lightning. In the 7.41f archive,
+  duplicate Javelins and Bloodthorns stack. Duplicate MKB passives do not. The earliest-equipped
   Maelstrom/Mjollnir supplies Chain Lightning. See [reviewed mechanics](MECHANICS.md)
   for source links, review timestamps, regression examples, and remaining limits.
 - Bash, melee Echo Strike, Phantom Critical, Specialist's Array, ranged Hydra's Breath,
@@ -376,14 +385,18 @@ to its last compatible saved dataset. `heroPatches` records which patch the
 calculation supports. The selector labels it **outdated**, and the status below
 shows **legacy calculation from [patch]**. Both hero and item values—including
 consumed upgrades, recipe costs and comparison candidates—come from that saved
-patch. Global or item-catalog issues conservatively retain old datasets for all
-heroes, keeping comparisons coherent. Missing/new heroes with no usable saved
-model remain visibly partial and unranked. Removed heroes remain selectable when
-an archived calculation exists. Switching patches rebinds equipped items by key;
-items unavailable in the selected patch are removed with a message.
+patch. Unresolved global or shop changes retain old datasets for all heroes.
+After reviewing the shop, maintainers can record an item-specific limit. The item
+remains available to inspect and equip, and only affected rankings are withheld.
+Missing/new heroes with no usable saved model remain visibly partial and unranked.
+Removed heroes remain selectable when an archived calculation exists. Selecting
+another hero rebinds equipped items by key and drops unavailable items with a
+message. Selecting a patch from the patch menu starts a fresh comparison.
 
-Historical datasets are stored once, referenced by affected heroes, and pruned
-when no references remain. Archives never contain nested archives. A subsequent
+Historical datasets are stored once and referenced by affected heroes. An archive
+listed in `compatibility.retainedVersions` stays selectable after all heroes are
+promoted. Unreferenced archives outside that list are pruned. Archives never
+contain nested archives. A subsequent
 patch cannot overwrite an unresolved hero’s saved baseline. No external database
 or service is required. Normal unsupported-effect warnings still apply within a
 legacy calculation. Formula fingerprints must match before a saved model is used.
@@ -417,7 +430,8 @@ python3 scripts/refresh-dota.py --promote-hero lina \
 `--audit-patch`, `--acknowledge` or `--promote-hero` for several explicit
 files/versions/IDs/hero keys. Promotion requires the project’s Node/TypeScript
 dependencies to verify actual hero and item signature functions. It rejects
-unreviewed fingerprints or pending hero/global/item findings. Acknowledgement
+unreviewed fingerprints and pending findings. A deferred hero finding must be
+acknowledged once its current mechanics pass review. Acknowledgement
 alone never switches a hero away from its saved legacy calculation. Offline
 candidates crossing patches flag history completeness because arbitrary saved
 files cannot prove the entire release interval was supplied.
@@ -447,8 +461,9 @@ manual validation; they do not establish game-client parity.
 The regression suite includes examples tied to the checked-in patch. If a balance
 update changes a golden result, verify the patch change before updating the test.
 Tests check our formulas and UI; they do not establish complete game-client parity.
-The daily site release workflow publishes a candidate only after the audit and
-calculator tests pass. It keeps the prior release snapshot and shows a review
+The daily site release workflow uses public-repository GitHub Actions and Pages,
+with no paid runner, data API, or database. It publishes a candidate only after
+the audit and calculator tests pass. It keeps the prior release snapshot and shows a review
 notice when the audit or tests flag the candidate. Use the run summary and report
 artifact to begin a manual review.
 

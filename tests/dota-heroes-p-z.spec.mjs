@@ -1,10 +1,11 @@
+import { abilityCoverage } from '../src/features/dota/heroEngine.ts'
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults } from '../src/features/dota/model.ts'
+import { calculate } from '../src/features/dota/model.ts'
 import { pToZ } from '../src/features/dota/heroes/p-z.ts'
 import { heroModels } from '../src/features/dota/heroes/index.ts'
 
-const data = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const data = legacySnapshot
 const hero = key => data.heroes.find(h => h.key === key)
 const item = key => data.items.find(i => i.key === key)
 Object.assign(heroModels, pToZ)
@@ -13,7 +14,7 @@ const calc = (key, state = {}, settings = {}, items = []) => calculate(hero(key)
 test('Phoenix through Zeus adapters cover all live skills and produce finite results across ranks', () => {
   expect(Object.keys(pToZ)).toHaveLength(48)
   for (const [key, model] of Object.entries(pToZ)) {
-    expect(Object.keys(model.coverage).sort(), key).toEqual(hero(key).abilities.map(a => a.key).sort())
+    expect(Object.keys(abilityCoverage(hero(key), model)).sort(), key).toEqual(hero(key).abilities.map(a => a.key).sort())
     for (const level of [1, 6, 12, 18, 25, 30]) {
       const result = calc(key, {}, { level })
       expect(Number.isFinite(result.dps), `${key} level ${level}`).toBe(true)

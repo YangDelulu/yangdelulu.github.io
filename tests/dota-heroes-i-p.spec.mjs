@@ -1,12 +1,12 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults } from '../src/features/dota/model.ts'
-import { createHeroContext, rankLimit } from '../src/features/dota/heroEngine.ts'
+import { calculate } from '../src/features/dota/model.ts'
+import { abilityCoverage, createHeroContext, rankLimit } from '../src/features/dota/heroEngine.ts'
 import { iToP } from '../src/features/dota/heroes/i-p.ts'
 import { heroModels } from '../src/features/dota/heroes/index.ts'
 
 Object.assign(heroModels, iToP)
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url)))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const calc = (key, state = {}, items = [], overrides = {}) => calculate(hero(key), items.map(item), { ...defaults, level: 18, armor: 0, resistance: 0, heroState: state, ...overrides })
@@ -15,7 +15,7 @@ test('I–P adapters cover every live skill and yield finite item comparisons', 
   const expected = snapshot.heroes.slice(40, 78).filter(h => h.key !== 'lina')
   expect(Object.keys(iToP).sort()).toEqual(expected.map(h => h.key).sort())
   for (const h of expected) {
-    expect(Object.keys(iToP[h.key].coverage).sort()).toEqual(h.abilities.map(a => a.key).sort())
+    expect(Object.keys(abilityCoverage(h, iToP[h.key])).sort()).toEqual(h.abilities.map(a => a.key).sort())
     for (const setting of [{ level: 1 }, { level: 30 }]) {
       const result = calc(h.key, {}, ['power_treads', 'lesser_crit'], setting)
       expect(Number.isFinite(result.dps), h.key).toBe(true)

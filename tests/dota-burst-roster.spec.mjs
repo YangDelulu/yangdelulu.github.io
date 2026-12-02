@@ -1,12 +1,12 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { burstDefaults, calculateBurst, compareBurstPurchases } from '../src/features/dota/burst.ts'
-import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases } from '../src/features/dota/model.ts'
 import { heroSpells } from '../src/features/dota/spells/index.ts'
 import { resolveSpellBuild } from '../src/features/dota/spellBuild.ts'
 import { scheduleBurstCasts } from '../src/features/dota/burstSchedule.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const run = (key, burst = {}, settings = {}, items = []) => calculateBurst(hero(key), items.map(item), { ...defaults, level: 18, ...settings }, { ...burstDefaults, ...burst })
@@ -79,7 +79,7 @@ test('held periodic damage is separate from attacks and right-click totals are u
 })
 
 test('all heroes expose burst and unowned upgrade cards stay disabled', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Level', { exact: true }).fill('18')
   await page.getByLabel('Your hero').selectOption('zuus')
   await expect(page.getByTestId('dota-burst')).toBeVisible()

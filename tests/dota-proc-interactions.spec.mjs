@@ -1,9 +1,9 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults, purchasePlan, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, purchasePlan, rankPurchases } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst, linaSpells } from '../src/features/dota/burst.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const settings = { ...defaults, armor: 0, resistance: 0 }

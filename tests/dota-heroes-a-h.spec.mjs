@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults, armorMultiplier } from '../src/features/dota/model.ts'
+import { calculate, armorMultiplier } from '../src/features/dota/model.ts'
 import { createHeroContext } from '../src/features/dota/heroEngine.ts'
 import { heroModelsA } from '../src/features/dota/heroes/a-h.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const calc = (key, state = {}, items = [], settings = {}) => calculate(hero(key), items.map(item), { ...defaults, level: 30, ...settings, heroState: state })

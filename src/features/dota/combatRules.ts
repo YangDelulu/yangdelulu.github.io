@@ -1,7 +1,7 @@
-type CombatRules = { baseHeroHealth: number; healthPerStrength: number; focusFireItemPotency?: number }
+type CombatRules = { baseHeroHealth: number; healthPerStrength: number; focusFireItemPotency?: number; flameCloakFillsStacks?: boolean; mageSlayerPhysical?: boolean }
 
-const legacy = { baseHeroHealth: 120, healthPerStrength: 22 } as const
-const patch742 = { baseHeroHealth: 200, healthPerStrength: 20, focusFireItemPotency: 0.75 } as const
+const legacy = { baseHeroHealth: 120, healthPerStrength: 22, flameCloakFillsStacks: true } as const
+const patch742 = { baseHeroHealth: 200, healthPerStrength: 20, focusFireItemPotency: 0.75, mageSlayerPhysical: true } as const
 
 /** Rules belong to the calculation snapshot, including when a hero uses an archive. */
 export function combatRules(patch?: string): CombatRules {

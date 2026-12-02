@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { cooldownProcRate } from '../src/features/dota/attackItemProcs.ts'
-import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst, compareBurstPurchases } from '../src/features/dota/burst.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const fast = { ...defaults, level: 30, armor: 0, resistance: 0, consumedMoon: true, heroState: { alchemist_chemical_rage: 3 } }
@@ -72,7 +72,7 @@ test('clustered flurries and extra attacks cannot borrow a regular-cadence light
 })
 
 test('lightning item details distinguish the hidden proc cooldown from the active cooldown', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   for (const name of ['Maelstrom', 'Mjollnir']) {
     await page.getByLabel('Search items', { exact: true }).fill(name)
     await page.getByRole('button', { name: `Details for ${name}`, exact: true }).click()

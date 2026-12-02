@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults, purchaseSettings, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, purchaseSettings, rankPurchases } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst, compareBurstPurchases } from '../src/features/dota/burst.ts'
 import { defaultUpgradeSettings, upgradeBuffs } from '../src/features/dota/upgradeBuffs.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const lina = hero('lina')
@@ -56,7 +56,7 @@ test('generic upgrade toggles derive from hero controls and preserve unrelated s
 })
 
 test('Scepter row toggle previews Flame Cloak without buying and stays synced after purchase', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Level', { exact: true }).fill('18')
   await page.getByLabel('Fiery Soul level').selectOption('4')
   await page.getByLabel('Fiery Soul stacks', { exact: true }).fill('0')
@@ -80,7 +80,7 @@ test('Scepter row toggle previews Flame Cloak without buying and stays synced af
 })
 
 test('Shard row purchases a consumed upgrade and its compact buff toggle stays independent', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Level', { exact: true }).fill('18')
   await page.getByLabel('Fiery Soul level').selectOption('4')
   await page.getByLabel('Search items').fill('aghanim')

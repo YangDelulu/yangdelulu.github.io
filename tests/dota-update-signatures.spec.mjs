@@ -1,3 +1,4 @@
+import { legacySnapshot } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -5,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { heroEffectSignature, isGenericTalent } from '../src/features/dota/heroCoverage.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const coverage = JSON.parse(readFileSync(new URL('../src/features/dota/heroCoverage.json', import.meta.url), 'utf8'))
 const hero = key => structuredClone(snapshot.heroes.find(h => h.key === key))
 const signature = heroEffectSignature

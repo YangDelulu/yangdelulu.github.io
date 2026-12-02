@@ -11,7 +11,10 @@ spec = importlib.util.spec_from_file_location('refresh', ROOT / 'scripts/refresh
 refresh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(refresh)
 audit = refresh.dota_update
-SNAPSHOT = json.loads((ROOT / 'src/data/dota.json').read_text())
+ACTIVE = json.loads((ROOT / 'src/data/dota.json').read_text())
+SNAPSHOT = ACTIVE if ACTIVE['patch'] == '7.41f' else next(
+    baseline for baseline in ACTIVE['compatibility']['versions'].values() if baseline['patch'] == '7.41f'
+)
 
 
 def fixture():
@@ -219,6 +222,22 @@ class LegacyDataTests(unittest.TestCase):
         self.assertEqual(newer['compatibility']['heroPatches']['axe'], '7.41a')
         self.assertEqual(newer['compatibility']['versions'], {})
         self.assertEqual(newer['compatibility']['heroVersions'], {})
+
+    def test_retained_archive_survives_promotion_and_refresh(self):
+        old, new = fixture(), fixture()
+        new['patch'] = '7.40a'
+        new['maintenance'] = {'issues': [audit.issue('hero', 'axe', 'example', '', None, 'changed', 'Mechanics changed')]}
+        new['compatibility'] = audit.retain_compatible_data(old, new)
+        reference = new['compatibility']['heroVersions']['axe']
+        new['compatibility']['retainedVersions'] = [reference]
+        audit.acknowledge(new, [new['maintenance']['issues'][0]['id']], 'Verified.')
+        audit.promote_heroes(new, ['axe'], 'Verified updated adapter.')
+        self.assertEqual(new['compatibility']['heroVersions'], {})
+        self.assertEqual(new['compatibility']['versions'][reference]['patch'], '7.40')
+        later = {**fixture(), 'patch': '7.40b'}
+        compatibility = audit.retain_compatible_data(new, later)
+        self.assertEqual(compatibility['retainedVersions'], [reference])
+        self.assertEqual(compatibility['versions'][reference]['patch'], '7.40')
 
     def test_new_hero_has_no_fabricated_legacy_snapshot(self):
         old, new = fixture(), fixture()

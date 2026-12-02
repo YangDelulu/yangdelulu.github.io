@@ -76,6 +76,7 @@ export function linaRanks(hero: Hero, settings: Settings, burst: BurstSettings) 
 
 // These effects need discrete trigger/tick/active rules before short-window ranking.
 export const pendingItems: Record<string, string> = {
+  bloodslinger: 'grenade travel and damage ticks', caduceus: 'Empower Spell', starforge: 'Meteor Hammer and Celestial Flare',
   witch_blade: 'poison timing', devastator: 'poison and active timing', mage_slayer: 'damage-over-time timing',
   orb_of_venom: 'poison timing', ethereal_blade: 'Ether Blast and ethereal timing',
   orchid: 'Soul Burn', bloodthorn: 'Soul Rend', refresher: 'Refresher casts',

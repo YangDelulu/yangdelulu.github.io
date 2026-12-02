@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults } from '../src/features/dota/model.ts'
+import { calculate } from '../src/features/dota/model.ts'
 import { computeRightClickWindow, heroBuffTiming, heroBuffSources, itemBuffTiming, timingLabel } from '../src/features/dota/buffTiming.ts'
 import { heroControls } from '../src/features/dota/heroEngine.ts'
 
-const data = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const data = legacySnapshot
 const hero = key => data.heroes.find(h => h.key === key)
 const item = key => data.items.find(i => i.key === key)
 const settings = extra => ({ ...defaults, level: 30, ...extra })

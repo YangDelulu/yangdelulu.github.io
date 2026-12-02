@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import PageNavigation from '../../components/PageNavigation'
 import snapshot from '../../data/dota.json'
 import updateStatus from '../../data/game-update-status.json'
-import { abilityValue, basicRankLimit, calculate, defaults, equipItem, itemBuffNames, itemState, itemLimitation, rankPurchases, talentBonus, ultimateRankLimit, value } from './model'
-import type { Hero, Item, ItemState, Purchase, Settings } from './model'
+import { abilityValue, basicRankLimit, calculate, defaults, equipItem, itemBuffName, itemState, itemLimitation, rankPurchases, talentBonus, ultimateRankLimit, value } from './model'
+import type { Item, ItemState, Purchase, Settings } from './model'
 import { defaultUpgradeSettings } from './upgradeBuffs'
 import { UpgradeControls } from './UpgradeControls'
 import { ItemControls, ItemIcon } from './ItemControls'
@@ -19,13 +20,13 @@ import type { BurstSettings } from './burst'
 import { BurstControls } from './BurstControls'
 import { HeroBurstControls } from './HeroBurstControls'
 import { resolveSpellBuild } from './spellBuild'
-import { availableHeroes, rebaseInventory, resolveHeroData } from './calculationData'
+import { archivedPatch, availableHeroes, rebaseInventory, resolveHeroData, type CalculationData } from './calculationData'
 import { computeRightClickWindow } from './buffTiming'
 import { combatRules } from './combatRules'
 import './DotaCalculator.css'
 
-const heroes: Hero[] = availableHeroes(snapshot)
-const heroData = new Map(heroes.map(hero => [hero.key, resolveHeroData(snapshot, hero.key)!]))
+const siteData = snapshot as unknown as CalculationData
+const patchChoices = [...new Set([siteData.patch, ...Object.values(siteData.compatibility?.versions ?? {}).map(data => data.patch)])]
 const upgrades = [
   { key: 'scepterBlessing', item: 'ultimate_scepter_2', label: 'Blessing', name: 'Aghanim’s Blessing consumed' },
   { key: 'shard', item: 'aghanims_shard', label: 'Aghs Shard', name: 'Aghanim’s Shard consumed' },
@@ -51,6 +52,19 @@ function NumberField({ label, value, min, max, step = 1, onChange }: { label: st
 }
 
 export default function DotaCalculator() {
+  const [params, setParams] = useSearchParams()
+  const source = archivedPatch(siteData, params.get('patch') ?? '') ?? siteData
+  return <Calculator key={source.patch} source={source} onPatchChange={patch => {
+    const next = new URLSearchParams(params)
+    if (patch === siteData.patch) next.delete('patch')
+    else next.set('patch', patch)
+    setParams(next)
+  }} />
+}
+
+function Calculator({ source, onPatchChange }: { source: CalculationData; onPatchChange: (patch: string) => void }) {
+  const heroes = useMemo(() => availableHeroes(source), [source])
+  const heroData = useMemo(() => new Map(heroes.map(hero => [hero.key, resolveHeroData(source, hero.key)!])), [heroes, source])
   const [burstSettings, setBurstSettings] = useState<BurstSettings>(burstDefaults)
   const [heroKey, setHeroKey] = useState('lina')
   const [settings, setSettings] = useState<Settings>(() => defaultUpgradeSettings(heroes.find(h => h.key === 'lina')!, defaults))
@@ -139,7 +153,7 @@ export default function DotaCalculator() {
 
   return <main className="tool-page dota-page">
     <PageNavigation section="Dota 2 / Item lab" />
-    <header className="dota-heading"><div><span className="dota-eyebrow">Dota 2 · Demo your next purchase</span><h1>More damage. Better gold.</h1><p>Build your hero, enable buffs, and compare the next item against a single target.</p></div><div className="dota-patch"><strong>Patch {snapshot.patch}</strong><span>Snapshot {snapshot.fetchedAt.slice(0, 10)} UTC</span>{updateStatus.dota && <span>{updateStatus.dota}</span>}</div></header>
+    <header className="dota-heading"><div><span className="dota-eyebrow">Dota 2 · Demo your next purchase</span><h1>More damage. Better gold.</h1><p>Build your hero, enable buffs, and compare the next item against a single target.</p></div><div className="dota-patch"><strong>Patch {source.patch}</strong>{source.fetchedAt && <span>Snapshot {source.fetchedAt.slice(0, 10)} UTC</span>}{source === siteData && updateStatus.dota && <span>{updateStatus.dota}</span>}{patchChoices.length > 1 && <label>Patch version <select value={source.patch} onChange={event => onPatchChange(event.target.value)}>{patchChoices.map(patch => <option key={patch}>{patch}</option>)}</select></label>}</div></header>
 
     <div className="dota-layout">
       <div className="dota-build">
@@ -178,7 +192,7 @@ export default function DotaCalculator() {
           }}><b aria-hidden="true">+</b><span>Slot {slot + 1}</span></button>
           const state = itemState(item, settings)
           return <div key={slot} className="dota-slot-shell" role="group" aria-label={`Inventory slot ${slot + 1}`}>
-            <button type="button" className={`dota-slot dota-slot--filled${itemBuffNames[item.key] && state.active ? ' dota-slot--active' : ''}`}
+            <button type="button" className={`dota-slot dota-slot--filled${itemBuffName(item) && state.active ? ' dota-slot--active' : ''}`}
               aria-label={item.key === 'power_treads' ? 'Cycle equipped Power Treads attribute' : `Inspect ${item.name}`}
               onClick={() => inspectItem(item, slot)}><ItemIcon item={item} state={state} /><span>{item.name}</span></button>
             <button type="button" className="dota-slot-remove" aria-label={`Remove ${item.name} from slot ${slot + 1}`} onClick={() => {

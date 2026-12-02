@@ -315,10 +315,11 @@ def calculation_blockers(snapshot, hero_key):
 
 
 def retain_compatible_data(previous, current):
-    """Keep only referenced historical datasets; never nest archives or advance an unresolved hero."""
+    """Keep referenced or explicitly retained archives without advancing an unresolved hero."""
     previous = previous or {}
     old = previous.get('compatibility', {})
     versions = dict(old.get('versions', {}))
+    retained = [key for key in old.get('retainedVersions', []) if key in versions]
     references, patches = {}, {}
     old_heroes = {h['key']: h for h in previous.get('heroes', [])}
     new_heroes = {h['key']: h for h in current['heroes']}
@@ -342,7 +343,8 @@ def retain_compatible_data(previous, current):
     referenced = {reference for reference in references.values() if reference}
     return {'schemaVersion': 1, 'heroPatches': patches, 'heroVersions': references,
             'manualReviews': old.get('manualReviews', {}),
-            'versions': {key: value for key, value in versions.items() if key in referenced}}
+            'versions': {key: value for key, value in versions.items() if key in referenced or key in retained},
+            **({'retainedVersions': retained} if retained else {})}
 
 
 def promote_heroes(snapshot, keys, reason):
@@ -353,7 +355,10 @@ def promote_heroes(snapshot, keys, reason):
     if not keys or set(keys) - known:
         raise ValueError('Specify existing hero keys; bulk promotion is not supported')
     for key in keys:
-        if calculation_blockers(snapshot, key):
+        if calculation_blockers(snapshot, key) or any(
+            issue['status'] == 'deferred' and issue['scope'] == 'hero' and issue['key'] == key
+            for issue in snapshot.get('maintenance', {}).get('issues', [])
+        ):
             raise ValueError(f'{key}: acknowledge its pending hero/global/item findings after validation first')
     compatibility = snapshot.setdefault('compatibility', {'schemaVersion': 1, 'heroPatches': {}, 'heroVersions': {}, 'versions': {}})
     for key in keys:
@@ -361,5 +366,8 @@ def promote_heroes(snapshot, keys, reason):
         compatibility['heroPatches'][key] = snapshot['patch']
         compatibility.setdefault('manualReviews', {})[key] = {'patch': snapshot['patch'], 'reason': reason.strip()}
     referenced = {reference for reference in compatibility['heroVersions'].values() if reference}
-    compatibility['versions'] = {key: value for key, value in compatibility['versions'].items() if key in referenced}
+    retained = set(compatibility.get('retainedVersions', []))
+    compatibility['versions'] = {
+        key: value for key, value in compatibility['versions'].items() if key in referenced or key in retained
+    }
     return snapshot

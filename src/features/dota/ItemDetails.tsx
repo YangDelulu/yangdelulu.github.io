@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { itemBuffNames, itemLimitation, itemNote, itemState, value } from './model'
+import { itemBuffName, itemLimitation, itemNote, itemState, value } from './model'
 import type { Hero, Item, Settings } from './model'
 import { itemAbilities, itemStats } from './itemPresentation'
 import type { BurstPurchase } from './burst'
@@ -12,6 +12,7 @@ export function ItemDetails({ item, hero, settings, burst, onClose }: { item: It
   const stats = itemStats(item, hero)
   const abilities = itemAbilities(item)
   const state = itemState(item, settings)
+  const buffName = itemBuffName(item)
   const lightningCooldown = ['maelstrom', 'mjollnir'].includes(item.key) ? value(item, 'chain_cooldown') : 0
   const echoCooldown = item.key === 'echo_sabre' ? value(item, 'AbilityCooldown') : item.key === 'harpoon' ? value(item, 'passive_cooldown') : 0
   const bashCooldown = ['basher', 'abyssal_blade'].includes(item.key) ? value(item, 'bash_cooldown') : 0
@@ -38,7 +39,7 @@ export function ItemDetails({ item, hero, settings, burst, onClose }: { item: It
     <section aria-label="Item stats"><h4>Item stats</h4>{stats.length ? <dl>{stats.map(stat => <div key={stat.key}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}</dl> : <p>No passive stat bonuses.</p>}</section>
     {item.key === 'desolator' && <p className="dota-item-selection">Selected Soul Stealer bonus: +{state.desolatorDamage} damage</p>}
     {upgradeBuffs(hero, item.key, settings).map(buff => <p className="dota-item-selection" key={buff.key}>{buff.label}: {buff.locked ? 'not unlocked at this level' : buff.active ? 'on' : 'off'}. Applies only with the upgrade; shared with hero controls. {buff.note}</p>)}
-    {itemBuffNames[item.key] && <p className="dota-item-selection">{itemBuffNames[item.key]}: {state.active ? 'on' : 'off'} in this comparison. {item.key.startsWith('dagon') ? 'When enabled, fires at the start of the burst and again when its cooldown allows. Does not add sustained right-click DPS.' : 'When enabled, DPS assumes the buff stays active; cooldown downtime is excluded.'}</p>}
+    {buffName && <p className="dota-item-selection">{buffName}: {state.active ? 'on' : 'off'} in this comparison. {item.key.startsWith('dagon') ? 'When enabled, fires at the start of the burst and again when its cooldown allows. Does not add sustained right-click DPS.' : 'When enabled, DPS assumes the buff stays active; cooldown downtime is excluded.'}</p>}
     {burst && <section className="dota-item-ability" aria-label="Burst purchase comparison"><h4>Burst with this purchase</h4>{burst.burstDelta === null ? <p>{burst.burst.warnings.join(' ') || 'Fix the current burst scenario to resume comparisons.'}</p> : <dl><div><dt>Total burst damage</dt><dd>{burst.burst.total.toFixed(1)}</dd></div><div><dt>Extra burst damage</dt><dd>{burst.burstDelta.toFixed(1)}</dd></div><div><dt>Extra burst / 1,000 gold</dt><dd>{Number.isFinite(burst.burstEfficiency) ? burst.burstEfficiency!.toFixed(1) : 'Free'}</dd></div></dl>}</section>}
     {abilities.map(ability => <section className="dota-item-ability" key={`${ability.title}:${ability.text}`}><h4>{ability.title}</h4><p>{ability.text}</p></section>)}
     {lightningCooldown > 0 && <section className="dota-item-ability" aria-label="Chain Lightning timing">

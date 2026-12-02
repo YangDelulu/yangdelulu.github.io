@@ -1,9 +1,9 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst, compareBurstPurchases } from '../src/features/dota/burst.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const marci = snapshot.heroes.find(h => h.key === 'marci')
 const item = key => snapshot.items.find(i => i.key === key)
 const settings = active => ({ ...defaults, level: 18, armor: 0, resistance: 0,
@@ -55,7 +55,7 @@ test('Parasma poison uses its seven-second item cooldown, including cooldown red
 })
 
 test('item details separate Echo Strike and Bash cooldowns from their upgraded actives', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Your hero').selectOption('marci')
   await page.getByRole('button', { name: 'All items', exact: true }).click()
   for (const name of ['Echo Sabre', 'Harpoon', 'Skull Basher', 'Abyssal Blade']) {

@@ -1,13 +1,13 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { automaticAttributePoints, calculate, defaults, heroLimitation, rankPurchases } from '../src/features/dota/model.ts'
+import { automaticAttributePoints, calculate, heroLimitation, rankPurchases } from '../src/features/dota/model.ts'
 import { heroEffectSignature } from '../src/features/dota/heroCoverage.ts'
 import { heroAutomaticAttributePoints, heroSpentAttributePoints } from '../src/features/dota/attributeSkills.ts'
 import { talentLabel } from '../src/features/dota/heroPresentation.ts'
 import { heroModels } from '../src/features/dota/heroes/index.ts'
-import { heroControls } from '../src/features/dota/heroEngine.ts'
+import { abilityCoverage, heroControls } from '../src/features/dota/heroEngine.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(entry => entry.key === key)
 
 test('attribute allocation merges linked skill buttons and handles Invoker bonus orb points', () => {
@@ -28,7 +28,7 @@ test('all selected hero effects have valid source fields, complete coverage, and
   for (const h of snapshot.heroes) {
     if (['lina', 'windrunner'].includes(h.key)) continue
     const model = heroModels[h.key]
-    expect(Object.keys(model.coverage).sort(), h.name).toEqual(h.abilities.map(ability => ability.key).sort())
+    expect(Object.keys(abilityCoverage(h, model)).sort(), h.name).toEqual(h.abilities.map(ability => ability.key).sort())
     const heroState = Object.fromEntries(heroControls(h).map(control => [control.key,
       control.type === 'toggle' ? true : control.type === 'rank' ? control.max ?? 30 : control.default ?? 0]))
     const result = calculate(h, items, { ...defaults, level: 30, shard: true, scepterBlessing: true, heroState })
@@ -76,7 +76,7 @@ test('every hero has an adapter and finite damage through levels and upgrades', 
 })
 
 test('hero controls survive changes of level and hero without keeping stale state', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Your hero').selectOption('huskar')
   await page.getByLabel('Level', { exact: true }).fill('25')
   const controls = page.getByRole('region', { name: 'Skills' })
@@ -94,7 +94,7 @@ test('hero controls survive changes of level and hero without keeping stale stat
 
 
 test('hero ranks and planned upgrade buffs use accessible controls and apply only with the upgrade', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Your hero').selectOption('drow_ranger')
   await page.getByLabel('Level', { exact: true }).fill('25')
   await page.getByLabel('Frost Arrows', { exact: true }).selectOption('4')

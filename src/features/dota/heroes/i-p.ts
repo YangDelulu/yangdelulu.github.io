@@ -1,4 +1,3 @@
-import snapshot from '../../../data/dota.json' with { type: 'json' }
 import type { HeroContext, HeroControl, HeroDamagePacket, HeroModel } from '../heroEngine'
 
 const rank = (key: string, label: string, extra: Partial<HeroControl> = {}): HeroControl => ({ key, ability: key, label, type: 'rank', default: 4, ...extra })
@@ -280,12 +279,11 @@ const modeled: Record<string, string[]> = {
   ogre_magi: ['bloodlust', 'dumb_luck', 'fireblast'], omniknight: ['hammer_of_purity'], obsidian_destroyer: ['arcane_orb', 'objurgation', 'astral_imprisonment'],
   pangolier: ['lucky_shot'], phantom_assassin: ['phantom_strike', 'coup_de_grace'],
 }
-for (const hero of snapshot.heroes.filter(h => iToP[h.key])) {
-  const included = new Set((modeled[hero.key] ?? []).map(skill => `${hero.key}_${skill}`))
-  iToP[hero.key].coverage = Object.fromEntries(hero.abilities.map(ability => [ability.key, included.has(ability.key)
+for (const [key, model] of Object.entries(iToP)) {
+  const included = new Set((modeled[key] ?? []).map(skill => `${key}_${skill}`))
+  model.coverage = hero => Object.fromEntries(hero.abilities.map(ability => [ability.key, ability.key === 'jakiro_liquid_ice'
+    ? { status: 'conditional-unverified' as const, reason: 'Frost additional damage from other damage instances is not fully included.' }
+    : included.has(ability.key)
     ? { status: 'modeled' as const, reason: 'Hero-local attributes, attack modifiers, active buffs or attack-triggered damage.' }
     : { status: 'outside-scope' as const, reason: 'Separate spell cast, allied/summoned-unit output, mobility or defense; does not add to the modeled hero attack stream.' }]))
 }
-for (const [hero, ability, reason] of [
-  ['jakiro', 'jakiro_liquid_ice', 'Frost additional damage from other damage instances is not fully included.'],
-]) iToP[hero].coverage![ability] = { status: 'conditional-unverified', reason }

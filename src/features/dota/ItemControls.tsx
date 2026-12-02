@@ -1,4 +1,4 @@
-import { itemBuffNames, value } from './model'
+import { itemBuffName, value } from './model'
 import type { Item, ItemState } from './model'
 import { itemBuffTiming, timingLabel } from './buffTiming'
 import type { TimingContext } from './buffTiming'
@@ -20,7 +20,7 @@ export function ItemControls({ item, state, onChange, compact = false, timingCon
   compact?: boolean
   timingContext?: TimingContext
 }) {
-  const buff = itemBuffNames[item.key]
+  const buff = itemBuffName(item)
   const timing = itemBuffTiming(item, timingContext)
   const timingText = timingLabel(timing)
   if (buff) return <button type="button" className={`dota-item-toggle${state.active ? ' dota-item-toggle--active' : ''}`}

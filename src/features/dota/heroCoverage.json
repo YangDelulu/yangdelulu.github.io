@@ -129,5 +129,35 @@
     "skeleton_king": "7e45c2f0",
     "zuus": "56d3d0bd"
   },
-  "signatureVersion": 2
+  "signatureVersion": 2,
+  "patches": {
+    "7.42": {
+      "alchemist": "9caf756f",
+      "axe": "beb1704a",
+      "bounty_hunter": "70e838bd",
+      "bristleback": "aff5c240",
+      "dark_willow": "f844232c",
+      "dawnbreaker": "103d2924",
+      "dragon_knight": "f216fee1",
+      "drow_ranger": "9cc814e3",
+      "huskar": "66867b69",
+      "wisp": "869522cf",
+      "jakiro": "e106b948",
+      "keeper_of_the_light": "c2b57bab",
+      "lina": "b9a01f9d",
+      "magnataur": "51d32c6f",
+      "night_stalker": "bfcbdc11",
+      "pangolier": "575df3f9",
+      "queenofpain": "de4021ba",
+      "riki": "81ea0e20",
+      "slark": "04bece9d",
+      "storm_spirit": "2bb33659",
+      "tidehunter": "a358fb63",
+      "tusk": "a8b2e178",
+      "ursa": "d871ebbb",
+      "viper": "5ce16bb7",
+      "visage": "d5a11ee1",
+      "windrunner": "0ed58a7e"
+    }
+  }
 }

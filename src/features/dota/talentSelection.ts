@@ -4,6 +4,7 @@ import { talentLevel } from './heroEngine'
 
 const linaAttack: Record<string, 'linaDamageTalent' | 'linaSpeedTalent' | 'linaCritTalent'> = {
   special_bonus_attack_damage_25: 'linaDamageTalent',
+  special_bonus_attack_damage_30: 'linaDamageTalent',
   special_bonus_unique_lina_2: 'linaSpeedTalent',
   special_bonus_unique_lina_crit_debuff: 'linaCritTalent',
 }

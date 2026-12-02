@@ -1,6 +1,6 @@
+import { legacySnapshot as snapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import snapshot from '../src/data/dota.json' with { type: 'json' }
-import { calculate, defaults, rankPurchases, talentBonus } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases, talentBonus } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst, linaRanks } from '../src/features/dota/burst.ts'
 import { maintenanceWarnings } from '../src/features/dota/maintenance.ts'
 import { heroControls, rankLimit } from '../src/features/dota/heroEngine.ts'

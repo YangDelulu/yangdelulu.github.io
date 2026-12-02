@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { calculate, defaults } from '../src/features/dota/model.ts'
+import { calculate } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst, linaRanks } from '../src/features/dota/burst.ts'
 import { normalizeTalentChoices, selectTalent, talentSelected } from '../src/features/dota/talentSelection.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const lina = hero('lina')
 
@@ -61,7 +61,7 @@ test('the tree updates generic hero talents and Windranger’s existing Focus Fi
 for (const width of [320, 1280]) {
   test(`talent tree is above attributes, has two sides and controls damage at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 })
-    await page.goto('/#/tools/dota')
+    await page.goto('/#/tools/dota?patch=7.41f')
     const tree = page.getByRole('region', { name: 'Talent tree' })
     await expect(tree.getByRole('button')).toHaveCount(8)
     await expect(tree.getByRole('button', { name: 'Level 10: +25 Damage', exact: true })).toBeDisabled()

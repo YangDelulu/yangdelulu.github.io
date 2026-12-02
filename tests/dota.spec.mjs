@@ -1,11 +1,11 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { armorMultiplier, automaticAttributePoints, spentAttributePoints, calculate, defaults, equipItem, expectedCrit, itemLimitation, purchasePlan, rankPurchases, value } from '../src/features/dota/model.ts'
+import { armorMultiplier, automaticAttributePoints, spentAttributePoints, calculate, equipItem, expectedCrit, itemLimitation, purchasePlan, rankPurchases, value } from '../src/features/dota/model.ts'
 
 import { itemStats, itemAbilities } from '../src/features/dota/itemPresentation.ts'
 import { recommendedTarget } from '../src/features/dota/target.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 const item = key => snapshot.items.find(i => i.key === key)
 const calc = (name = 'lina', keys = [], settings = {}) => calculate(hero(name), keys.map(item), { ...defaults, ...settings })
@@ -156,11 +156,11 @@ test('unverified effects are excluded and an unverified equipped effect pauses r
 
 test('snapshot balance numbers can change but unreviewed effect changes cannot rank', () => {
   const balanced = { ...item('greater_crit'), cost: 5300, values: { ...item('greater_crit').values, bonus_damage: [90] } }
-  expect(itemLimitation(balanced, hero('lina'))).toBeUndefined()
+  expect(itemLimitation(balanced, hero('lina'), defaults)).toBeUndefined()
   const reworked = { ...balanced, description: 'A new damage mechanic.' }
-  expect(itemLimitation(reworked, hero('lina'))).toMatch(/changed since review/)
+  expect(itemLimitation(reworked, hero('lina'), defaults)).toMatch(/changed since review/)
   const newField = { ...balanced, values: { ...balanced.values, new_proc: [100] } }
-  expect(itemLimitation(newField, hero('lina'))).toMatch(/changed since review/)
+  expect(itemLimitation(newField, hero('lina'), defaults)).toMatch(/changed since review/)
   expect(rankPurchases(hero('lina'), [], defaults, [reworked])).toEqual([])
 })
 
@@ -170,7 +170,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('build, buffs, search and upgrade purchase work through the UI', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await expect(page.getByTestId('dota-dps')).toHaveText('34')
   await page.getByLabel('Level', { exact: true }).fill('18')
   await page.getByLabel('Fiery Soul level').selectOption('4')
@@ -192,7 +192,7 @@ test('build, buffs, search and upgrade purchase work through the UI', async ({ p
 })
 
 test('shop allows unmodeled items but visibly pauses comparisons', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByRole('button', { name: 'All items', exact: true }).click()
   await page.getByLabel('Search items', { exact: true }).fill('revenant')
   await page.getByRole('button', { name: /Equip Revenant/ }).click()
@@ -206,7 +206,7 @@ test('shop allows unmodeled items but visibly pauses comparisons', async ({ page
 for (const width of [320, 375, 768, 1280]) {
   test(`calculator stays within the viewport at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/#/tools/dota')
+    await page.goto('/#/tools/dota?patch=7.41f')
     await expect(page.getByTestId('dota-dps')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.getByRole('button', { name: 'All items', exact: true }).click()
@@ -263,7 +263,7 @@ test('target estimates advance by either level or current gold, with bounded mon
 })
 
 test('row and inventory buff toggles preserve separate states and affect the right DPS', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Armor', { exact: true }).fill('0')
   const dps = page.getByTestId('dota-dps')
   const original = await dps.textContent()
@@ -292,7 +292,7 @@ test('row and inventory buff toggles preserve separate states and affect the rig
 })
 
 test('Treads icons cycle separately in rows and inventory, and Desolator keeps manual damage', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Search items', { exact: true }).fill('Power Treads')
   const rowIcon = page.locator('.dota-item-name img')
   await expect(rowIcon).toHaveAttribute('src', /power_treads_agi.png$/)
@@ -321,7 +321,7 @@ test('Treads icons cycle separately in rows and inventory, and Desolator keeps m
 })
 
 test('dummy recommendations follow the build until either defense is edited, and reset restores auto mode', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   const armor = page.getByLabel('Armor', { exact: true })
   const resistance = page.getByLabel('Magic resistance (%)', { exact: true })
   await expect(armor).toHaveValue('3')
@@ -384,7 +384,7 @@ test('Radiance burn respects toggles, resistance and amplification without scali
 })
 
 test('upgrade icons stay visible, toggle independently, and leave the six inventory slots free', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   const group = page.getByRole('group', { name: 'Consumed upgrades' })
   await expect(group.locator('.dota-upgrade-ownership')).toHaveCount(3)
   const buttons = await group.locator('.dota-upgrade-ownership').all()
@@ -404,7 +404,7 @@ test('upgrade icons stay visible, toggle independently, and leave the six invent
 })
 
 test('attribute point orbs auto-fill, allow early allocation, and follow level changes', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   const orbs = page.getByRole('group', { name: 'Attribute skill points' })
   await expect(orbs.getByRole('button')).toHaveCount(7)
   await expect(orbs.locator('[aria-pressed=true]')).toHaveCount(0)
@@ -424,7 +424,7 @@ test('attribute point orbs auto-fill, allow early allocation, and follow level c
 })
 
 test('Radiance and mana defaults participate in DPS and their toggles update the result', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await expect(page.getByLabel('Replenishing mana (enables Mana Break)')).toBeChecked()
   await page.getByLabel('Armor', { exact: true }).fill('0')
   await page.getByLabel('Search items', { exact: true }).fill('Radiance')
@@ -445,7 +445,7 @@ test('Radiance and mana defaults participate in DPS and their toggles update the
 
 test('desktop DPS and dummy cards align and remain visible while browsing purchases', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   const result = page.getByRole('region', { name: 'Damage result' })
   const dummy = page.getByRole('region', { name: 'Target dummy' })
   const a = await result.boundingBox()
@@ -461,7 +461,7 @@ test('desktop DPS and dummy cards align and remain visible while browsing purcha
 for (const width of [375, 1280]) {
   test(`item details float without shifting the list and restore focus at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/#/tools/dota')
+    await page.goto('/#/tools/dota?patch=7.41f')
     await page.getByLabel('Search items', { exact: true }).fill('Daedalus')
     const trigger = page.getByRole('button', { name: 'Details for Daedalus', exact: true })
     await trigger.scrollIntoViewIfNeeded()
@@ -512,7 +512,7 @@ test('popup stats distinguish equipped bonuses, hero variants, and ability value
 })
 
 test('popup shows readable stats and the inspected inventory item’s own bonus', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Search items', { exact: true }).fill('Butterfly')
   await page.getByRole('button', { name: 'Details for Butterfly', exact: true }).click()
   const popup = page.getByRole('dialog', { name: 'Item details' })
@@ -533,7 +533,7 @@ test('popup shows readable stats and the inspected inventory item’s own bonus'
 
 
 test('purchase rows buy once while details, attribute toggles and bonus inputs remain independent', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Search items', { exact: true }).fill('Power Treads')
   await page.getByRole('button', { name: 'Details for Power Treads', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Item details' })).toContainText('Power Treads')

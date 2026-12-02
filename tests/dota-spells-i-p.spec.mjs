@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { iPSpells } from '../src/features/dota/spells/i-p.ts'
-import { calculate, defaults } from '../src/features/dota/model.ts'
+import { calculate } from '../src/features/dota/model.ts'
 import { createHeroContext } from '../src/features/dota/heroEngine.ts'
 
-const data = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const data = legacySnapshot
 function fixture(heroKey, overrides = {}, params = {}, itemKeys = []) {
   const hero = data.heroes.find(h => h.key === heroKey)
   const heroState = Object.fromEntries(hero.abilities.map(a => [a.key, a.maxLevel]))

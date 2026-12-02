@@ -1,40 +1,54 @@
 # Reviewed calculator mechanics
 
-## Patch 7.42 rules checked locally
+## Patch 7.42a shop and attack effects
 
-Hero maximum health uses the base health from the selected snapshot and 20
-health per Strength on 7.42. The fallback base is 200. A 7.41 archive keeps
-the fallback of 120 and 22 health per Strength. Item and talent health are
-still added afterward. The automatic target values remain a level-and-gold
-estimate. Valve also changed Intelligence's magic resistance contribution.
-The calculator uses the configured target resistance directly.
-[Valve 7.42 patch notes](https://www.dota2.com/patches/7.42).
+The current snapshot has 190 shop entries. It removes Javelin and Khanda even
+though Valve's item feed still lists them. Helm of the Overlord and Revenant's
+Brooch are also absent. It adds Bloodslinger, Caduceus, Ristul's Devotion,
+Berserker's Sabatons, Skypiercer, and Starforge. Two Mantles count independently
+toward a Bloodslinger purchase. [Valve 7.42 patch notes](https://www.dota2.com/patches/7.42),
+[Valve 7.42a patch notes](https://www.dota2.com/patches/7.42a).
 
-Item Potency defaults to 100%. An absent override and an explicit 100%
-produce the same scaled values. Windranger's modeled Focus Fire
-attacks use 75% under 7.42 with the ability active. The multiplier applies to
-the specifically documented fields used in calculator outputs: Corruption
-armor, Manabreak burn amount, Chain Lightning chance, and Monkey King Bar
-Pierce chance. Attack frequency, proc damage, other effects of those items,
-and unaffiliated proc fields keep their own values. Valve's examples also
-give a 60% attack that applies -3.6 armor from a -6 Desolator and a 120%
-attack that applies -7.2. Separate attack events such as Swashbuckle strikes,
-illusions, and Geminate Attack still need timing and modifier validation.
-[Valve 7.42 patch notes](https://www.dota2.com/patches/7.42).
+- Butterfly adds 30 flat attack speed. Phase Boots give 15 attack damage to
+  either attack type. Bloodthorn loses passive Pierce. Monkey King Bar retains
+  Pierce and uses its new recipe. Solar Crest applies 50% of Shine's attack-speed
+  and movement-speed bonus when self-cast (+30 and +7.5%, respectively).
+- Berserker's Sabatons give +40 passive damage and another +40 damage and +30
+  Strength while Mordiggian's Oath is enabled. Ristul's Devotion applies its
+  +18% base-damage aura to the hero. The Armlet/Sabatons and Vladmir/Ristul
+  combinations withhold comparisons pending interaction checks.
+- Bloodslinger and Caduceus use their attack stats, and their actives withhold
+  burst comparisons. Starforge, Devastator, Gleipnir, and Hydra's Breath appear
+  in the shop with individual limits and withhold affected attack comparisons.
 
-The installed Dota client build 6999 matched the imported supplementary
-definitions for the hero base, Windranger, abilities, and items. The patch
-audit still requires review for the changed shop roster and other hero and
-combat contracts before selecting the 7.42a catalog for current calculations.
+Hero maximum health uses each hero's base health and 20 health per Strength
+on 7.42. The fallback base is 200. The 7.41 archive keeps 120 and 22 per Strength.
+Item and talent health are added afterward. The dummy uses configured resistance
+and its own level-and-gold estimate. [Valve 7.42 patch notes](https://www.dota2.com/patches/7.42).
 
+Item Potency defaults to 100%. Omitting the override and setting it to 100%
+produce the same values. Current Windranger Focus Fire attacks use 75%. Riki's
+behind-target attacks use 110%, rising to 120% at level 15 and 130% at level 30.
+Potency scales Corruption armor reduction, Mana Break burn, Chain Lightning
+chance, and Monkey King Bar's Pierce chance. Attack frequency and proc damage
+use their own values. Lina's level-15 damage talent gives +30 attack damage and
+Flame Cloak no longer fills Fiery Soul stacks on cast.
+[Valve 7.42 patch notes](https://www.dota2.com/patches/7.42),
+[Valve 7.42a patch notes](https://www.dota2.com/patches/7.42a).
 
-Last updated: **2026-10-09 UTC**. Reviewed against snapshot **7.41f**.
+Swashbuckle's 60% strike potency, Riki's Tricks of the Trade, Weaver's Geminate
+bonus, Sniper's Assassinate bonus, Juggernaut's 75% Scepter Blade Fury attacks,
+and illusion attacks still need event-level validation. Current profiles expose supported scenarios and
+flag unsupported spell/attack sequences. Heroes awaiting patch review use the
+full 7.41f snapshot, including its item recipes and mechanics.
+[Valve 7.42 patch notes](https://www.dota2.com/patches/7.42),
+[Valve 7.42a patch notes](https://www.dota2.com/patches/7.42a).
 
-This is the local reference for interaction rules implemented by the calculator.
-Balance numbers come from `src/data/dota.json` (or the selected compatible legacy
-snapshot); this document records behavior that item tooltips alone do not capture.
-“Verified” below means supported by the linked documentation, not independently
-reproduced in a running game. Keep unresolved behavior explicitly separate.
+This reference records calculator behavior and the game data behind it.
+The interaction and numerical examples below were reviewed for the 7.41f
+archive. They include the original Javelin/Bloodthorn procs and Butterfly's
+original attack-speed formula. The current data and regression tests are in
+`src/data/dota.json` and `tests/dota-742.spec.mjs`.
 
 ## Attack-item proc rules
 

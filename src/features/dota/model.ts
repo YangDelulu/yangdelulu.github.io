@@ -5,7 +5,7 @@ import { standardAutomaticAttributeLevels } from './progressionRules'
 import { effectSignature } from './itemCoverage'
 import snapshot from '../../data/dota.json' with { type: 'json' }
 import coverage from './coverage.json' with { type: 'json' }
-import { applyTalentAttributes, createHeroContext, genericTalentEffects } from './heroEngine'
+import { applyTalentAttributes, createHeroContext, genericTalentEffects, talentLevel } from './heroEngine'
 import type { HeroState } from './heroEngine'
 import { heroModels } from './heroes/index'
 import { heroSpentAttributePoints } from './attributeSkills'
@@ -90,10 +90,15 @@ export interface ItemState {
 
 export const defaultItemState: ItemState = { active: true, treads: 1, desolatorDamage: 12 }
 
-export const itemBuffNames: Record<string, string> = {
-  armlet: 'Unholy Strength', mask_of_madness: 'Berserk', swift_blink: 'Swift Blink',
+const itemBuffNames: Record<string, string> = {
+  armlet: 'Unholy Strength', berserkers_sabatons: 'Mordiggian’s Oath', solar_crest: 'Self-cast Shine', mask_of_madness: 'Berserk', swift_blink: 'Swift Blink',
   ancient_janggo: 'Endurance', boots_of_bearing: 'Endurance', radiance: 'Burn',
   dagon: 'Energy Burst', dagon_2: 'Energy Burst', dagon_3: 'Energy Burst', dagon_4: 'Energy Burst', dagon_5: 'Energy Burst',
+}
+
+export function itemBuffName(item: Item): string | undefined {
+  if (item.key === 'solar_crest' && !item.values.self_efficacy) return undefined
+  return itemBuffNames[item.key]
 }
 
 export function itemState(item: Item, settings: Settings): ItemState {
@@ -245,7 +250,7 @@ export function itemNote(item: Item): string {
     mjollnir: 'Only the earliest-equipped Chain Lightning item applies; no retaliatory Static Charge damage.',
     monkey_king_bar: 'Pierce stacks with other proc items; multiple MKB copies share one Pierce source.',
     javelin: 'Pierce stacks with other proc items, including additional Javelins.',
-    bloodthorn: 'Passive Pierce stacks, including additional Bloodthorns; Soul Rend is not modeled.',
+    bloodthorn: item.values.passive_proc_damage ? 'Passive Pierce stacks, including additional Bloodthorns; Soul Rend is not modeled.' : 'Passive stats apply. Soul Rend is outside the damage model.',
     diffusal_blade: 'Mana Break requires the replenishing-mana dummy option.',
     disperser: 'Mana Break requires the replenishing-mana dummy option; does not stack with Diffusal.',
     desolator: 'Corruption applied. Soul Stealer bonus is set in the item buff controls.',
@@ -263,7 +268,7 @@ export function itemNote(item: Item): string {
     ultimate_scepter: 'Enables the hero’s selected Scepter upgrades. Consumed Blessing enables the same upgrades without the equipped item’s attributes.',
     aghanims_shard: 'Enables the hero’s Shard upgrades. Select the relevant attack buff or scenario in the hero controls.',
     moon_shard: 'Equipped attack speed; use the Moon Shard icon below inventory for the separate consumed bonus.',
-    solar_crest: 'No allied buffs. The active does not grant self attack speed.',
+    solar_crest: item.values.self_efficacy ? 'Includes self-cast Shine attack speed and movement speed while enabled.' : 'Includes passive movement speed. Shine’s allied attack-speed buff is outside this model.',
     orchid: 'Passive stats only; Soul Burn’s delayed damage is not included.',
     invis_sword: 'Sustained attacks only; the invisibility-breaking hit is not included.',
     silver_edge: 'Sustained attacks only; the invisibility-breaking hit is not included.',
@@ -309,6 +314,8 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
   if (items.filter(i => i.key === 'butterfly').length > 1) warnings.push('Multiple Butterfly passives need stacking validation.')
   if (items.filter(i => value(i, 'spell_amp') > 0).length > 1) warnings.push('Multiple item spell-amplification sources need stacking validation.')
   const has = (key: string) => items.some(item => item.key === key)
+  if (has('vladmir') && has('ristuls_devotion')) warnings.push('Vladmir and Ristul aura stacking needs validation.')
+  if (has('armlet') && has('berserkers_sabatons')) warnings.push('Armlet and Mordiggian’s Oath stacking needs validation.')
   const best = (key: string, field: string) => Math.max(0, ...items.filter(i => i.key === key).map(i => value(i, field)))
   let flatDamage = 0
   let bonusSpeed = 0
@@ -335,14 +342,16 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     if (['greater_crit', 'lesser_crit'].includes(item.key)) crits.push({ chance: value(item, 'crit_chance') / 100, multiplier: value(item, 'crit_multiplier') / 100, item: true })
   }
   const activeBonus = (key: string, field: string) => Math.max(0, ...items.filter(i => i.key === key && itemState(i, input).active).map(i => value(i, field)))
-  attributes[0] += activeBonus('armlet', 'unholy_bonus_strength')
-  flatDamage += activeBonus('armlet', 'unholy_bonus_damage')
+  attributes[0] += Math.max(activeBonus('armlet', 'unholy_bonus_strength'), activeBonus('berserkers_sabatons', 'unholy_bonus_strength'))
+  flatDamage += Math.max(activeBonus('armlet', 'unholy_bonus_damage'), activeBonus('berserkers_sabatons', 'unholy_bonus_damage'))
+  bonusSpeed += Math.max(0, ...items.filter(i => i.key === 'solar_crest' && itemState(i, input).active)
+    .map(i => value(i, 'target_attack_speed') * value(i, 'self_efficacy') / 100))
   attributes[1] += activeBonus('swift_blink', 'bonus_agi_active')
   bonusSpeed += activeBonus('mask_of_madness', 'berserk_bonus_attack_speed')
   // Endurance uses a flat attack-speed bonus despite its special-value key.
   bonusSpeed += Math.max(activeBonus('ancient_janggo', 'bonus_attack_speed_pct'), activeBonus('boots_of_bearing', 'bonus_attack_speed_pct'))
   bonusSpeed += best('assault', 'aura_attack_speed')
-  baseDamagePct += best('vladmir', 'damage_aura')
+  baseDamagePct += Math.max(best('vladmir', 'damage_aura'), best('ristuls_devotion', 'damage_aura'))
   for (const item of items.filter(i => i.key === 'desolator')) {
     flatDamage += Math.max(0, Math.min(itemState(item, input).desolatorDamage, value(item, 'max_damage')))
   }
@@ -384,7 +393,7 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     const maxStacks = abilityValue(hero, 'lina_fiery_soul', 'fiery_soul_max_stacks')
     let stacks = Math.min(maxStacks, input.fieryStacks)
     if (input.linaFlameCloak && (has('ultimate_scepter') || input.scepterBlessing)) {
-      stacks = maxStacks
+      if (combatRules(input.calculationContext?.patch).flameCloakFillsStacks) stacks = maxStacks
       spellAmp += abilityValue(hero, 'lina_flame_cloak', 'spell_amp')
     }
     if (input.linaSupercharge && input.shard && level >= 6) {
@@ -393,10 +402,11 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     const talent = input.linaSpeedTalent && level >= 20
       ? talentBonus(hero, 'lina_fiery_soul', 'fiery_soul_attack_speed_bonus', 'special_bonus_unique_lina_2') : 0
     if (rank > 0) bonusSpeed += stacks * (abilityValue(hero, 'lina_fiery_soul', 'fiery_soul_attack_speed_bonus', rank) + talent)
-    if (input.linaDamageTalent && level >= 10) flatDamage += hero.talents.find(t => t.key === 'special_bonus_attack_damage_25')?.values.value?.[0] ?? 0
+    const damageTalent = hero.talents.find(t => t.key === 'special_bonus_attack_damage_25' || t.key === 'special_bonus_attack_damage_30')
+    if (input.linaDamageTalent && damageTalent && level >= talentLevel(hero, damageTalent.key)) flatDamage += damageTalent.values.value?.[0] ?? 0
     if (input.linaCritTalent && level >= 25) crits.push({ chance: 1, multiplier: talentBonus(hero, 'lina_slow_burn', 'target_crit_multiplier', 'special_bonus_unique_lina_crit_debuff') / 100 })
   }
-  let itemPotency = 1
+  let itemPotency = (heroEffects.itemPotency ?? 1)
   if (hero.key === 'windrunner') {
     const rank = Math.min(input.focusFire, ultimateRankLimit(level))
     if (rank > 0 && hero.abilities.some(ability => ability.key === 'windrunner_focusfire')) {
@@ -474,7 +484,11 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     magical += attributes[2] * value(poison, 'int_damage_multiplier') * Math.min(1, value(poison, 'slow_duration') / interval)
   }
   const mageSlayer = unique.find(i => i.key === 'mage_slayer')
-  if (mageSlayer) magical += value(mageSlayer, 'dps') * Math.min(1, value(mageSlayer, 'duration') * guaranteedProcRate)
+  if (mageSlayer) {
+    const damage = value(mageSlayer, 'dps') * Math.min(1, value(mageSlayer, 'duration') * guaranteedProcRate)
+    if (combatRules(input.calculationContext?.patch).mageSlayerPhysical) physical += damage * physicalFactor
+    else magical += damage
+  }
   const venom = unique.find(i => i.key === 'orb_of_venom')
   if (venom) magical += value(venom, 'damage') * Math.min(1, value(venom, 'poison_duration') * guaranteedProcRate)
   const hydra = unique.find(i => i.key === 'hydras_breath')

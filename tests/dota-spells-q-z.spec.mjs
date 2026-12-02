@@ -1,10 +1,10 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { qZSpells } from '../src/features/dota/spells/q-z.ts'
 import { createHeroContext } from '../src/features/dota/heroEngine.ts'
-import { calculate, defaults } from '../src/features/dota/model.ts'
+import { calculate } from '../src/features/dota/model.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 function context(key, options = {}) {
   const hero = snapshot.heroes.find(h => h.key === key)
   const settings = { ...defaults, level: 30, ...options.settings, heroState: {

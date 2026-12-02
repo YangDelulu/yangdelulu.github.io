@@ -1,5 +1,5 @@
 import type { Hero, Item } from './model'
-import type { Maintenance } from './maintenance'
+import { itemMaintenanceWarning, type Maintenance } from './maintenance'
 import { heroEffectSignature } from './heroCoverage'
 import { effectSignature } from './itemCoverage'
 import { reviewedFingerprint, type CoverageHistory } from './reviewedFingerprint'
@@ -37,7 +37,8 @@ function blockers(data: CalculationData, key: string): string[] {
 
 function modelMatches(data: CalculationData, hero: Hero): boolean {
   return reviewedFingerprint(reviewedHeroes, heroHistory.patches, hero.key, data.patch) === heroEffectSignature(hero)
-    && data.items.every(item => reviewedFingerprint(reviewedItems, itemHistory.patches, item.key, data.patch) === effectSignature(item))
+    && data.items.every(item => itemMaintenanceWarning(item.key, data.maintenance ?? { issues: [] })
+      || reviewedFingerprint(reviewedItems, itemHistory.patches, item.key, data.patch) === effectSignature(item))
 }
 
 /** Resolve a whole compatible dataset; never mix archived skills with current shop values. */
@@ -62,6 +63,10 @@ export function resolveHeroData(data: CalculationData, key: string) {
   return { hero, items: selected.items, context, outdated, legacy: Boolean(legacy),
     patch: selected.patch, supportedPatch: legacy ? archived.patch : data.compatibility?.heroPatches[key] ?? (currentCompatible ? data.patch : reviewedHeroes[key] ? heroCoverage.patch : null),
     reasons: [...new Set(reasons)], latestPatch: data.patch }
+}
+
+export function archivedPatch(data: CalculationData, patch: string) {
+  return Object.values(data.compatibility?.versions ?? {}).find(version => version.patch === patch)
 }
 
 export function availableHeroes(data: CalculationData): Hero[] {

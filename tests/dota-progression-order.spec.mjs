@@ -1,13 +1,13 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { defaults } from '../src/features/dota/model.ts'
+
 import { burstDefaults, linaRanks, linaSpellOrder } from '../src/features/dota/burst.ts'
 import { heroAutomaticAttributePoints } from '../src/features/dota/attributeSkills.ts'
 import { normalSkillPoints, skillPointGroup, standardAutomaticAttributeLevels } from '../src/features/dota/progressionRules.ts'
 import { resolveSpellBuild, spellOrder } from '../src/features/dota/spellBuild.ts'
 import { heroSpells } from '../src/features/dota/spells/index.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const hero = key => snapshot.heroes.find(h => h.key === key)
 
 test('every hero defaults to Valve ability slot order, while explicit combo order survives', () => {

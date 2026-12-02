@@ -1,11 +1,11 @@
+import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
 import { test, expect } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { burstDefaults, calculateBurst, compareBurstPurchases, linaRanks, linaSpells } from '../src/features/dota/burst.ts'
-import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
+import { calculate, rankPurchases } from '../src/features/dota/model.ts'
 import { recommendedBurstWindow } from '../src/features/dota/burstWindow.ts'
 import { scheduleBurstCasts } from '../src/features/dota/burstSchedule.ts'
 
-const snapshot = JSON.parse(readFileSync(new URL('../src/data/dota.json', import.meta.url), 'utf8'))
+const snapshot = legacySnapshot
 const lina = snapshot.heroes.find(h => h.key === 'lina')
 const item = key => snapshot.items.find(i => i.key === key)
 const run = (settings = {}, burst = {}, keys = []) => calculateBurst(lina, keys.map(item), { ...defaults, ...settings }, { ...burstDefaults, ...burst })
@@ -160,7 +160,7 @@ test('burst efficiency uses net recipe cost and the same fixed dummy and combo',
 })
 
 test('Lina UI compares burst, sorts items, keeps detail controls independent and shows burst for other heroes', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await page.getByLabel('Level', { exact: true }).fill('18')
   await expect(page.getByTestId('dota-burst')).not.toHaveText('—')
   const dps = await page.getByTestId('dota-dps').textContent()
@@ -182,7 +182,7 @@ test('Lina UI compares burst, sorts items, keeps detail controls independent and
 
 test('burst controls and item table remain usable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   await expect(page.locator('.dota-burst-controls')).toBeVisible()
   await page.getByLabel('Cast Dragon Slave later').click()
   await page.getByLabel('Cast Dragon Slave', { exact: true }).uncheck()
@@ -191,7 +191,7 @@ test('burst controls and item table remain usable on mobile', async ({ page }) =
 })
 
 test('one duration input shows the default, keeps manual edits during builds and resets for a new hero', async ({ page }) => {
-  await page.goto('/#/tools/dota')
+  await page.goto('/#/tools/dota?patch=7.41f')
   const duration = page.getByLabel('Burst window (seconds)')
   await expect(duration).toHaveValue('0.61')
   await expect(page.locator('.dota-burst-window button')).toHaveCount(0)
