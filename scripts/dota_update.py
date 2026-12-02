@@ -233,6 +233,8 @@ def patch_changes(document, previous, current):
                                          status, patch=patch, source=source))
                 elif isinstance(value, (dict, list)):
                     walk(value, f'{path}.{field}', scope, key, outside)
+                elif outside and path.startswith('neutral_creeps[') and field in {'name', 'localized_name'} and isinstance(value, str):
+                    continue  # Record identity metadata for creeps the calculator excludes.
                 elif field not in {'hero_id', 'ability_id', 'indent_level', 'postfix_lines', 'style', 'facet',
                                     'facet_icon', 'facet_color', 'icon', 'aghanims', 'hide_dot', 'is_general_note'} and value:
                     changes.append(issue(scope, key, 'patch-schema', f'{path}.{field}', None, value,

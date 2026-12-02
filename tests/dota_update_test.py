@@ -117,6 +117,15 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(report['pending'], 2)
         self.assertTrue(all(e['scope'] == 'global' for e in report['issues']))
 
+    def test_neutral_creep_name_metadata_does_not_block_hero_calculations(self):
+        doc = {'patch_number': '7.42a', 'neutral_creeps': [
+            {'name': 'npc_dota_neutral_radigull', 'localized_name': 'Radigull',
+             'neutral_creep_notes': [{'note': 'Cast range decreased from 500 to 400'}]},
+        ]}
+        report = audit.audit(fixture(), fixture(), [doc])
+        self.assertEqual(report['pending'], 0)
+        self.assertEqual(report['summary']['outside-scope'], 1)
+
     def test_nested_facet_ability_and_talent_notes_are_not_lost(self):
         # Official 7.36 contains talent_notes and abilities inside hero subsections.
         doc = {'patch_number': '7.36', 'heroes': [{'hero_id': 2, 'subsections': [{

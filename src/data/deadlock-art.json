@@ -2,7 +2,7 @@
   "source": {
     "repository": "https://github.com/0xThiagoAmaral/deadlock-open-assets",
     "revision": "26717892fd7e6b78f3e75a41f3ad5eea494b456d",
-    "gameRevision": "2d87734ca5663301b9cc293131f64d80cee73d38"
+    "gameRevision": "23282b5ce8d57fc8455c529f34a33486dce18b3c"
   },
   "heroes": {
     "hero_atlas": "images/deadlock/heroes/hero_atlas.png",
@@ -361,6 +361,16 @@
     "abilities/ability_baba_bench_run",
     "abilities/ability_baba_hexing_brew",
     "abilities/ability_baba_ultimate_2",
+    "heroes/hero_deadpack",
+    "abilities/ability_deadpack_chargeblast",
+    "abilities/ability_deadpack_rocketeer",
+    "abilities/ability_deadpack_flamethrower",
+    "abilities/ability_deadpack_ultimate",
+    "heroes/hero_nurse",
+    "abilities/ability_nurse_leech_therapy",
+    "abilities/ability_nurse_adrenaline_rush",
+    "abilities/ability_nurse_healing_needles",
+    "abilities/ability_nurse_fear",
     "heroes/hero_ratking",
     "abilities/ability_ratking_scrap_grenade",
     "abilities/ability_ratking_ratnibble",
@@ -370,7 +380,12 @@
     "abilities/ability_chessmaster_throwbishop",
     "abilities/ability_chessmaster_knightbuff",
     "abilities/ability_chessmaster_forkpiece",
-    "abilities/ability_chessmaster_queen"
+    "abilities/ability_chessmaster_queen",
+    "heroes/hero_artist",
+    "abilities/ability_artist_homingbrush",
+    "abilities/ability_artist_rollingprojectile",
+    "abilities/ability_artist_tether",
+    "abilities/ability_artist_bamboogrove"
   ],
   "sha256": {
     "images/deadlock/heroes/hero_atlas.png": "afa53ea2f5020ce4ac16f7a1ecd4211dfc658ee3fc3001a73112537d25605af4",

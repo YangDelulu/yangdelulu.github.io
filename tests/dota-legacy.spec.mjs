@@ -3,6 +3,9 @@ import snapshot from '../src/data/dota.json' with { type: 'json' }
 import { availableHeroes, rebaseInventory, resolveHeroData } from '../src/features/dota/calculationData.ts'
 import { calculate, defaults, rankPurchases } from '../src/features/dota/model.ts'
 import { burstDefaults, calculateBurst } from '../src/features/dota/burst.ts'
+import { createHeroContext } from '../src/features/dota/heroEngine.ts'
+import { attackItemProcs, onHitValue } from '../src/features/dota/attackItemProcs.ts'
+import { reviewedFingerprint } from '../src/features/dota/reviewedFingerprint.ts'
 
 const issue = { id: 'rework', scope: 'hero', key: 'lina', status: 'needs-review', reason: 'Lina skills reworked' }
 function patched() {
@@ -74,4 +77,46 @@ test('skills use source order and active duration is visible beside the selected
   await page.getByRole('button', { name: 'Equip Mask of Madness', exact: true }).click()
   await expect(page.getByTestId('dota-dps-window')).toContainText('6s')
   await expect(page.getByTestId('dota-dps-window')).toContainText('Berserk')
+})
+
+test('archived strength scaling and approved fingerprints survive later combat rules', () => {
+  const hero = { ...snapshot.heroes.find(h => h.key === 'axe'), baseHealth: undefined }
+  const older = { ...defaults, calculationContext: { patch: '7.41f', items: [], maintenance: { issues: [] } } }
+  const newer = { ...older, calculationContext: { ...older.calculationContext, patch: '7.42a' } }
+  expect(createHeroContext(hero, [], older, [30, 0, 0]).maxHealth).toBe(780)
+  expect(createHeroContext(hero, [], newer, [30, 0, 0]).maxHealth).toBe(800)
+  expect(createHeroContext({ ...hero, baseHealth: 250 }, [], newer, [30, 0, 0]).maxHealth).toBe(850)
+
+  const baseline = { axe: 'legacy', lina: 'unchanged' }
+  const overrides = { '7.42': { axe: 'current' }, '7.42a': { axe: 'hotfix' } }
+  expect(reviewedFingerprint(baseline, overrides, 'axe', '7.41f')).toBe('legacy')
+  expect(reviewedFingerprint(baseline, overrides, 'axe', '7.42')).toBe('current')
+  expect(reviewedFingerprint(baseline, overrides, 'axe', '7.42a')).toBe('hotfix')
+  expect(reviewedFingerprint(baseline, overrides, 'lina', '7.42a')).toBe('unchanged')
+})
+
+test('Focus Fire scales only the reviewed on-hit fields in the newer patch', () => {
+  const { heroes, items } = snapshot
+  const hero = heroes.find(h => h.key === 'windrunner')
+  const item = key => items.find(i => i.key === key)
+  const legacy = { ...defaults, level: 18, focusFire: 1, resistance: 0, targetMana: 35, calculationContext: { patch: '7.41f', items, maintenance: { issues: [] } } }
+  const current = { ...legacy, calculationContext: { ...legacy.calculationContext, patch: '7.42a' } }
+  const desolator = { ...item('desolator'), values: { ...item('desolator').values, corruption_armor: [-6] } }
+  expect(calculate(hero, [desolator], legacy).effectiveArmor).toBe(-6)
+  expect(calculate(hero, [desolator], current).effectiveArmor).toBe(-4.5)
+  expect(calculate(hero, [desolator], { ...current, focusFire: 0 }).effectiveArmor).toBe(-6)
+  const heroWithoutFocusFire = { ...hero, abilities: hero.abilities.filter(a => a.key !== 'windrunner_focusfire') }
+  expect(calculate(heroWithoutFocusFire, [desolator], current).effectiveArmor).toBe(-6)
+  expect(onHitValue(desolator, 'corruption_armor', 1.2)).toBeCloseTo(-7.2)
+  expect(onHitValue(desolator, 'bonus_damage', 0.6)).toBe(desolator.values.bonus_damage[0])
+
+  const mkb = item('monkey_king_bar')
+  expect(attackItemProcs([mkb], 1)).toEqual(attackItemProcs([mkb]))
+  expect(attackItemProcs([mkb], 10).pierceDamage).toBe(mkb.values.bonus_chance_damage[0])
+  const oldMkb = calculate(hero, [mkb], legacy)
+  const newMkb = calculate(hero, [mkb], current)
+  expect(newMkb.magical / oldMkb.magical).toBeCloseTo(0.75)
+  const oldDiffusal = calculate(hero, [item('diffusal_blade')], legacy)
+  const newDiffusal = calculate(hero, [item('diffusal_blade')], current)
+  expect((oldDiffusal.physical - newDiffusal.physical) / newDiffusal.attacksPerSecond).toBeCloseTo(5)
 })

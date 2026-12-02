@@ -317,23 +317,41 @@ export function heroStats(hero: Hero, checkpoint: Checkpoint, data: Dataset) {
   return { stats, baseHealth, spirit, health, bullet, ammo, weaponBonus, scaling, passiveRows }
 }
 
+const defaultScaleStats: Record<string, string> = {
+  scale_function_tech_damage: 'ETechPower',
+  scale_function_healing_spirit_scale: 'ETechPower',
+}
+
+const linearScaleFields = new Set([
+  '_class', '_my_subclass_name', 'm_eSpecificStatScaleType', 'm_flStatScale', 'm_bFunctionDisabled',
+  'm_flStreetBrawlStatScale', 'm_eHudDisplayLocation', 'm_sLocalizationName', 'm_strHintText',
+])
+
 export function abilityValues(ability: Ability, tier: number, stats: Record<string, number>) {
+  const upgrades = ability.upgrades.slice(0, tier).flat()
   return Object.entries(ability.properties).flatMap(([key, property]) => {
     if (property.value === null) return []
-    let base = property.value, coefficient = property.scale.m_flStatScale ?? 0
-    const kind = property.scale._class ?? ''
-    const stat = property.scale.m_eSpecificStatScaleType ?? (kind === 'scale_function_tech_damage' ? 'ETechPower' : undefined)
-    const disabled = property.scale.m_bFunctionDisabled === true
-    if (disabled) coefficient = 0
-    let supported = !kind || disabled || (['scale_function_tech_damage', 'scale_function_single_stat'].includes(kind)
-      && typeof property.scale.m_flStatScale === 'number' && !!stat && stat in stats)
-    for (const upgrade of ability.upgrades.slice(0, tier).flat().filter(u => u.property === key)) {
+    const scale = property.scale
+    const kind = scale._class ?? ''
+    const disabled = scale.m_bFunctionDisabled === true
+    const hasDefaultStat = Object.hasOwn(defaultScaleStats, kind)
+    const stat = disabled ? undefined : scale.m_eSpecificStatScaleType ?? (hasDefaultStat ? defaultScaleStats[kind] : undefined)
+    const statValue = stat ? stats[stat] : undefined
+    const hasLinearScale = kind === 'scale_function_single_stat' || hasDefaultStat
+    const linear = hasLinearScale && typeof scale.m_flStatScale === 'number' && Number.isFinite(scale.m_flStatScale)
+      && Number.isFinite(statValue) && Object.keys(scale).every(field => linearScaleFields.has(field))
+    let supported = disabled || (!kind && !stat && scale.m_flStatScale === undefined) || linear
+    let base = property.value
+    let coefficient = linear && !disabled ? scale.m_flStatScale! : 0
+    for (const upgrade of upgrades.filter(entry => entry.property === key)) {
       if (upgrade.value === null) { supported = false; continue }
       if (upgrade.type === 'EAddToValue' || upgrade.type === 'EAddToBase') base += upgrade.value
-      else if (upgrade.type === 'EAddToScale' && upgrade.stat === stat) coefficient += upgrade.value
+      else if (upgrade.type === 'EAddToScale' && disabled) continue
+      else if (upgrade.type === 'EAddToScale' && linear && upgrade.stat === stat) coefficient += upgrade.value
       else supported = false
     }
-    const value = base + (stat ? coefficient * (stats[stat] ?? 0) : 0)
+    const value = base + coefficient * (statValue ?? 0)
+    supported &&= Number.isFinite(value)
     return [{ key, ...property, base, coefficient, stat, supported, computed: supported ? value : null }]
   })
 }

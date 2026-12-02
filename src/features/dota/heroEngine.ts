@@ -1,6 +1,7 @@
 import type { Hero, Item, Settings } from './model'
 import { heroModels } from './heroes/index'
 import { targetHealth, targetMana } from './target'
+import { combatRules } from './combatRules'
 
 export type HeroState = Record<string, number | boolean>
 export interface HeroControl {
@@ -223,6 +224,7 @@ export function createHeroContext(hero: Hero, items: Item[], settings: Settings,
     }
     return result
   }
+  const rules = combatRules(settings.calculationContext?.patch)
   return { hero, items, settings, level, state, attributes, warnings,
     targetMaxHealth: targetHealth(settings).maximum,
     targetCurrentHealth: targetHealth(settings).current,
@@ -230,7 +232,7 @@ export function createHeroContext(hero: Hero, items: Item[], settings: Settings,
     targetMaxMana: targetMana(settings).maximum,
     targetCurrentMana: targetMana(settings).current,
     targetMissingMana: targetMana(settings).missing,
-    get maxHealth() { return (hero.baseHealth ?? 120) + attributes[0] * 22 + talentStat('special_bonus_hp_') + items.reduce((sum, item) => sum + (item.values.bonus_health?.[0] ?? 0) + (item.values.bonus_hp?.[0] ?? 0), 0) },
+    get maxHealth() { return (hero.baseHealth ?? rules.baseHeroHealth) + attributes[0] * rules.healthPerStrength + talentStat('special_bonus_hp_') + items.reduce((sum, item) => sum + (item.values.bonus_health?.[0] ?? 0) + (item.values.bonus_hp?.[0] ?? 0), 0) },
     get maxMana() { return (hero.baseMana ?? 75) + attributes[2] * 12 + talentStat('special_bonus_mp_') + items.reduce((sum, item) => sum + (item.values.bonus_mana?.[0] ?? 0), 0) },
     get movementSpeed() { return itemMovementSpeed(hero, items, settings) },
     speedWithBonusPercent: percent => itemMovementSpeed(hero, items, settings, percent),

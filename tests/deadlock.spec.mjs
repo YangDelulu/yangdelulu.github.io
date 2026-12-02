@@ -116,13 +116,15 @@ test('hero boon growth, percentage vitality and flat item stats have independent
   const t = timeline(p, data), s = heroStats(hero, t.final, data)
   expect(t.final.progression.boons).toBe(11)
   expect(s.spirit).toBeCloseTo(11 * 1.1 + 7 + 10)
-  expect(s.health).toBeCloseTo(hero.base.EMaxHealth + 11 * 39)
-  expect(s.bullet).toBeCloseTo(5.5 + 11 * 0.088)
+  const healthPerBoon = hero.growth.MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL
+  const damagePerBoon = hero.growth.MODIFIER_VALUE_BASE_BULLET_DAMAGE_FROM_LEVEL
+  expect(s.health).toBeCloseTo(hero.base.EMaxHealth + 11 * healthPerBoon)
+  expect(s.bullet).toBeCloseTo(hero.weapon.m_flBulletDamage + 11 * damagePerBoon)
   const healthItem = data.items.find(i => i.category === 'vitality' && Object.values(i.stats).some(p => p.modifier === 'MODIFIER_VALUE_HEALTH_MAX') && i.tier === 1)
   const cp = timeline({ ...newPlan(data), steps: [buy(healthItem.key)] }, data).final
   const hs = heroStats(hero, cp, data)
   const flat = Object.values(healthItem.stats).filter(p => p.modifier === 'MODIFIER_VALUE_HEALTH_MAX').reduce((n, p) => n + p.value, 0)
-  expect(hs.health).toBeCloseTo((hero.base.EMaxHealth + cp.progression.boons * 39) * (1 + cp.investment.vitality.bonus / 100) + flat)
+  expect(hs.health).toBeCloseTo((hero.base.EMaxHealth + cp.progression.boons * healthPerBoon) * (1 + cp.investment.vitality.bonus / 100) + flat)
 })
 
 test('all roster base stats stay finite; hero spirit scaling and ability tier bonuses resolve', () => {
@@ -218,7 +220,8 @@ test('ability details show upgrade costs and bonuses and restore keyboard focus'
   const dialog = page.getByRole('dialog', { name: 'Napalm ability details' })
   await expect(dialog).toBeVisible()
   await expect(page.getByRole('button', { name: 'Close ability details' })).toBeFocused()
-  await expect(dialog).toContainText('+15% Lifesteal')
+  const lifesteal = hero.abilities[0].upgrades[1].find(effect => effect.label === 'Lifesteal')
+  await expect(dialog).toContainText(`+${lifesteal.raw}% Lifesteal`)
   await page.getByRole('button', { name: 'Queue ability unlock', exact: true }).click()
   await page.getByRole('button', { name: 'Queue tier 1 · 1 AP', exact: true }).click()
   await page.getByRole('button', { name: 'Queue tier 2 · 2 AP', exact: true }).click()
@@ -889,4 +892,29 @@ test('storage failure keeps the planner usable and reports that the build is not
   await expect(page.getByTestId('souls-earned')).toHaveText('200')
   await expect(page.getByText('Browser saving unavailable', { exact: true })).toBeVisible()
   await expect(page.getByText('● Saved locally', { exact: true })).toHaveCount(0)
+})
+
+test('the reviewed roster exposes new heroes and baseline healing before Heal Amp', () => {
+  expect(data.heroes.map(h => h.name)).toEqual(expect.arrayContaining(['Deadman Danny', 'Nurse Harrow', 'Violet']))
+  const rake = data.heroes.find(h => h.key === 'hero_vampirebat').abilities.find(a => a.name === 'Rake')
+  const sourceHeal = rake.properties.RakeHealPerKill
+  expect(abilityValues(rake, 0, { ETechPower: 50 }).find(p => p.key === 'RakeHealPerKill')).toMatchObject({
+    supported: true, computed: sourceHeal.value + 50 * sourceHeal.scale.m_flStatScale, stat: 'ETechPower',
+  })
+  const venator = data.heroes.find(h => h.key === 'hero_priest')
+  const grenade = venator.abilities.find(a => a.name === 'Consecrating Grenade')
+  expect(abilityValues(grenade, 0, { ETechPower: 50, ELevelUpBoons: 5 }).find(p => p.key === 'DPS')).toMatchObject({
+    supported: false, computed: null,
+  })
+})
+
+test('disabled Deadlock scaling stays off when upgrades change the coefficient', () => {
+  const property = { value: 25, raw: '25', scale: { _class: 'scale_function_tech_damage', m_flStatScale: 0.3, m_bFunctionDisabled: true } }
+  const ability = { properties: { Heal: property }, upgrades: [[
+    { property: 'Heal', type: 'EAddToScale', stat: 'ETechPower', value: 0.2 },
+    { property: 'Heal', type: 'EAddToBase', stat: '', value: 5 },
+  ]] }
+  expect(abilityValues(ability, 1, { ETechPower: 50 })[0]).toMatchObject({ supported: true, computed: 30, coefficient: 0 })
+  property.scale.m_bFunctionDisabled = false
+  expect(abilityValues(ability, 1, { ETechPower: 50 })[0]).toMatchObject({ supported: true, computed: 55, coefficient: 0.5 })
 })

@@ -1,4 +1,6 @@
 import type { CalculationContext } from './calculationData'
+import { combatRules } from './combatRules'
+import { reviewedFingerprint, type CoverageHistory } from './reviewedFingerprint'
 import { standardAutomaticAttributeLevels } from './progressionRules'
 import { effectSignature } from './itemCoverage'
 import snapshot from '../../data/dota.json' with { type: 'json' }
@@ -11,7 +13,7 @@ import { heroEffectSignature } from './heroCoverage'
 import heroCoverage from './heroCoverage.json' with { type: 'json' }
 import { itemMaintenanceWarning, maintenanceWarnings } from './maintenance'
 import { targetHealth, targetMana } from './target'
-import { attackItemProcs, cooldownProcRate } from './attackItemProcs'
+import { attackItemProcs, cooldownProcRate, onHitValue } from './attackItemProcs'
 
 export interface Ability {
   key: string
@@ -208,22 +210,25 @@ export { effectSignature } from './itemCoverage'
 
 const reviewedItems: Record<string, string> = coverage.items
 const reviewedHeroes: Record<string, string> = heroCoverage.heroes
+const itemHistory: CoverageHistory & typeof coverage = coverage
+const heroHistory: CoverageHistory & typeof heroCoverage = heroCoverage
 const heroSignatures = new WeakMap<Hero, string>()
 
-export function heroLimitation(hero: Hero): string | undefined {
-  if (!reviewedHeroes[hero.key]) return `${hero.name}: this hero has no reviewed ability model; calculations need validation.`
+export function heroLimitation(hero: Hero, patch?: string): string | undefined {
+  const reviewed = reviewedFingerprint(reviewedHeroes, heroHistory.patches, hero.key, patch)
+  if (!reviewed) return `${hero.name}: this hero has no reviewed ability model; calculations need validation.`
   let signature = heroSignatures.get(hero)
   if (signature === undefined) {
     signature = heroEffectSignature(hero)
     heroSignatures.set(hero, signature)
   }
-  if (reviewedHeroes[hero.key] !== signature) return `${hero.name}: abilities changed since review; attack calculations need validation.`
+  if (reviewed !== signature) return `${hero.name}: abilities changed since review; attack calculations need validation.`
 }
 
 export function itemLimitation(item: Item, hero: Hero, settings?: Settings): string | undefined {
   const review = itemMaintenanceWarning(item.key, settings?.calculationContext?.maintenance)
   if (review) return review
-  if (reviewedItems[item.key] !== effectSignature(item)) return 'This item’s effects changed since review; its calculations need validation.'
+  if (reviewedFingerprint(reviewedItems, itemHistory.patches, item.key, settings?.calculationContext?.patch) !== effectSignature(item)) return 'This item’s effects changed since review; its calculations need validation.'
   if (hero.ranged && ['echo_sabre', 'harpoon'].includes(item.key)) return undefined
   if (!hero.ranged && item.key === 'hydras_breath') return undefined
   return unsupported[item.key]
@@ -299,7 +304,7 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
   const attributes = hero.attributes.map((base, i) => base + hero.gains[i] * (level - 1)
     + 2 * heroSpentAttributePoints(hero, level, input.attributePoints))
   const warnings: string[] = maintenanceWarnings(hero, items, input)
-  const heroWarning = heroLimitation(hero)
+  const heroWarning = heroLimitation(hero, input.calculationContext?.patch)
   if (heroWarning) warnings.push(heroWarning)
   if (items.filter(i => i.key === 'butterfly').length > 1) warnings.push('Multiple Butterfly passives need stacking validation.')
   if (items.filter(i => value(i, 'spell_amp') > 0).length > 1) warnings.push('Multiple item spell-amplification sources need stacking validation.')
@@ -391,9 +396,11 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     if (input.linaDamageTalent && level >= 10) flatDamage += hero.talents.find(t => t.key === 'special_bonus_attack_damage_25')?.values.value?.[0] ?? 0
     if (input.linaCritTalent && level >= 25) crits.push({ chance: 1, multiplier: talentBonus(hero, 'lina_slow_burn', 'target_crit_multiplier', 'special_bonus_unique_lina_crit_debuff') / 100 })
   }
+  let itemPotency = 1
   if (hero.key === 'windrunner') {
     const rank = Math.min(input.focusFire, ultimateRankLimit(level))
-    if (rank > 0) {
+    if (rank > 0 && hero.abilities.some(ability => ability.key === 'windrunner_focusfire')) {
+      itemPotency = combatRules(input.calculationContext?.patch).focusFireItemPotency ?? 1
       bonusSpeed += abilityValue(hero, 'windrunner_focusfire', 'bonus_attack_speed', rank)
       const talent = input.focusTalent && level >= 20
         ? talentBonus(hero, 'windrunner_focusfire', 'focusfire_damage_reduction', 'special_bonus_unique_windranger_8') : 0
@@ -432,7 +439,7 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     : crit.chance * (crit.item ? heroEffects.itemCritChanceMultiplier ?? 1 : 1) }))
   const critMultiplier = expectedCrit(resolvedCrits)
   // Corruption upgrades share a debuff; the separate Assault aura stacks with it.
-  const corruption = Math.min(0, ...items.map(i => value(i, 'corruption_armor')))
+  const corruption = Math.min(0, ...items.map(i => onHitValue(i, 'corruption_armor', itemPotency)))
   const assaultReduction = Math.min(0, ...items.filter(i => i.key === 'assault').map(i => value(i, 'aura_negative_armor')))
   const effectiveArmor = input.armor + corruption + assaultReduction + (heroEffects.armorDelta ?? 0)
   const physicalFactor = armorMultiplier(effectiveArmor)
@@ -443,7 +450,7 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
   let pure = heroEffects.attackDamageType === 'pure' ? rawAttackDps : 0
   const radianceBurn = activeBonus('radiance', 'aura_damage')
   let magical = radianceBurn
-  const procs = attackItemProcs(items)
+  const procs = attackItemProcs(items, itemPotency)
   magical += itemProcRate * procs.pierceDamage
   // Remaining passives below do not stack with copies of the same item.
   const unique = [...new Map(items.map(i => [i.key, i])).values()]
@@ -452,9 +459,9 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     const cooldown = value(lightning, 'chain_cooldown')
     const irregularAttacks = irregularAttackTiming || (heroEffects.itemProcMultiplier ?? 1) !== 1
     if (cooldown > 0 && irregularAttacks) warnings.push('Chain Lightning with clustered or modified attack procs needs event-timing validation; ranking is withheld.')
-    magical += cooldownProcRate(itemProcRate, value(lightning, 'chain_chance') / 100, cooldown) * value(lightning, 'chain_damage')
+    magical += cooldownProcRate(itemProcRate, onHitValue(lightning, 'chain_chance', itemPotency) / 100, cooldown) * value(lightning, 'chain_damage')
   }
-  const manaBurn = Math.max(0, ...unique.filter(i => ['diffusal_blade', 'disperser'].includes(i.key)).map(i => Math.min(targetMana(input).current, value(i, 'feedback_mana_burn')) * value(i, 'damage_per_burn')))
+  const manaBurn = Math.max(0, ...unique.filter(i => ['diffusal_blade', 'disperser'].includes(i.key)).map(i => Math.min(targetMana(input).current, onHitValue(i, 'feedback_mana_burn', itemPotency)) * value(i, 'damage_per_burn')))
   if (input.replenishingMana) physical += manaBurn * guaranteedProcRate * physicalFactor
   const poison = unique.filter(i => ['witch_blade', 'devastator'].includes(i.key)).sort((a, b) => Number(b.key === 'devastator') - Number(a.key === 'devastator'))[0]
   if (poison && guaranteedProcRate > 0) {

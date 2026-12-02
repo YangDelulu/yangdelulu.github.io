@@ -1,5 +1,33 @@
 # Reviewed calculator mechanics
 
+## Patch 7.42 rules checked locally
+
+Hero maximum health uses the base health from the selected snapshot and 20
+health per Strength on 7.42. The fallback base is 200. A 7.41 archive keeps
+the fallback of 120 and 22 health per Strength. Item and talent health are
+still added afterward. The automatic target values remain a level-and-gold
+estimate. Valve also changed Intelligence's magic resistance contribution.
+The calculator uses the configured target resistance directly.
+[Valve 7.42 patch notes](https://www.dota2.com/patches/7.42).
+
+Item Potency defaults to 100%. An absent override and an explicit 100%
+produce the same scaled values. Windranger's modeled Focus Fire
+attacks use 75% under 7.42 with the ability active. The multiplier applies to
+the specifically documented fields used in calculator outputs: Corruption
+armor, Manabreak burn amount, Chain Lightning chance, and Monkey King Bar
+Pierce chance. Attack frequency, proc damage, other effects of those items,
+and unaffiliated proc fields keep their own values. Valve's examples also
+give a 60% attack that applies -3.6 armor from a -6 Desolator and a 120%
+attack that applies -7.2. Separate attack events such as Swashbuckle strikes,
+illusions, and Geminate Attack still need timing and modifier validation.
+[Valve 7.42 patch notes](https://www.dota2.com/patches/7.42).
+
+The installed Dota client build 6999 matched the imported supplementary
+definitions for the hero base, Windranger, abilities, and items. The patch
+audit still requires review for the changed shop roster and other hero and
+combat contracts before selecting the 7.42a catalog for current calculations.
+
+
 Last updated: **2026-10-09 UTC**. Reviewed against snapshot **7.41f**.
 
 This is the local reference for interaction rules implemented by the calculator.

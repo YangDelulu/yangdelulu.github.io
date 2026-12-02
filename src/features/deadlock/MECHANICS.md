@@ -1,10 +1,12 @@
 # Deadlock planner mechanics
 
-Data review: 2026-10-11. Pinned source:
-[`2d87734ca5663301b9cc293131f64d80cee73d38`](https://github.com/SteamTracking/GameTracking-Deadlock/tree/2d87734ca5663301b9cc293131f64d80cee73d38).
-`src/data/deadlock.json` records exact file hashes and retrieval time. These are
-extracted Valve data with independent arithmetic/browser checks, not client test
-measurements. Native-only changes need a separate patch/client review.
+Data reviewed on 2026-12-02 against
+[`23282b5ce8d57fc8455c529f34a33486dce18b3c`](https://github.com/SteamTracking/GameTracking-Deadlock/tree/23282b5ce8d57fc8455c529f34a33486dce18b3c).
+The checked-in snapshot records the exact file hashes and retrieval time.
+The installed client build 6894 had identical parsed hero, ability, and
+generic-data definitions. Native behavior is assessed separately from data
+definitions. The validation used installed files, official patch notes,
+arithmetic checks, and the browser planner.
 
 | Rule | Model / evidence |
 | --- | --- |
@@ -29,7 +31,7 @@ measurements. Native-only changes need a separate patch/client review.
 | Ammo | Floor of `(weaponClip + heroSpiritAmmoScaling) × (1 + itemClipPercent/100)`. |
 | Hero spirit scaling | `m_mapScalingStats.eScalingStat/flScale`; all current entries depend on `ETechPower`. Direct stat contributions are displayed, including ammo, bullet damage, movement, fire rate, regen, melee or resistance. Resistance/fire-rate contributions are not a simulation of effective stacking or sustained DPS. |
 | Always-on items | Only top-level `m_AutoIntrinsicModifiers.m_vecAutoRegisterModifierValueFromAbilityPropertyName` properties are eligible for aggregation. Other properties may describe a proc, an active or another conditional effect. Show them in details, do not add them to baseline stats. |
-| Ability values | `m_mapAbilityProperties`, explicit linear `scale_function_tech_damage`/`scale_function_single_stat` factors, known input stats, and additive `EAddToValue/EAddToBase/EAddToScale` upgrades. Disabled scale functions use their unscaled base. Unsupported functions/operations, including multiplicative functions, use a labeled base-only readout. |
+| Ability values | `m_mapAbilityProperties`, explicit linear damage, single-stat, and healing Spirit factors with known input stats. Healing estimates are before Heal Amp. Additive tier upgrades apply to the base or a matching scale stat. A disabled scale stays off when a tier changes its coefficient. Unsupported functions/operations, including multiplicative functions, use a labeled base-only readout. |
 
 Primary data locations in that revision:
 
@@ -46,6 +48,27 @@ news API (`ISteamNews/GetNewsForApp/v2`, app 1422450) returned no egg changes in
 the later City Never Sleeps or October 5 announcements. This agrees with the
 pinned snapshot. The 1,200 target is a planner default, not a claim about measured
 player popularity; it currently corresponds to 10 accrued permanent-buff rolls.
+
+## November planner changes
+
+The release roster adds Deadman Danny, Nurse Harrow, and Violet. The previous
+41 heroes retain their level, AP, unlock, and investment tables. Item recipes,
+category rules, and the Golden Goose Egg income fields were checked against
+the previous snapshot. Healing Booster keeps its 1,600-soul price and loses
+the Extra Regen component and its auto-registered flat regen.
+Current tier readouts use the new Ivy, Shiv, Mina, and Warden upgrades. The
+previous values remain in the October snapshot in Git history.
+[November 26 update](https://store.steampowered.com/news/app/1422450/view/680768104678032838)
+and [November 29 update](https://store.steampowered.com/news/app/1422450/view/680768104678033485).
+
+Mina's Rake changes from the older damage scale to the dedicated healing
+scale. Its baseline heal at 50 Spirit is 40 HP before amplification. Kelvin's
+Arctic Beam DPS property represents its full-effect value. Valve describes an
+initial 25% value and a 2.5-second ramp. The planner exposes the source
+properties and leaves time-dependent combat outside the calculation. Venator's
+multiple-stat damage scaling remains base-only pending a verified formula.
+[November 26 update](https://store.steampowered.com/news/app/1422450/view/680768104678032838)
+and [November 29 update](https://store.steampowered.com/news/app/1422450/view/680768104678033485).
 
 Review checklist after a patch: AP tier costs and unlock restrictions; opening
 funds/XP semantics; recipe marginal pricing; full and temporary sale refunds;

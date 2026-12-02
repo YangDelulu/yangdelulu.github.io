@@ -164,8 +164,8 @@ locally in `public/images/deadlock/`, so browsing a build needs no live image AP
 They come from [Deadlock Open Assets](https://github.com/0xThiagoAmaral/deadlock-open-assets/tree/26717892fd7e6b78f3e75a41f3ad5eea494b456d),
 an archive of extracted Valve artwork. `src/data/deadlock-art.json` records the art
 revision, matching game revision, paths, SHA-256 hashes and unavailable images.
-Three newer heroes (Baba, Rat King and Solomon) currently use labeled fallbacks;
-their missing portraits/abilities do not affect calculations.
+Six heroes (Baba, Deadman Danny, Nurse Harrow, Rat King, Solomon, and Violet)
+use labeled portrait and ability art fallbacks in the pinned artwork archive.
 
 After a game-data refresh, run `npm run data:deadlock-art`. It maps item/ability
 images from the pinned Valve definitions and reuses verified local files. It

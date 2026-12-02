@@ -2,6 +2,7 @@ import type { Hero, Item } from './model'
 import type { Maintenance } from './maintenance'
 import { heroEffectSignature } from './heroCoverage'
 import { effectSignature } from './itemCoverage'
+import { reviewedFingerprint, type CoverageHistory } from './reviewedFingerprint'
 import heroCoverage from './heroCoverage.json' with { type: 'json' }
 import itemCoverage from './coverage.json' with { type: 'json' }
 
@@ -26,6 +27,8 @@ export interface CalculationContext {
 
 const reviewedHeroes: Record<string, string> = heroCoverage.heroes
 const reviewedItems: Record<string, string> = itemCoverage.items
+const itemHistory: CoverageHistory & typeof itemCoverage = itemCoverage
+const heroHistory: CoverageHistory & typeof heroCoverage = heroCoverage
 
 function blockers(data: CalculationData, key: string): string[] {
   return (data.maintenance?.issues ?? []).filter(issue => issue.status === 'needs-review'
@@ -33,8 +36,8 @@ function blockers(data: CalculationData, key: string): string[] {
 }
 
 function modelMatches(data: CalculationData, hero: Hero): boolean {
-  return reviewedHeroes[hero.key] === heroEffectSignature(hero)
-    && data.items.every(item => reviewedItems[item.key] === effectSignature(item))
+  return reviewedFingerprint(reviewedHeroes, heroHistory.patches, hero.key, data.patch) === heroEffectSignature(hero)
+    && data.items.every(item => reviewedFingerprint(reviewedItems, itemHistory.patches, item.key, data.patch) === effectSignature(item))
 }
 
 /** Resolve a whole compatible dataset; never mix archived skills with current shop values. */

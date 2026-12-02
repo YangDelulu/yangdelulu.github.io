@@ -1,22 +1,37 @@
 import type { Item } from './model'
 
+// Valve's 7.42 notes name the individual fields that scale with attack Item Potency.
+const potencyFields: Readonly<Record<string, string>> = {
+  blight_stone: 'corruption_armor',
+  desolator: 'corruption_armor',
+  diffusal_blade: 'feedback_mana_burn',
+  disperser: 'feedback_mana_burn',
+  maelstrom: 'chain_chance',
+  mjollnir: 'chain_chance',
+  monkey_king_bar: 'bonus_chance',
+}
+
+export function onHitValue(item: Item, field: string, potency = 1) {
+  return (item.values[field]?.[0] ?? 0) * (potencyFields[item.key] === field ? potency : 1)
+}
+
 /** Reviewed stacking rules and sources: MECHANICS.md. Inventory is acquisition ordered. */
-export function attackItemProcs(items: Item[]) {
+export function attackItemProcs(items: Item[], potency = 1) {
   let pierceDamage = 0
   let hasMkb = false
   let lightning: Item | undefined
   // These passives have one rank; balance values come from the active snapshot.
-  const field = (item: Item, key: string) => item.values[key]?.[0] ?? 0
+  const chance = (item: Item, key: string) => Math.max(0, Math.min(1, onHitValue(item, key, potency) / 100))
   for (const item of items) {
     if (item.key === 'monkey_king_bar' && hasMkb) continue
     if (item.key === 'monkey_king_bar' || item.key === 'javelin') {
-      pierceDamage += field(item, 'bonus_chance') / 100 * field(item, 'bonus_chance_damage')
+      pierceDamage += chance(item, 'bonus_chance') * onHitValue(item, 'bonus_chance_damage')
       if (item.key === 'monkey_king_bar') hasMkb = true
     }
-    if (item.key === 'bloodthorn') pierceDamage += field(item, 'proc_chance') / 100 * field(item, 'passive_proc_damage')
+    if (item.key === 'bloodthorn') pierceDamage += chance(item, 'proc_chance') * onHitValue(item, 'passive_proc_damage')
     if (!lightning && (item.key === 'maelstrom' || item.key === 'mjollnir')) lightning = item
   }
-  const lightningDamage = lightning ? field(lightning, 'chain_chance') / 100 * field(lightning, 'chain_damage') : 0
+  const lightningDamage = lightning ? chance(lightning, 'chain_chance') * onHitValue(lightning, 'chain_damage') : 0
   return { damagePerAttack: pierceDamage + lightningDamage, pierceDamage, lightning }
 }
 

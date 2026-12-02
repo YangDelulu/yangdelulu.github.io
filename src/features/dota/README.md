@@ -433,6 +433,12 @@ these fingerprints. After implementing and validating a changed entity, update
 only its reviewed signature using `effectSignature` or `heroEffectSignature`.
 Never regenerate all signatures simply to silence a new patch's warnings.
 
+Keep baseline fingerprints in the existing hero and item maps. Add reviewed
+changes under a `patches` object keyed by patch series or exact patch. An exact
+patch override takes precedence for that hero or item. Older archives resolve
+their own profiles, and ordinary balance changes can reuse an unchanged
+fingerprint. The manual promotion command checks the same profiles as the UI.
+
 The audit intentionally favors an explicit review over inferring a new mechanic.
 It cannot prove that data feeds and raw definitions match every server-side rule,
 or that every effect in prose is represented. Fingerprints and tests supplement
