@@ -134,13 +134,12 @@ previously fetched files without networking. Downloads live in the ignored
 `.tools/deadlock-cache/SHA/` directory. `--output PATH` selects another snapshot;
 `--report-directory PATH` selects a location for generated review artifacts.
 
-The proposed daily workflow in `.github/workflows/deadlock-data.yml` refreshes game
+The daily release workflow in `.github/workflows/site-release.yml` refreshes game
 data, rematches bundled artwork, and runs importer tests, a production build, and
-planner/home browser tests. It retains
-data review artifacts for 14 days and produces a preview build on success. It has
-read-only repository permissions and does not commit, push or deploy. It becomes
-active only once installed on the remote default branch. Publishing that workflow
-and any live update automation requires the repository owner's consent.
+planner and homepage browser tests. It saves review artifacts for one day and
+publishes validated snapshots through GitHub Pages. If the importer flags a
+structural change or a candidate fails regression tests, the live site continues
+to serve the last validated snapshot and displays a review notice.
 
 ## Calculation scope
 

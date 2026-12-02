@@ -1,0 +1,88 @@
+name: Refresh game data and publish site
+
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [site-release]
+
+concurrency:
+  group: site-release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    # Standard hosted runners are free for public repositories. Forks opt in by adding their own workflow.
+    if: ${{ github.repository == 'YangDelulu/yangdelulu.github.io' && github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.tools/playwright
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: site-release
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check game importers
+        run: python3 -B -m unittest discover -s tests -p '*_test.py'
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Refresh and validate each game
+        run: python3 -B scripts/refresh-site-games.py
+      - name: Save update reports
+        if: ${{ always() && hashFiles('.tools/game-data-review/**') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-data-review
+          path: .tools/game-data-review/
+          include-hidden-files: true
+          retention-days: 1
+      - name: Build and test the release
+        run: |
+          npm run build
+          npx --no-install playwright test tests/home.spec.mjs tests/site.spec.mjs
+      - name: Save validated snapshots to the release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release_tip="$(git rev-parse HEAD)"
+          remote_tip="$(git ls-remote origin refs/heads/site-release | cut -f1)"
+          if [ "$release_tip" != "$remote_tip" ]; then
+            echo "::error::site-release advanced during the build. Its next run will publish the new revision."
+            exit 1
+          fi
+          git add -A -- src/data/dota.json src/data/deadlock.json src/data/deadlock-art.json public/images/deadlock
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh validated game data'
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/site-release
+          fi
+      - name: Upload site to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

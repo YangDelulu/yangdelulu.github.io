@@ -7,7 +7,6 @@ const About = lazy(() => import('./pages/About'))
 const BgRemover = lazy(() => import('./pages/BgRemover'))
 const ImagesToPdf = lazy(() => import('./pages/ImagesToPdf'))
 const ColorPicker = lazy(() => import('./pages/ColorPicker'))
-const StarForce = lazy(() => import('./pages/StarForce'))
 const UnitConverter = lazy(() => import('./pages/UnitConverter'))
 const QrGenerator = lazy(() => import('./pages/QrGenerator'))
 const TimeZones = lazy(() => import('./pages/TimeZones'))
@@ -32,7 +31,6 @@ function Pages() {
           <Route path="/tools/bg-remover" element={<BgRemover />} />
           <Route path="/tools/images-to-pdf" element={<ImagesToPdf />} />
           <Route path="/tools/color-picker" element={<ColorPicker />} />
-          <Route path="/tools/star-force" element={<StarForce />} />
           <Route path="/tools/unit-converter" element={<UnitConverter />} />
           <Route path="/tools/qr-generator" element={<QrGenerator />} />
           <Route path="/tools/world-clock" element={<TimeZones />} />

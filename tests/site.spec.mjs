@@ -17,11 +17,11 @@ test('home defers tools; all recovered routes load and unknown routes offer a wa
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /A few things/ })).toBeVisible()
-  expect(scripts.some((url) => /imagePdf-|QrGenerator-|StarForce-/.test(url))).toBe(false)
+  expect(scripts.some((url) => /imagePdf-|QrGenerator-/.test(url))).toBe(false)
   for (const [path, title] of [
     ['about', 'Yang Lu'], ['tools/bg-remover', 'Simple White BG Editor'],
     ['tools/images-to-pdf', 'Images to PDF'], ['tools/color-picker', 'Color Picker'],
-    ['tools/star-force', 'Star Force Simulator'], ['tools/unit-converter', 'Unit Converter'],
+    ['tools/unit-converter', 'Unit Converter'],
     ['tools/qr-generator', 'QR Code Generator'], ['tools/world-clock', 'World Clock'],
     ['tools/image-editor', 'Image Editor'],
   ]) {
@@ -30,7 +30,8 @@ test('home defers tools; all recovered routes load and unknown routes offer a wa
     await expect(page.locator('.back-link')).toBeVisible()
     await expect(page.locator('.back-link')).toHaveCSS('font-size', '12.48px')
   }
-  await page.goto('/#/missing')
+  await page.goto('/#/tools/star-force')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await page.getByRole('link', { name: 'Return home' }).click()
   await expect(page.getByRole('heading', { name: /A few things/ })).toBeVisible()
   expect(errors).toEqual([])
@@ -42,50 +43,6 @@ test('a failed lazy page can return home without a blank screen', async ({ page 
   await expect(page.getByRole('alert')).toContainText("This page couldn't load")
   await page.getByRole('link', { name: 'Return home' }).click()
   await expect(page.getByRole('heading', { name: /A few things/ })).toBeVisible()
-})
-
-test('Star Force recovers after unavailable or invalid rates and rejects fractional stars', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  let invalid = false
-  await page.route('**/data/rates.json', (route) => route.fulfill({
-    status: invalid ? 200 : 503, contentType: 'application/json', body: '{}',
-  }))
-  await page.goto('/#/tools/star-force')
-  await page.getByRole('button', { name: 'Simulate', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('Could not load probabilities')
-  await expect(page.getByLabel('Start', { exact: true })).toBeEnabled()
-  invalid = true
-  await page.getByRole('button', { name: 'Simulate', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('Invalid probability table')
-  await page.getByLabel('Start', { exact: true }).fill('15.5')
-  await page.getByRole('button', { name: 'Simulate', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('whole number')
-  expect(errors).toEqual([])
-})
-
-test('Star Force instant runs can be stopped; first manual tap actually rolls', async ({ page }) => {
-  const rates = Array.from({ length: 30 }, (_, recover) => ({ success: 0, maintain: 1, destruction: 0, recover }))
-  await page.route('**/data/rates.json', (route) => route.fulfill({ json: rates }))
-  await page.goto('/#/tools/star-force')
-  await page.getByRole('button', { name: 'Tap', exact: true }).click()
-  await expect(page.locator('.sf-log-entry')).toHaveCount(1)
-  await page.getByLabel('Instant results').check()
-  await page.getByRole('button', { name: 'Simulate', exact: true }).click()
-  await expect(page.locator('.sf-log-entry')).toHaveCount(10000)
-  await page.getByRole('button', { name: 'Stop', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Simulate', exact: true })).toBeVisible()
-})
-
-test('Stop cancels a pending long roll delay immediately', async ({ page }) => {
-  const rates = Array.from({ length: 30 }, (_, recover) => ({ success: 0, maintain: 1, destruction: 0, recover }))
-  await page.route('**/data/rates.json', (route) => route.fulfill({ json: rates }))
-  await page.goto('/#/tools/star-force')
-  await page.getByLabel('Roll delay').fill('60000')
-  await page.getByRole('button', { name: 'Simulate', exact: true }).click()
-  await expect(page.locator('.sf-log-entry')).toHaveCount(1)
-  await page.getByRole('button', { name: 'Stop', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Simulate', exact: true })).toBeVisible()
 })
 
 test('home and world clock fit a narrow mobile screen', async ({ page }, testInfo) => {

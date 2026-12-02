@@ -44,8 +44,6 @@
 .orbit-card--about h2 { font-size: 1.45rem; }
 .orbit-slot--backgrounds { --x: 51cqw; --y: 7cqh; --card-width: 200px; }
 .orbit-slot--colors { --x: 13cqw; --y: 37cqh; --card-width: 170px; }
-.orbit-slot--star-force { --x: 85cqw; --y: 49cqh; --card-width: 220px; }
-.orbit-card--star-force h2 { font-size: 1.45rem; }
 .orbit-slot--dota { --x: 32cqw; --y: 40cqh; --card-width: 190px; }
 .orbit-card--dota { border-color: #756750; background: linear-gradient(135deg, #352d27f5, #1e272cf5); }
 .orbit-card--dota h2 { color: #e3c995; }
@@ -72,7 +70,6 @@
   .orbit-slot--dota { --x: 28cqw; --y: 26cqh; }
   .orbit-slot--backgrounds { --x: 59cqw; --y: 7cqh; }
   .orbit-slot--colors { --x: 14cqw; --y: 42cqh; }
-  .orbit-slot--star-force { --x: 86cqw; --y: 51cqh; }
   .orbit-slot--clock { --x: 18cqw; --y: 68cqh; }
   .orbit-slot--deadlock { --x: 50cqw; --y: 109cqh; --card-width: 190px; }
   .orbit-slot--editor { --x: 65cqw; --y: 76cqh; }
@@ -109,7 +106,6 @@
   .orbit-slot--backgrounds { --x: 75cqw; --y: 32cqh; --card-width: 160px; }
   .orbit-slot--colors { --x: 23cqw; --y: 33cqh; --card-width: 140px; }
   .orbit-slot--units { --x: 23cqw; --y: 61cqh; --card-width: 145px; }
-  .orbit-slot--star-force { --x: 76cqw; --y: 64cqh; --card-width: 162px; }
   .orbit-slot--clock { --x: 24cqw; --y: 73cqh; --card-width: 154px; }
   .orbit-slot--deadlock { --x: 50cqw; --y: 108cqh; --card-width: 190px; }
   .orbit-slot--editor { --x: 75cqw; --y: 80cqh; --card-width: 160px; }

@@ -441,7 +441,10 @@ manual validation; they do not establish game-client parity.
 The regression suite includes examples tied to the checked-in patch. If a balance
 update changes a golden result, verify the patch change before updating the test.
 Tests check our formulas and UI; they do not establish complete game-client parity.
-No scheduled refresh or automatic deployment is installed.
+The daily site release workflow publishes a candidate only after the audit and
+calculator tests pass. It keeps the prior release snapshot and shows a review
+notice when the audit or tests flag the candidate. Use the run summary and report
+artifact to begin a manual review.
 
 ## Source references
 

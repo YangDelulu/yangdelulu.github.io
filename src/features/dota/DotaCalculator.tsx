@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import PageNavigation from '../../components/PageNavigation'
 import snapshot from '../../data/dota.json'
+import updateStatus from '../../data/game-update-status.json'
 import { abilityValue, basicRankLimit, calculate, defaults, equipItem, itemBuffNames, itemState, itemLimitation, rankPurchases, talentBonus, ultimateRankLimit, value } from './model'
 import type { Hero, Item, ItemState, Purchase, Settings } from './model'
 import { defaultUpgradeSettings } from './upgradeBuffs'
@@ -136,7 +137,7 @@ export default function DotaCalculator() {
 
   return <main className="tool-page dota-page">
     <PageNavigation section="Dota 2 / Item lab" />
-    <header className="dota-heading"><div><span className="dota-eyebrow">Dota 2 · Demo your next purchase</span><h1>More damage. Better gold.</h1><p>Build your hero, enable buffs, and compare the next item against a single target.</p></div><div className="dota-patch"><strong>Patch {snapshot.patch}</strong><span>Snapshot {snapshot.fetchedAt.slice(0, 10)} UTC</span></div></header>
+    <header className="dota-heading"><div><span className="dota-eyebrow">Dota 2 · Demo your next purchase</span><h1>More damage. Better gold.</h1><p>Build your hero, enable buffs, and compare the next item against a single target.</p></div><div className="dota-patch"><strong>Patch {snapshot.patch}</strong><span>Snapshot {snapshot.fetchedAt.slice(0, 10)} UTC</span>{updateStatus.dota && <span>{updateStatus.dota}</span>}</div></header>
 
     <div className="dota-layout">
       <div className="dota-build">

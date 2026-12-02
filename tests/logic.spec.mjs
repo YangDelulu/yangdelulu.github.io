@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { createImagePdf, addImagePage } from '../src/lib/imagePdf.ts'
 import { dateTimeInput, resolveLocalTime, utcOffset } from '../src/lib/timeZones.ts'
-import { parseRates } from '../src/lib/starForce.ts'
-import { readFileSync } from 'node:fs'
 
 test('fit-to-image PDF preserves landscape, portrait and square page dimensions', () => {
   const pdf = createImagePdf(1200, 800)
@@ -28,14 +26,4 @@ test('local dates resolve through DST gaps, repeats and half-hour transitions', 
   expect(resolveLocalTime('2026-07-01T13:00', 'Europe/London')?.toISOString()).toBe('2026-07-01T12:00:00.000Z')
   expect(resolveLocalTime('2026-02-30T12:00', 'UTC')).toBeNull()
   expect(resolveLocalTime('', 'UTC')).toBeNull()
-})
-
-test('probability validation accepts the saved table and rejects malformed entries', () => {
-  const rates = JSON.parse(readFileSync(new URL('../public/data/rates.json', import.meta.url), 'utf8'))
-  expect(parseRates(rates)).toEqual(rates)
-  for (const invalid of [null, {}, [], rates.slice(1), rates.map(() => null),
-    rates.map((r) => ({ ...r, success: NaN })), rates.map((r) => ({ ...r, recover: 0.5 })),
-    rates.map((r) => ({ ...r, maintain: 5 }))]) {
-    expect(() => parseRates(invalid)).toThrow('Invalid probability table')
-  }
 })

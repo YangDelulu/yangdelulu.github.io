@@ -3,7 +3,7 @@
 A personal website built with React, TypeScript, and Vite, hosted on GitHub Pages
 at https://yangdelulu.github.io/.
 
-It includes a portfolio, ten browser-based tools, and a story reader for Destiny
+It includes a portfolio, nine browser-based tools, and a story reader for Destiny
 and Arknights. The reader combines chapter navigation, optional side stories,
 character portraits, image galleries, dialogue, and source links.
 
@@ -65,13 +65,33 @@ npm run preview -- --host 127.0.0.1
 - `scripts/`: repeatable data imports; Dota refresh uses Python 3's standard library.
 - `src/content/`: story manuscripts, references, and credited media metadata.
 - `src/components/`, `src/hooks/`, `src/lib/`: shared UI and supporting logic.
-- `public/`: static images and simulator data copied into the build.
+- `public/`: static images copied into the build.
 - `tests/`: browser and logic checks.
 
 ## Deployment and attribution
 
-`npm run deploy` builds the site and publishes `dist/` to the configured `gh-pages`
-branch. It changes the live website.
+GitHub Pages serves the build produced by the
+[release workflow](.github/workflows/site-release.yml). The workflow runs daily
+and can be dispatched manually. It always builds from `site-release`, the
+approved source for the live site. Regular development pushes to `main` leave
+the live site on the approved source.
+
+For each game, the workflow fetches, audits, and tests changed data independently.
+It keeps the last validated snapshot if a source is unavailable, mechanics
+need review, or a candidate fails the checks. Review the run summary, logs,
+and one-day report artifact for the reason. The tool displays the date of its
+saved snapshot and the status of the latest check.
+
+Validated snapshots are committed to `site-release`. For a source release,
+merge the current `site-release` into the revision you have approved for
+publication, test it, and fast-forward `site-release` to that revision. To
+retry the current release, run **Refresh game data and publish site** under
+GitHub Actions. The legacy `gh-pages` branch remains available as a rollback
+source in GitHub Pages settings.
+
+The workflow uses standard GitHub-hosted runners only while this repository is
+public. It needs no external API keys or paid hosting. Reports and the Pages
+upload expire after one day.
 
 Story summaries link their sources. Game stories, characters, and externally
 hosted artwork belong to their respective creators. Media metadata records
