@@ -75,7 +75,7 @@ test('right click toggles progress, advances to the next act and resumes', async
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
   await page.reload()
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
-  await expect(page.locator('.poe-progress')).toContainText('6 / 34')
+  await expect(page.locator('.poe-progress')).toContainText('6 / 35')
   await expect(page.locator('.poe-map').nth(1)).toBeInViewport({ ratio: 1 })
 })
 
@@ -108,7 +108,7 @@ test('all labels, arrows and popups fit a laptop screen', async ({ page }) => {
   for (const [i, count] of [14, 19, 17, 16, 18, 8].entries()) {
     await page.locator('.poe-acts button').nth(i).click()
     const section = page.locator('.poe-act').nth(i)
-    await expect(section.locator('.poe-pin')).toHaveCount([6, 8, 7, 7, 4, 2][i])
+    await expect(section.locator('.poe-pin')).toHaveCount([6, 8, 8, 7, 4, 2][i])
     await expect(section.locator('.poe-start')).toHaveCount(1)
     await expect(section.locator('.poe-town')).toContainText('TOWN')
     await expect(section.locator('.poe-region').first()).toBeVisible()
@@ -156,4 +156,46 @@ test('all labels, arrows and popups fit a laptop screen', async ({ page }) => {
       await page.keyboard.press('Escape')
     }
   }
+})
+
+test('ascendancy timing separates access from recommendations and supports early clears', async ({ page }) => {
+  await page.goto('/#/tools/poe2')
+  await expect(page.locator('.poe-ascendancy')).toHaveCount(2)
+  const acts = page.locator('.poe-acts button')
+  const sections = page.locator('.poe-act')
+  await acts.nth(1).click()
+  const desert = sections.nth(1)
+  const sekhemas = desert.locator('.poe-ascendancy')
+  await expect(sekhemas).toContainText('Balbala → Zarka')
+  await expect(sekhemas).toContainText('Suggested after Keth')
+  const next = desert.locator('.poe-pin[aria-current]')
+  await next.click({ button: 'right' })
+  await expect(next).toContainText('Keth')
+  await sekhemas.click({ button: 'right' })
+  await expect(next).toContainText('Keth')
+  await next.click({ button: 'right' })
+  await expect(next).toContainText('Bone Pits')
+  await acts.nth(2).click()
+  const jungle = sections.nth(2)
+  const chaos = jungle.locator('.poe-ascendancy')
+  await expect(chaos).toContainText('Xyclucian’s key')
+  await expect(chaos).toContainText('Suggested after Azak Bog')
+  const step = jungle.locator('.poe-pin[aria-current]')
+  for (const place of ['Jungle Ruins', 'Venom Crypts', 'Chimeral Wetlands', 'Blackjaw', 'Azak Bog']) {
+    await expect(step).toContainText(place)
+    await step.click({ button: 'right' })
+  }
+  await expect(step).toContainText('Temple of Chaos')
+  await step.click()
+  await expect(page.getByRole('dialog')).toContainText('30 Spirit')
+  await expect(jungle.locator('.poe-hint')).toContainText('Chimeral Wetlands → Temple of Chaos')
+})
+
+test('existing Chaos completion includes the newly separated key pickup', async ({ page }) => {
+  await page.goto('/#/tools/poe2')
+  await page.evaluate(() => localStorage.setItem('poe2-campaign-1.0.0', JSON.stringify(['1trial', '2chaos'])))
+  await page.reload()
+  await expect(page.locator('.poe-ascendancy.complete')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /3. Chimeral Wetlands/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.poe-progress')).toContainText('3 / 35')
 })

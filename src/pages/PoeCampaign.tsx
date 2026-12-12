@@ -10,9 +10,13 @@ const total = acts.reduce((sum, act) => sum + act.stops.length, 0)
 
 function readProgress(): string[] {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    // The original checklist combined the Wetlands key with the Chaos trial.
+    const data = saved && typeof saved === 'object' && 'done' in saved ? saved.done : saved
+    if (!Array.isArray(data)) return []
+    if (Array.isArray(saved) && data.includes('2chaos')) data.push('2wet')
     return acts.flatMap((act, i) => act.stops.map(stop => i + stop.at))
-      .filter(id => Array.isArray(data) && data.includes(id))
+      .filter(id => data.includes(id))
   } catch { return [] }
 }
 
@@ -20,8 +24,9 @@ function marker(act: Act, id: string) {
   const [name, x, y, kind] = act.places[id]
   const n = act.stops.findIndex(s => s.at === id)
   const town = kind === 'town'
-  const width = n >= 0 ? 212 : town ? 204 : 36 + name.length * 7.7
-  const height = n >= 0 ? 76 : town ? 54 : 32
+  const trial = act.stops[n]?.ascendancy
+  const width = trial ? 232 : n >= 0 ? 212 : town ? 204 : 36 + name.length * 7.7
+  const height = trial ? 114 : n >= 0 ? 76 : town ? 54 : 32
   return { name, x, y, town, n, width, height }
 }
 
@@ -58,6 +63,10 @@ function TownBadge({ y }: { y: number }) {
     <path d="M-28 6V-6h3v3h3v-3h3v3h3v-3h3V6h-6V2h-3v4Z" fill="#142940" />
     <text x="11" y="4" fontSize="11" fontWeight="800" letterSpacing="1.7" fill="#142940">TOWN</text>
   </g>
+}
+
+function Crown() {
+  return <path aria-hidden="true" fill="#d3b1ff" d="M-9 -5L-4 0 0 -8 4 0 9 -5 7 4H-7ZM-7 6H7V8H-7Z" />
 }
 
 function Lock({ x = 0 }: { x?: number }) {
@@ -151,6 +160,11 @@ function StopCard({ card, done, toggle, dismiss }: Progress & { card: Card, dism
       }}>×</button>}
     </div>
     <b>{stop ? stop.prize : 'Route requirement'}</b>
+    {stop?.ascendancy && <div className="poe-timing">
+      <strong>Opens · {stop.ascendancy.opens}</strong>
+      <strong>Suggested after {stop.ascendancy.after}</strong>
+      {stop.ascendancy.reason}
+    </div>}
     <p>{stop?.task ?? act.gates[id]}</p>
     {pinned ? <div className="poe-controls">
       {stop && <button onClick={() => toggle(index, id)}>{checked ? 'Undo completion' : 'Mark done'}</button>}
@@ -225,17 +239,27 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
           <text className="poe-place" x={town ? 0 : 7} y={town ? 15 : 5}>{name}</text>
         </g>
         const item = act.stops[n]
-        return <g key={id} transform={transform} className={'poe-pin' + (checked ? ' complete' : '')} role="button" tabIndex={0}
-          aria-label={`${n + 1}. ${name}, ${item.target}, ${item.prize}${checked ? ', complete' : ''}`}
+        const timing = item.ascendancy
+        const advice = timing ? `, opens after ${timing.opens}, suggested after ${timing.after}` : ''
+        return <g key={id} transform={transform} className={'poe-pin' + (timing ? ' poe-ascendancy' : '') + (checked ? ' complete' : '')} role="button" tabIndex={0}
+          aria-label={`${n + 1}. ${name}, ${item.target}, ${item.prize}${advice}${checked ? ', complete' : ''}`}
           aria-current={next === item ? 'step' : undefined} aria-pressed={checked} {...interactions(id)}
           onContextMenu={e => { e.preventDefault(); toggle(index, id) }}>
           {box}
           {town && <TownBadge y={-43} />}
-          <circle cx="-88" cy="-20" r="11" />
-          <text x="-88" y="-15.5" fontSize="13" fontWeight="800" fill="#10171c">{checked ? '✓' : n + 1}</text>
-          <text className="poe-place" x="11" y="-15">{name}</text>
-          <text className="poe-target" y="6">{item.target}</text>
-          <text className="poe-prize" y="27">{item.mapPrize ?? item.prize}</text>
+          <g transform={timing ? 'translate(0 -19)' : undefined}>
+            <circle cx="-88" cy="-20" r="11" />
+            <text x="-88" y="-15.5" fontSize="13" fontWeight="800" fill="#10171c">{checked ? '✓' : n + 1}</text>
+            <text className="poe-place" x="11" y="-15">{name}</text>
+            <text className="poe-target" y="6">{item.target}</text>
+            {timing && <g transform="translate(-83 22)"><Crown /></g>}
+            <text className="poe-prize" x={timing ? 10 : 0} y="27">{item.mapPrize ?? item.prize}</text>
+          </g>
+          {timing && <g className="poe-window">
+            <path d="M-103 16H103" stroke="#cda8ff66" />
+            <text y="32">Opens · {timing.opens}</text>
+            <text y="49" fontWeight="bold">Suggested after {timing.after}</text>
+          </g>}
         </g>
       })}
     </svg>
@@ -299,7 +323,7 @@ export default function PoeCampaign() {
   function update(ids: string[]) {
     setDone(ids)
     try {
-      localStorage.setItem(key, JSON.stringify(ids))
+      localStorage.setItem(key, JSON.stringify({ done: ids }))
       setSaved(true)
     } catch { setSaved(false) }
   }
@@ -334,6 +358,7 @@ export default function PoeCampaign() {
       </nav>
       <div className="poe-legend"><span>Story</span><span>Detour</span>
         <div className="poe-key"><svg width="14" height="16" viewBox="-7 -8 14 16"><Lock /></svg> Unlocks</div>
+        <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><Crown /></svg> Ascendancy</div>
         <div className="poe-warning">Layouts vary. Follow zone names.</div>
         <small>Hover for details · Click to pin · Right-click to complete</small>
       </div>

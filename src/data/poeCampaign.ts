@@ -9,6 +9,7 @@ export type Stop = {
   mapPrize?: string
   task: string
   source?: string
+  ascendancy?: { opens: string, after: string, reason: string }
   kind?: 'Crafting' | 'Trial' | 'Check' | 'Spirit'
 }
 export type Act = {
@@ -77,7 +78,7 @@ export const acts: Act[] = [
       mine: ['Mawdun Mine', 92, 333],
       traitor: ['Traitor’s Passage', 751, 254],
       gates: ['Halani Gates', 797, 334],
-      trial: ['Trial of the Sekhemas', 689, 52],
+      trial: ['Trial of the Sekhemas', 689, 65],
       hub: ['Ardura Caravan', 483, 177, 'town'],
       keth: ['Keth', 300, 282],
       lost: ['Lost City', 217, 357],
@@ -96,9 +97,11 @@ export const acts: Act[] = [
     routes: ['start hub', 'hub quarry mine', 'hub traitor gates', 'hub keth lost shrines', 'hub bad pits', 'hub valley grotto', 'hub letter path sisters', 'hub end'],
     branches: ['hub trial', 'bad passage well'],
     stops: [
-      { at: 'traitor', via: 'start hub quarry mine | hub traitor', target: 'Balbala', prize: 'Balbala’s Barya', kind: 'Trial', task: 'At the closed gates, talk to Asala. Clear Mawdun Quarry and Mine, then speak to Risu to reveal the passage. Break the prison seals and defeat Balbala. Take the Barya and help Asala open the Halani Gates.', source: 'Ascent_to_Power' },
-      { at: 'trial', via: 'traitor gates | hub trial', target: 'Rattlecage · first altar', prize: '+2 ascendancy points', kind: 'Trial', task: 'Speak to Zarka about the Barya and travel from the caravan to the Trial of the Sekhemas. Defeat Rattlecage and use the altar. For minions, take Loyal Hellhound.', source: 'Ascent_to_Power' },
-      { at: 'keth', via: 'hub keth', target: 'Kabala + local enemies', mapPrize: '+2 passives · Kabala relic', prize: '+2 points · Kabala relic', task: 'Defeat Kabala, Constrictor Queen. Also loot the Kabala Clan Relic from local enemies before the Lost City. These are separate drops.', source: 'Keth' },
+      { at: 'traitor', via: 'start hub quarry mine | hub traitor', target: 'Balbala', prize: 'Balbala’s Barya', kind: 'Trial', task: 'At the closed gates, talk to Asala. Clear Mawdun Quarry and Mine, then speak to Risu to reveal the passage. Break the prison seals and defeat Balbala. Take the Barya to Zarka to unlock the Trial of the Sekhemas. You can run it now or help Asala at the Halani Gates and clear Keth first.', source: 'Ascent_to_Power' },
+      { at: 'keth', via: 'traitor gates | hub keth', target: 'Kabala + local enemies', mapPrize: '+2 passives · Kabala relic', prize: '+2 points · Kabala relic', task: 'Defeat Kabala, Constrictor Queen. Also loot the Kabala Clan Relic from local enemies before the Lost City. These are separate drops.', source: 'Keth' },
+      { at: 'trial', via: 'hub trial', target: 'Rattlecage · first altar', prize: '+2 ascendancy points', kind: 'Trial', ascendancy: {
+        opens: 'Balbala → Zarka', after: 'Keth', reason: 'Kabala gives you two passive points. Go earlier if your build needs its first ascendancy.',
+      }, task: 'Bring Balbala’s Barya to Zarka and use the caravan’s Desert Map. Defeat Rattlecage and use the altar. For a hound Infernalist, take Loyal Hellhound.', source: 'Ascent_to_Power' },
       { at: 'pits', via: 'hub bad pits', target: 'Local enemies', prize: 'Sun Clan Relic', task: 'From Mastodon Badlands, enter the Bone Pits and kill enemies until the relic drops. Keep both relics for the Valley.', source: 'The_Bone_Pits' },
       { at: 'well', via: 'bad passage well', target: 'Lightless Passage exit', mapPrize: 'Reveal desecrated mods', prize: 'Reveal desecrated modifiers', kind: 'Crafting', task: 'Long side trip from Mastodon Badlands through Lightless Passage. Visit the Well of Souls and return to the caravan. Defer until needed.', source: 'The_Well_of_Souls' },
       { at: 'valley', via: 'hub valley', target: 'Medallion · both relics', mapPrize: '+1 charm slot & charges', prize: '+1 charm slot · charm bonus', task: 'Place both relics in the medallion at the altar before the Titan Grotto. For automatic protection, choose 30% increased charm charges gained.', source: 'Ancient_Vows' },
@@ -120,12 +123,12 @@ export const acts: Act[] = [
       start: ['Sandswept Marsh', 282, 398],
       town: ['Ziggurat Encampment', 607, 339, 'town'],
       jungle: ['Jungle Ruins', 435, 214],
-      crypt: ['Venom Crypts', 317, 307],
-      barrens: ['Infested Barrens', 393, 123],
-      wet: ['Chimeral Wetlands', 192, 133],
-      chaos: ['Temple of Chaos', 202, 49],
-      machine: ['Jiquani’s Machinarium', 127, 208],
-      sanctum: ['Jiquani’s Sanctum', 112, 289],
+      crypt: ['Venom Crypts', 355, 310],
+      barrens: ['Infested Barrens', 420, 123],
+      wet: ['Chimeral Wetlands', 192, 182],
+      chaos: ['Temple of Chaos', 202, 65],
+      machine: ['Jiquani’s Machinarium', 127, 282],
+      sanctum: ['Jiquani’s Sanctum', 112, 370],
       canals: ['Matlan Waterways', 651, 155],
       bog: ['Azak Bog', 605, 60],
       city: ['Drowned City', 754, 409],
@@ -141,9 +144,12 @@ export const acts: Act[] = [
     stops: [
       { at: 'jungle', via: 'start town jungle', target: 'Mighty Silverfist', prize: '+2 passive points', task: 'Kill Mighty Silverfist and use the book. Save the waypoint here for the return to the Waterways.' },
       { at: 'crypt', via: 'jungle crypt', target: 'Corpse-snake Venom', mapPrize: '+30% ailment threshold', prize: 'Venom Draught', task: 'Take the side entrance in Jungle Ruins. Bring Corpse-snake Venom back to Servi. Pick 30% increased elemental ailment threshold. Return for Infested Barrens.', source: 'The_Slithering_Dead' },
-      { at: 'chaos', via: 'jungle barrens wet chaos', target: 'Xyclucian → 4 rounds', prize: '+2 ascendancy points', kind: 'Trial', task: 'In Chimeral Wetlands, defeat Xyclucian for the Chimeral Inscribed Ultimatum. Enter the Temple, clear four rounds and use the altar. Take Loyal Pack. Return to the Wetlands.', source: 'The_Trials_of_Chaos' },
+      { at: 'wet', via: 'jungle barrens wet', target: 'Xyclucian, the Chimera', prize: 'Chimeral Inscribed Ultimatum', mapPrize: 'Inscribed Ultimatum', kind: 'Trial', task: 'Defeat Xyclucian and take the Chimeral Inscribed Ultimatum. You can enter the Temple of Chaos now. To wait for more Spirit, save the Wetlands waypoint and continue to Jiquani’s Machinarium.', source: 'Chimeral_Wetlands' },
       { at: 'machine', via: 'wet machine', target: 'Blackjaw', prize: '+10% fire resistance', task: 'Find Blackjaw, the Remnant and use the Flame Core. Finish the Sanctum branch before returning to Jungle Ruins.' },
       { at: 'bog', via: 'machine sanctum | jungle canals bog', target: 'Ignagduk', prize: '+30 Spirit', kind: 'Spirit', task: 'Return to Jungle Ruins and enter the Matlan Waterways. Take the Azak Bog exit, defeat Ignagduk and consume the Gemrot Skull. Finish draining the water and return to town.', source: 'The_Matlan_Waterways' },
+      { at: 'chaos', via: 'wet chaos', target: 'Four rounds · altar', prize: '+2 ascendancy points', kind: 'Trial', ascendancy: {
+        opens: 'Xyclucian’s key', after: 'Azak Bog', reason: 'The extra 30 Spirit can support more minions. Go earlier if your build needs the ascendancy points.',
+      }, task: 'From Chimeral Wetlands, enter the Temple with the Chimeral Inscribed Ultimatum. Clear four rounds and use the altar. For a hound Infernalist, take Loyal Pack.', source: 'The_Trials_of_Chaos' },
       { at: 'vault', via: 'town city vault', target: 'Mektul · Hammer of Kamasa', prize: 'Reforging Bench', kind: 'Crafting', task: 'Branch off the Drowned City. Kill Mektul and give the Hammer of Kamasa to Oswald. Return to the city for Apex of Filth. Defer if the bench can wait.', source: 'Treasures_of_Utzaal' },
       { at: 'heart', via: 'city apex | town kopec | town past heart', target: 'Sacrificial Heart + dagger', prize: '+2 passive points', task: 'Take the Queen of Filth’s idol to Kopec. Return to town and take the gateway to Utzaal. Find the Sacrificial Heart in Utzaal or Aggorat, then use the altar dagger before Black Chambers.', source: 'Aggorat' },
     ],

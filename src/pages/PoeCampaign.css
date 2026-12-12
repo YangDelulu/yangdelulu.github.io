@@ -44,6 +44,8 @@
 .poe-pin .poe-place { fill: #fff5e1; font-size: 15.5px; font-weight: bold; }
 .poe-target { fill: #d0dde1; font-size: 14.5px; }
 .poe-prize { fill: var(--jade); font-size: 14.5px; font-weight: bold; }
+.poe-ascendancy .poe-box { fill: #211e32; stroke: #c9a4f5; }
+.poe-window { fill: #e6d4ff; font-size: 14px; }
 .poe-pin.complete circle { fill: var(--jade); }
 .poe-pin.complete .poe-box { stroke: var(--jade); fill: #102d2b; }
 .poe-pin:hover .poe-box, .poe-pin:focus-visible .poe-box { stroke: white; stroke-width: 3px; }
@@ -86,6 +88,8 @@
 .poe-card-title strong { color: #ffe0a9; font-size: 1rem; }
 .poe-card-title button { font-size: 1.2rem; padding: .12rem .52rem; margin: -.3rem -.45rem 0 0; }
 .poe-card b { display: block; color: var(--jade); font-weight: 550; }
+.poe-timing { background: #29243a; border-left: 2px solid #c9a4f5; margin-top: .6rem; padding: .45rem .7rem; font-size: .82rem; }
+.poe-timing strong { display: block; color: #e6d4ff; font-weight: 600; }
 .poe-card p { margin-top: .55rem; }
 .poe-card small { display: block; color: #a4b6bd; margin-top: .7rem; }
 .poe-controls { border-top: 1px solid #35454d; margin-top: .8rem; padding-top: .75rem; }
@@ -100,7 +104,7 @@
   .poe .poe-fit { display: block; }
   .poe-acts span { display: none; }
 }
-@media (max-width: 850px) {
+@media (max-width: 950px) {
   .poe-legend small { display: none; }
   .poe-progress progress { display: none; }
   .poe-legend { flex-wrap: wrap; gap: .3rem .7rem; }
