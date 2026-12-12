@@ -8,6 +8,7 @@ const destinations = [
   { id: 'about', title: 'About me', note: 'The person behind the projects', kind: 'Yang Lu', to: '/about' },
   { id: 'dota', title: 'Dota 2 DPS', note: 'Build heroes. Compare item efficiency.', kind: 'Game tool', to: '/tools/dota' },
   { id: 'deadlock', title: 'Deadlock', note: 'Line up items, levels, and power spikes.', kind: 'Build planner', to: '/tools/deadlock' },
+  { id: 'poe2', title: 'Path of Exile 2', note: 'Trace the route to permanent rewards.', kind: 'Campaign guide', to: '/tools/poe2' },
   { id: 'backgrounds', title: 'Backgrounds', note: 'Remove or whiten an image background', kind: 'Image tool', to: '/tools/bg-remover' },
   { id: 'pdf', title: 'Images to PDF', note: 'Bring your images together', kind: 'Convert', to: '/tools/images-to-pdf' },
   { id: 'colors', title: 'Color picker', note: 'Find the shade you’re after', kind: 'Image tool', to: '/tools/color-picker' },

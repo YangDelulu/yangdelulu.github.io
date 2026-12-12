@@ -51,6 +51,9 @@
 .orbit-slot--deadlock { --x: 50cqw; --y: 109cqh; --card-width: 210px; }
 .orbit-card--deadlock { border-color: #7d7560; background: linear-gradient(135deg, #30382bf5, #182b2df5); }
 .orbit-card--deadlock h2 { color: #ded6a9; }
+.orbit-slot--poe2 { --x: 78cqw; --y: 49cqh; --card-width: 208px; }
+.orbit-card--poe2 { border-color: #786749; background: linear-gradient(135deg, #383128, #182d32); }
+.orbit-card--poe2 h2 { color: #e9cc93; }
 .orbit-slot--editor { --x: 67cqw; --y: 77cqh; --card-width: 215px; }
 .orbit-slot--pdf { --x: 45cqw; --y: 91cqh; --card-width: 185px; }
 .orbit-slot--units { --x: 13cqw; --y: 91cqh; --card-width: 185px; }
@@ -71,6 +74,7 @@
   .orbit-slot--backgrounds { --x: 59cqw; --y: 7cqh; }
   .orbit-slot--colors { --x: 14cqw; --y: 42cqh; }
   .orbit-slot--clock { --x: 18cqw; --y: 68cqh; }
+  .orbit-slot--poe2 { --x: 81cqw; --y: 51cqh; --card-width: 172px; }
   .orbit-slot--deadlock { --x: 50cqw; --y: 115cqh; --card-width: 190px; }
   .orbit-slot--editor { --x: 65cqw; --y: 76cqh; }
   .orbit-slot--pdf { --x: 45cqw; --y: 93cqh; }
@@ -107,6 +111,7 @@
   .orbit-slot--colors { --x: 23cqw; --y: 33cqh; --card-width: 140px; }
   .orbit-slot--units { --x: 23cqw; --y: 63cqh; --card-width: 145px; }
   .orbit-slot--clock { --x: 24cqw; --y: 78cqh; --card-width: 154px; }
+  .orbit-slot--poe2 { --x: 76cqw; --y: 64cqh; --card-width: 155px; }
   .orbit-slot--deadlock { --x: 50cqw; --y: 108cqh; --card-width: 190px; }
   .orbit-slot--editor { --x: 75cqw; --y: 80cqh; --card-width: 152px; }
   .orbit-slot--pdf { --x: 24cqw; --y: 93cqh; --card-width: 150px; }

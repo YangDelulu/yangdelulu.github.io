@@ -9,7 +9,7 @@ for (const width of [320, 375, 700, 701, 768, 1100, 1101, 1280]) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height: 950 })
     await page.goto('/')
-    await expect(page.locator('.orbit-card')).toHaveCount(11)
+    await expect(page.locator('.orbit-card')).toHaveCount(12)
     await expect(page.locator('.orbit-slot').first()).toHaveCSS('animation-name', 'none')
     const boxes = await page.locator('.orbit-card, .gravity-core').evaluateAll(elements => elements.map(element => {
       const box = element.getBoundingClientRect()
@@ -38,7 +38,7 @@ test('gravity navigation expands, gathers, and opens a destination using the key
   await expect(page.getByRole('navigation', { name: 'Explore the site' }).getByRole('link')).toHaveCount(0)
   await page.keyboard.press('Enter')
   await expect(core).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByRole('navigation', { name: 'Explore the site' }).getByRole('link')).toHaveCount(11)
+  await expect(page.getByRole('navigation', { name: 'Explore the site' }).getByRole('link')).toHaveCount(12)
   await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))))
   await page.keyboard.press('Tab')
   await expect(page.locator('.orbit-card--stories')).toBeFocused()

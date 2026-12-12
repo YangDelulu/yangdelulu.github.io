@@ -3,7 +3,7 @@
 A personal website built with React, TypeScript, and Vite, hosted on GitHub Pages
 at https://yangdelulu.github.io/.
 
-It includes a portfolio, nine browser-based tools, and a story reader for Destiny
+It includes a portfolio, ten browser-based tools, and a story reader for Destiny
 and Arknights. The reader combines chapter navigation, optional side stories,
 character portraits, image galleries, dialogue, and source links.
 
@@ -37,6 +37,10 @@ planned ability breakpoint. A soul slider previews cumulative hero stats at the
 top of the planner. Draggable egg pops show estimated hold time, expected farming,
 payout and investment removal. See
 [planner scope and data updates](src/features/deadlock/README.md).
+
+The Path of Exile 2 campaign guide at `/#/tools/poe2` pairs a schematic map
+of each act with permanent reward stops. Checklist progress stays in the
+current browser. Check the patch shown on the page before following the route.
 
 ## Verification
 
