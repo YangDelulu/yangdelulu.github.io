@@ -38,8 +38,9 @@ top of the planner. Draggable egg pops show estimated hold time, expected farmin
 payout and investment removal. See
 [planner scope and data updates](src/features/deadlock/README.md).
 
-The Path of Exile 2 campaign guide at `/#/tools/poe2` pairs a schematic map
-of each act with permanent reward stops. Checklist progress stays in the
+The Path of Exile 2 campaign guide at `/#/tools/poe2` lays out all six acts on one
+scrollable map. Hover for directions, select a stop to pin its details, or
+right-click a reward to toggle completion. Progress stays in the
 current browser. Check the patch shown on the page before following the route.
 
 ## Verification
