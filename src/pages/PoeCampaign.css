@@ -23,19 +23,30 @@
 .poe-acts button { background: var(--bg-card); font-weight: 600; padding: .5rem .2rem; }
 .poe-acts span { color: var(--text-muted); font-size: .78rem; font-weight: 400; margin-left: .5rem; }
 .poe-acts [aria-current] span { color: var(--gold); }
-.poe-legend { font-size: .76rem; justify-content: flex-start; min-height: 34px; }
+.poe-legend { font-size: .76rem; justify-content: flex-start; min-height: 34px; flex-wrap: wrap; }
 .poe-legend span::before { content: ''; display: inline-block; width: 22px; border-top: 2px solid var(--gold); margin: 0 .4rem 3px 0; }
 .poe-legend span + span::before { border-top: 2px dashed var(--jade); }
+.poe-key { display: flex; align-items: center; gap: .35rem; }
+.poe-warning { color: #ccbea4; margin-left: auto; }
+.poe-overview { padding-bottom: .65rem; }
 .poe-legend small { font: inherit; margin-left: auto; }
 .poe-legend button { display: none; padding: .4rem; }
-.poe-map { overflow-x: auto; border: 1px solid #645c48; border-radius: var(--radius); scrollbar-color: #687e83 var(--bg-card); }
+.poe-map { background: #203337; overflow-x: auto; border: 1px solid #645c48; border-radius: var(--radius); scrollbar-color: #687e83 var(--bg-card); }
 .poe-map svg { width: 100%; min-width: 1040px; display: block; text-anchor: middle; font-family: Arial, sans-serif; }
 .poe-map.fit svg { min-width: 0; }
 .poe-place { fill: #e1e6e6; font-size: 14px; }
-.poe-box { fill: #132228; stroke: #647677; stroke-width: 1.2px; }
+.poe-box { fill: #122027; stroke: #647677; stroke-width: 1.2px; }
 .poe-town .poe-box { fill: #172c40; stroke: #a8caff; stroke-width: 2px; }
 .poe-town .poe-place { fill: #d5e7ff; font-size: 16px; font-weight: bold; }
-.poe-pin { cursor: pointer; outline: none; }
+.poe-gate .poe-box { stroke: #b58f58; }
+.poe-gate[aria-pressed=true] .poe-box { stroke: #ffda97; stroke-width: 2.5px; fill: #473a26; }
+.poe-gate:hover .poe-box, .poe-gate:focus-visible .poe-box { stroke: white; stroke-width: 2.5px; }
+.poe-detail.poe-unlock span { color: #ffc680; }
+.poe-gate-list { padding: .75rem 0; color: var(--text); }
+.poe-gate-list summary { color: #ffc680; cursor: pointer; }
+.poe-gate-list p { margin-top: .65rem; color: var(--text-muted); }
+.poe-gate-list strong { margin-right: .5rem; }
+.poe-gate, .poe-pin { cursor: pointer; outline: none; }
 .poe-pin .poe-box { fill: #111e23; stroke: #bc9c68; stroke-width: 1.5px; }
 .poe-pin circle { fill: var(--gold); }
 .poe-pin .poe-place { fill: #fff5e1; font-size: 15.5px; font-weight: bold; }
@@ -45,7 +56,7 @@
 .poe-pin.complete .poe-box { stroke: var(--jade); fill: #102d2b; }
 .poe-pin[aria-pressed=true] .poe-box { stroke: #ffda97; stroke-width: 3px; fill: #362f22; }
 .poe-pin:hover .poe-box, .poe-pin:focus-visible .poe-box { stroke: white; stroke-width: 3px; }
-.poe-hint { font-size: .83rem; padding: .4rem 0; color: #b9c7cd; }
+.poe-hint { font-size: .83rem; padding: .4rem 0; color: #d2dce0; }
 .poe-hint strong { color: var(--gold); margin-right: .6rem; }
 .poe-detail { padding: .55rem .9rem; border-left: 3px solid var(--accent); background: var(--bg-card); font-size: .86rem; line-height: 1.45; color: #becbd0; }
 .poe-detail span { color: var(--jade); margin-left: .6rem; }
@@ -70,17 +81,23 @@
 .poe-notes summary { cursor: pointer; color: var(--text); }
 .poe-notes p { margin: .75rem 0; }
 @media (max-width: 1074px) {
+  .poe-legend small { display: none; }
   .poe-legend button { display: block; margin-left: auto; }
   .poe-legend { padding: .35rem 0; }
   .poe-acts span { display: none; }
 }
 @media (max-width: 850px) {
-  .poe-legend small { order: 2; margin: 0; width: 100%; }
+  .poe-warning { order: 2; margin: 0; }
   .poe-legend { flex-wrap: wrap; gap: .3rem .7rem; }
   .poe-progress progress { display: none; }
 }
 @media (max-width: 740px) {
   .tool-page.poe { padding-inline: 8px; }
+  .poe-warning { width: 100%; }
+  .poe-map:not(.fit) svg { min-width: 1000px; }
+  .poe-legend { gap: .25rem .5rem; font-size: .72rem; }
+  .poe-legend span::before { width: 14px; margin-right: .22rem; }
+  .poe-legend button { padding: .3rem .45rem; font-size: .75rem; }
   .poe-acts { gap: 3px; }
   .poe-acts button { font-size: .72rem; padding: .55rem 0; }
   .poe-heading { flex-wrap: wrap; gap: .25rem .6rem; padding: .4rem 0; }

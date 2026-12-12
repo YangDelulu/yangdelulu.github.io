@@ -63,6 +63,7 @@ test('each act fits a laptop screen with towns, travel and reward labels visible
       await expect(pin.locator('.poe-target')).toHaveText(/\S/)
       await expect(pin.locator('.poe-prize')).toHaveText(/\S/)
       await pin.click()
+      await expect(page.locator('.poe-leg').first()).toBeVisible()
       await expect(page.locator('.poe-detail')).toBeInViewport({ ratio: 1 })
     }
     const clipped = await page.locator('.poe-box').evaluateAll(boxes => boxes.filter(box => {
@@ -75,4 +76,53 @@ test('each act fits a laptop screen with towns, travel and reward labels visible
     }).map(box => box.parentElement.textContent))
     expect(clipped).toEqual([])
   }
+})
+
+test('route diagrams show the selected path and explain quest locks', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.route('https://fonts.googleapis.com/**', route => route.abort())
+  await page.goto('/#/tools/poe2')
+  const acts = page.locator('.poe-acts button')
+  await expect(page.locator('.poe-warning')).toContainText('Layouts vary')
+  const details = page.locator('.poe-detail')
+  await page.getByRole('button', { name: 'Unlock Grim Tangle' }).press('Enter')
+  await expect(details).toContainText('Renly')
+  await expect(details).toContainText('Tree of Souls')
+  await page.getByRole('button', { name: 'Back to stop 1' }).click()
+  for (const [i, count] of [14, 19, 17, 16, 18, 8].entries()) {
+    await acts.nth(i).click()
+    await expect(page.locator('.poe-start')).toHaveCount(1)
+    await expect(page.locator('.poe-map svg > g[stroke]')).toHaveCount(count)
+    await expect(page.locator('.poe-leg').first()).toBeVisible()
+    const problems = await page.locator('.poe-map svg').evaluate(svg => {
+      const rects = [...svg.querySelectorAll('.poe-box')].map(el => el.getBoundingClientRect())
+      const issues = []
+      for (const [i, a] of rects.entries()) {
+        if (rects.slice(i + 1).some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) issues.push('overlap')
+      }
+      for (const path of svg.querySelectorAll(':scope > g[stroke] > path:first-child')) {
+        const matrix = path.getScreenCTM()
+        const length = path.getTotalLength()
+        if (length < 12) issues.push('short arrow')
+        for (let d = 2; d < length; d += 2) {
+          const { x, y } = path.getPointAtLength(d).matrixTransform(matrix)
+          if (rects.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom)) issues.push('blocked arrow')
+        }
+      }
+      return issues
+    })
+    expect(problems, 'act ' + (i + 1)).toEqual([])
+    for (const gate of await page.locator('.poe-gate').all()) {
+      await gate.click()
+      await expect(details).toContainText('Route requirement')
+      await expect(details).toBeInViewport({ ratio: 1 })
+    }
+  }
+  await acts.nth(1).click()
+  await expect(page.locator('.poe-hint')).toContainText('Mawdun Quarry → Mawdun Mine')
+  await expect(page.locator('.poe-hint')).toContainText('↩ Ardura Caravan')
+  await page.getByRole('button', { name: 'Unlock Mawdun Quarry' }).click()
+  await expect(details).toContainText('Asala')
+  await page.getByRole('button', { name: 'Back to stop 1' }).click()
+  await expect(page.locator('.poe-row input').first()).not.toBeChecked()
 })
