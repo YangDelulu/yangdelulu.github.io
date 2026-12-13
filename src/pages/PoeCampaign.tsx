@@ -365,7 +365,7 @@ export default function PoeCampaign() {
     </div>
     <div className={'poe-scroll' + (fit ? ' fit' : '')} ref={map}>
       <div className="poe-atlas">
-        <img src="/images/poe2-atlas.webp" alt="" width="836" height="1881" />
+        <img src="/images/poe2-atlas.svg" alt="" width="2400" height="6546" />
         {acts.map((act, i) => <ActMap key={act.name} index={i} done={done} toggle={toggle}
           card={card?.index === i ? card : null} setCard={setCard} />)}
       </div>
