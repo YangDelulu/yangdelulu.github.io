@@ -70,6 +70,24 @@ class ImportTests(unittest.TestCase):
         changed['rules']['upgradeCosts'] = [1, 2, 4]
         self.assertNotEqual(updater.signature(data), updater.signature(changed))
 
+    def test_missing_income_and_changed_units_or_passive_scaling_fail_closed(self):
+        data = json.loads((ROOT / 'src/data/deadlock.json').read_text())
+        original = updater.signature(copy.deepcopy(data))
+        item = next(i for i in data['items'] if i['key'] == 'upgrade_trophy_collector')
+        prop = item['properties']['StackingGoldPerMinute']
+        prop['scale']['_class'] = 'new_scaling'
+        self.assertNotEqual(original, updater.signature(data))
+        del prop['scale']['_class']
+        stat = next(p for i in data['items'] for p in i['stats'].values() if not p['scale'])
+        stat['scale'] = {'_class': 'conditional'}
+        self.assertNotEqual(original, updater.signature(data))
+        stat['scale'] = {}
+        data['heroes'][0]['abilities'][0]['properties']['AbilityCooldown']['unit'] = 'minutes'
+        self.assertNotEqual(original, updater.signature(data))
+        del item['properties']['StackingGoldPerMinute']
+        with self.assertRaisesRegex(ValueError, 'income field'):
+            updater.validate(data)
+
     def test_guard_keeps_snapshot_until_explicit_promotion_and_preserves_review_record(self):
         data = json.loads((ROOT / 'src/data/deadlock.json').read_text())
         candidate = copy.deepcopy(data)

@@ -113,7 +113,7 @@ catalog completeness, references, recipes, level/AP/unlock budgets and investmen
 curves, then writes the snapshot atomically. Network or validation failure retains
 the previous snapshot. Numeric changes refresh automatically. Formula signatures
 compare ability identities, scaling functions/stat dependencies, upgrade operations,
-item stat mappings, the egg's required income properties/scaling, hero scaling
+ability units, passive stat mappings, Golden Goose Egg and Trophy Collector income, hero scaling
 dependencies and shared rules. Structural changes
 retain the previous snapshot and write a candidate, both signatures and a change
 report to `.context/deadlock/`. A refresh does not publish the website.
@@ -139,7 +139,8 @@ data, rematches bundled artwork, and runs importer tests, a production build, an
 planner and homepage browser tests. It saves review artifacts for one day and
 publishes validated snapshots through GitHub Pages. If the importer flags a
 structural change or a candidate fails regression tests, the live site continues
-to serve the last validated snapshot and displays a review notice.
+to serve the last validated snapshot. Check the Actions summary and
+`game-data-review/status.json` for review or feed failures.
 
 ## Calculation scope
 
@@ -148,7 +149,7 @@ boundaries. Health, spirit power, bullet damage and ammo are baseline estimates
 from stat boons, applicable always-on item properties and investment bonuses.
 Hero-specific spirit-to-stat contributions are shown separately. Linear ability
 properties include supported additive upgrades and explicit spirit/stat factors.
-Other functions display their source base and a review label.
+Other functions show the source base with scaling excluded.
 
 This is a purchase/ability breakpoint planner, not a combat damage simulator.
 Target defenses, item procs, conditional passives, activated effects, permanent

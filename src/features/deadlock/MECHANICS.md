@@ -1,6 +1,15 @@
 # Deadlock planner mechanics
 
-Data reviewed on 2026-12-02 against
+On 2026-12-14 the [pinned definitions](https://github.com/SteamTracking/GameTracking-Deadlock/tree/f01138fa6ce761352d3e3cc76661d6b9731602ad/game/citadel/pak01_dir/scripts)
+preserved all 44 heroes’ progression, 155 items and numerical planner values.
+Property labels and units use `m_strLocTokenOverride` with per-field fallback
+to the underlying property key. Stalker's Mark bleeds for 2% of current
+health per second plus 0.015 percentage points per Spirit and 1.5 points at
+tier 3. At 100 Spirit the rate rises from 3.5% to 5%. The target's health
+can change during the bleed, so the planner reports the rate only.
+See `tests/deadlock.spec.mjs` for the calculation.
+
+The earlier data was reviewed on 2026-12-02 against
 [`23282b5ce8d57fc8455c529f34a33486dce18b3c`](https://github.com/SteamTracking/GameTracking-Deadlock/tree/23282b5ce8d57fc8455c529f34a33486dce18b3c).
 The checked-in snapshot records the exact file hashes and retrieval time.
 The installed client build 6894 had identical parsed hero, ability, and

@@ -221,19 +221,19 @@ const heroSignatures = new WeakMap<Hero, string>()
 
 export function heroLimitation(hero: Hero, patch?: string): string | undefined {
   const reviewed = reviewedFingerprint(reviewedHeroes, heroHistory.patches, hero.key, patch)
-  if (!reviewed) return `${hero.name}: this hero has no reviewed ability model; calculations need validation.`
+  if (!reviewed) return `${hero.name}: this hero has no supported ability model; calculations need validation.`
   let signature = heroSignatures.get(hero)
   if (signature === undefined) {
     signature = heroEffectSignature(hero)
     heroSignatures.set(hero, signature)
   }
-  if (reviewed !== signature) return `${hero.name}: abilities changed since review; attack calculations need validation.`
+  if (reviewed !== signature) return `${hero.name}: abilities differ from the supported version; attack calculations need validation.`
 }
 
 export function itemLimitation(item: Item, hero: Hero, settings?: Settings): string | undefined {
   const review = itemMaintenanceWarning(item.key, settings?.calculationContext?.maintenance)
   if (review) return review
-  if (reviewedFingerprint(reviewedItems, itemHistory.patches, item.key, settings?.calculationContext?.patch) !== effectSignature(item)) return 'This item’s effects changed since review; its calculations need validation.'
+  if (reviewedFingerprint(reviewedItems, itemHistory.patches, item.key, settings?.calculationContext?.patch) !== effectSignature(item)) return 'This item’s effects differ from the supported version; its calculations need validation.'
   if (hero.ranged && ['echo_sabre', 'harpoon'].includes(item.key)) return undefined
   if (!hero.ranged && item.key === 'hydras_breath') return undefined
   return unsupported[item.key]
@@ -367,7 +367,7 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
     if (key === 'attackSpeedCap' && effect === Infinity) continue // Marci intentionally removes the cap.
     if (typeof effect === 'number' && !Number.isFinite(effect)) {
       delete heroEffects[key as keyof typeof heroEffects]
-      warnings.push(`${hero.name}: ${key} could not be resolved; this ability effect needs review.`)
+      warnings.push(`${hero.name}: ${key} could not be resolved; this ability effect is excluded.`)
     }
   }
   warnings.push(...heroContext.warnings)
@@ -428,7 +428,7 @@ export function calculate(hero: Hero, items: Item[], input: Settings): Result {
   const attackSpeed = Math.max(heroEffects.attackSpeedFloor ?? 20, Math.min(heroEffects.attackSpeedCap ?? 700, uncappedAttackSpeed))
   const modeledBat = heroEffects.bat ?? hero.bat
   const effectiveBat = Number.isFinite(modeledBat) && modeledBat > 0 ? modeledBat : hero.bat
-  if (effectiveBat !== modeledBat) warnings.push('Ability base attack time is unavailable; using the hero base attack time pending review.')
+  if (effectiveBat !== modeledBat) warnings.push('Ability base attack time is unavailable; using the hero base attack time.')
   let attacksPerSecond = (heroEffects.fixedAttacksPerSecond ?? attackSpeed / (100 * effectiveBat)) * (heroEffects.attackRateMultiplier ?? 1) + (heroEffects.bonusAttacksPerSecond ?? 0)
   if (heroEffects.attackCycle) {
     const { attacks, pause } = heroEffects.attackCycle

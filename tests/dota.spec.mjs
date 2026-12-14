@@ -158,9 +158,9 @@ test('snapshot balance numbers can change but unreviewed effect changes cannot r
   const balanced = { ...item('greater_crit'), cost: 5300, values: { ...item('greater_crit').values, bonus_damage: [90] } }
   expect(itemLimitation(balanced, hero('lina'), defaults)).toBeUndefined()
   const reworked = { ...balanced, description: 'A new damage mechanic.' }
-  expect(itemLimitation(reworked, hero('lina'), defaults)).toMatch(/changed since review/)
+  expect(itemLimitation(reworked, hero('lina'), defaults)).toMatch(/differ from the supported version/)
   const newField = { ...balanced, values: { ...balanced.values, new_proc: [100] } }
-  expect(itemLimitation(newField, hero('lina'), defaults)).toMatch(/changed since review/)
+  expect(itemLimitation(newField, hero('lina'), defaults)).toMatch(/differ from the supported version/)
   expect(rankPurchases(hero('lina'), [], defaults, [reworked])).toEqual([])
 })
 
@@ -196,11 +196,11 @@ test('shop allows unmodeled items but visibly pauses comparisons', async ({ page
   await page.getByRole('button', { name: 'All items', exact: true }).click()
   await page.getByLabel('Search items', { exact: true }).fill('revenant')
   await page.getByRole('button', { name: /Equip Revenant/ }).click()
-  await expect(page.getByText('Some selected effects need validation. Rankings are paused.')).toBeVisible()
+  await expect(page.getByText('Some selected effects are excluded. Rankings are paused.')).toBeVisible()
   await page.getByRole('button', { name: 'Compare purchases' }).click()
-  await expect(page.getByText('Disable the flagged effect or remove the flagged item to resume comparisons.')).toBeVisible()
+  await expect(page.getByText('Disable the unsupported effect or remove the item to resume comparisons.')).toBeVisible()
   await page.getByRole('button', { name: /Remove Revenant/ }).click()
-  await expect(page.getByText('Some selected effects need validation. Rankings are paused.')).toHaveCount(0)
+  await expect(page.getByText('Some selected effects are excluded. Rankings are paused.')).toHaveCount(0)
 })
 
 for (const width of [320, 375, 768, 1280]) {

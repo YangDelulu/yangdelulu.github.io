@@ -32,7 +32,7 @@ const heroHistory: CoverageHistory & typeof heroCoverage = heroCoverage
 
 function blockers(data: CalculationData, key: string): string[] {
   return (data.maintenance?.issues ?? []).filter(issue => issue.status === 'needs-review'
-    && (issue.scope === 'global' || issue.scope === 'item' || issue.key === key)).map(issue => issue.reason)
+    && (issue.scope === 'global' || issue.scope === 'item' || issue.key === key)).map(issue => issue.reason ?? issue.scope)
 }
 
 function modelMatches(data: CalculationData, hero: Hero): boolean {

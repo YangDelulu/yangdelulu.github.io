@@ -1,5 +1,27 @@
 # Reviewed calculator mechanics
 
+## Bex & Bogg · 7.42a, checked 2026-12-14
+
+[Valve hero data](https://www.dota2.com/datafeed/herodata?language=english&hero_id=150)
+and [pinned definitions](https://github.com/dotabuff/d2vpkr/blob/3cd8a145430885bdebfe95be569238bf23fc7388/dota/scripts/npc/heroes/npc_dota_hero_bex.txt)
+supply the ability values. The burst test cases in `tests/dota-current.spec.mjs`
+cover these single-target assumptions.
+
+- Cosmic Horrors has 0.75 seconds of travel after release. Eldritch Grasp
+  stays connected for six half-second damage packets starting at 0.25 seconds.
+  Pull damage follows the latch and travel to the ally.
+- Shriek estimates 20 evenly spaced projectiles from channel start. It uses
+  normal projectile speed and the entered distance. The transformed radial
+  wave and target movement are outside this timing estimate.
+- The Howling Mass is optional. Assume the barrier lasts for the duration and
+  the target stays in contact from cast completion. Each 0.25-second tick
+  deals a quarter of the listed DPS. Attacks pause while spell casts continue.
+- The level 20 talent uses a fixed stack count, applying 0.2% magic resistance
+  reduction per stack with the calculator's multiplicative resistance rule.
+  The estimate excludes Madness buildup, forced attacks, summons, Engorge
+  invulnerability and ejection. Selecting Tendril or Engorge pauses burst
+  rankings. These are data-based estimates without a live combat replay.
+
 ## Patch 7.42a shop and attack effects
 
 The current snapshot has 190 shop entries. It removes Javelin and Khanda even

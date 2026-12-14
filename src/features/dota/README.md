@@ -171,9 +171,9 @@ otherwise-identical physical damage by 22.5%. See the
 
 ## Burst comparison
 
-All 127 snapshot heroes have a spell catalog and burst controls. The catalog
-contains 370 entries, including 246 numeric spell models and explicit unsupported
-entries for remaining complex effects. Unsupported spells default off; selecting
+All 128 heroes have a spell catalog and burst controls across the current
+and saved calculation versions. Bex & Bogg use the current catalog. See
+[mechanics](MECHANICS.md) for their timing assumptions and limits. Unsupported spells default off; selecting
 one explains the missing mechanic and pauses burst rankings. This is broad spell
 coverage, not a claim that every ability or interaction matches the game client.
 
@@ -194,7 +194,7 @@ its sort remains available.
 
 Spell cards default to the hero’s Valve ability-slot order (Lina: Dragon Slave,
 Light Strike Array, Laguna Blade). The snapshot order was checked against all
-127 pinned raw hero definitions. Select spells and arrange their cast priority. Ranks can be explicit or automatic;
+127 original pinned raw hero definitions and the later Bex & Bogg definition. Select spells and arrange their cast priority. Ranks can be explicit or automatic;
 unchecking a cast retains its learned rank. Automatic allocation reserves local
 attack skills and attributes, then prioritizes ultimate ranks
 and the displayed combo order. Shared ability ranks consume points only once.
@@ -287,7 +287,7 @@ The snapshot supplies percentage damage and duration. Ranged Polycephaly's
 primary-hit and modifier interactions remain explicitly partial and unranked;
 melee builds can compare the supported poison and passive stats.
 
-- All 127 snapshot heroes have attack models or an explicit description
+- All 128 snapshot heroes have attack models or an explicit description
   of why their skills do not affect their own stationary attacks. The shared
   engine covers attribute conversions, attack damage and speed, critical strikes,
   pure/magical/physical on-hit effects, armor and resistance debuffs, attack forms,
@@ -380,7 +380,7 @@ Reports are JSON plus Markdown, by default in the ignored project-local
 scope and have stable IDs, paths, before/after values, reasons and source links.
 Installed data carries `maintenance.issues`; no-op refreshes do not erase findings.
 
-When a change needs review, `compatibility.heroVersions` points the affected hero
+When a maintainer stages a flagged candidate, `compatibility.heroVersions` points the affected hero
 to its last compatible saved dataset. `heroPatches` records which patch the
 calculation supports. The selector labels it **outdated**, and the status below
 shows **legacy calculation from [patch]**. Both hero and item values—including
@@ -402,9 +402,11 @@ or service is required. Normal unsupported-effect warnings still apply within a
 legacy calculation. Formula fingerprints must match before a saved model is used.
 
 The command exits **0** when no pending importer findings remain, **2** when the
-report has pending manual work (a normal refresh still installs the flagged data),
-and nonzero on an import failure. A failed data fetch/validation retains the old
-snapshot. No publishing occurs.
+report has pending manual work, and nonzero on an import failure. Pending or
+failed updates keep the installed snapshot. For local adapter work, run
+`npm run data:dota -- --stage-review` in a clean development checkout to
+install the candidate with its findings and saved fallbacks. This still exits
+**2** for pending findings. The scheduled workflow never uses this option.
 
 ```bash
 # Fetch and inspect without replacing the current snapshot.
@@ -463,9 +465,9 @@ update changes a golden result, verify the patch change before updating the test
 Tests check our formulas and UI; they do not establish complete game-client parity.
 The daily site release workflow uses public-repository GitHub Actions and Pages,
 with no paid runner, data API, or database. It publishes a candidate only after
-the audit and calculator tests pass. It keeps the prior release snapshot and shows a review
-notice when the audit or tests flag the candidate. Use the run summary and report
-artifact to begin a manual review.
+the audit and calculator tests pass. The run summary and `game-data-review/status.json`
+identify held candidates, including same-patch changes. The public calculator
+keeps the prior release snapshot and shows its actual calculation patch.
 
 ## Source references
 

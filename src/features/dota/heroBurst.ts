@@ -51,7 +51,7 @@ export function calculateHeroBurst(hero: Hero, items: Item[], input: Settings, b
     if (!direct.length && periodic.length) direct.push(Math.min(...periodic))
     const impact = point === undefined ? undefined : opening + Math.max(channel, ...direct, 0)
     opening += channel
-    return { key: spec.key, ability, packets, castTime, cooldown: cooldown * cdr, channel,
+    return { key: spec.key, ability, packets, castTime, cooldown: cooldown * cdr, channel, disarm: spec.disarm?.(ctx) ?? 0,
       charges, chargeRestore: restore * cdr, impact, mana: source('AbilityManaCost') * (1 - best('manacost_reduction') / 100) }
   })
   const recommendation = recommendedBurstWindow(actions.every(a => a.castTime === 0 && a.channel === 0 && a.packets.every(p => (p.count ?? 1) > 1)) ? [] : actions)
@@ -114,8 +114,9 @@ export function calculateHeroBurst(hero: Hero, items: Item[], input: Settings, b
       continue
     }
     const action = actions.find(a => a.key === cast.key)!
-    schedule(cast.start, () => { busyUntil = cast.end ?? cast.release; if (phase === 'windup') work = windup })
-    schedule(cast.end ?? cast.release, () => {})
+    const resume = Math.max(cast.end ?? cast.release, cast.release + action.disarm)
+    schedule(cast.start, () => { busyUntil = Math.max(busyUntil, resume); if (phase === 'windup') work = windup })
+    schedule(resume, () => {})
     if (cast.release >= result.window - 1e-9) { result.notes.push(`${action.ability.name} cannot finish casting in this window.`); continue }
     result.mana += action.mana
     const refreshTokens = new Map<string, number>()

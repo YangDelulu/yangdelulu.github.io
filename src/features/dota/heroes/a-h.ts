@@ -68,6 +68,24 @@ export const heroModelsA: Record<string, HeroModel> = {
     resolve: c => ({ bonusAttackSpeed: innate(c, 'beastmaster_inner_beast', 'bonus_attack_speed'), flatDamage: innate(c, 'beastmaster_inner_beast', 'bonus_damage'), allDamageMultiplier: 1 + c.n('axesStacks') * c.v('beastmaster_wild_axes', 'damage_amp') / 100, packets: c.on('drums') ? [{ source: 'Drums of Slom', type: 'magical', rate: 'second', spellAmplified: true, amount: innate(c, 'beastmaster_drums_of_slom', 'base_damage') / Math.max(0.1, innate(c, 'beastmaster_drums_of_slom', 'max_drum_hit_interval') - (innate(c, 'beastmaster_drums_of_slom', 'max_drum_hit_interval') - innate(c, 'beastmaster_drums_of_slom', 'min_drum_hit_interval')) * c.n('drumStacks') / Math.max(1, innate(c, 'beastmaster_drums_of_slom', 'max_stacks'))) }] : [] }),
     notes: ['Only Beastmaster attacks. Axes and Drums stacks are held at the selected values; summon attacks are excluded.'],
   },
+  bex: {
+    controls: [number('madness', 'Madness stacks on target', 0, 100)],
+    resolve: c => {
+      const stacks = Math.min(c.n('madness'), innate(c, 'bex_madness', 'max_madness'))
+      const reduction = stacks * innate(c, 'bex_madness', 'magic_resist_debuff_per_stack')
+      return { resistanceDelta: -(100 - c.settings.resistance) * reduction / 100 }
+    },
+    notes: ['Hold Madness at the selected stacks for the level 20 resistance talent. Forced attacks by the victim and attacks by summoned units are excluded.'],
+    coverage: {
+      bex_madness: { status: 'modeled' },
+      bex_cosmic_horrors: { status: 'outside-scope', reason: 'Spell impact and independent summons.' },
+      bex_eldritch_grasp: { status: 'outside-scope', reason: 'Spell damage.' },
+      bex_shriek: { status: 'outside-scope', reason: 'Channeled spell damage.' },
+      bex_tendril: { status: 'outside-scope', reason: 'Independent summon.' },
+      bex_howling_mass: { status: 'outside-scope', reason: 'Transformation is modeled in burst only.' },
+      bex_engorge: { status: 'outside-scope', reason: 'Swallowed targets are invulnerable.' },
+    },
+  },
   bloodseeker: {
     controls: [rank('bloodseeker_bloodrage', 'Bloodrage')],
     resolve: c => ({ bonusAttackSpeed: c.v('bloodseeker_bloodrage', 'attack_speed'), spellAmp: c.v('bloodseeker_bloodrage', 'spell_amp'), packets: [hit('Bloodrage Shard', 'pure', c.targetMaxHealth * c.v('bloodseeker_bloodrage', 'max_health_dmg_pct') / 100)] }),

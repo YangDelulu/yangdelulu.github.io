@@ -47,15 +47,21 @@ def normalize(raw, revision):
             loc.update(localization(text))
     findings = []
 
+    def display(definition, key, suffix):
+        prop = definition.get('m_mapAbilityProperties', {}).get(key, {})
+        token = prop.get('m_strLocTokenOverride', '').lower()
+        fallback = label(key, loc) if suffix == '_label' else loc.get(key.lower() + suffix, '')
+        return plain(loc.get(token + suffix, fallback) if token else fallback)
+
     def properties(definition):
         return {k: {'value': number(p.get('m_strValue')), 'raw': str(p.get('m_strValue', '')),
-                    'label': label(k, loc), 'unit': plain(loc.get(k.lower() + '_postfix', '')),
+                    'label': display(definition, k, '_label'), 'unit': display(definition, k, '_postfix'),
                     'modifier': p.get('m_eProvidedPropertyType', ''),
                     'scale': p.get('m_subclassScaleFunction', {})}
                 for k, p in definition.get('m_mapAbilityProperties', {}).items()}
 
     def upgrades(definition):
-        return [[{'property': u.get('m_strPropertyName', ''), 'label': label(u.get('m_strPropertyName', ''), loc),
+        return [[{'property': u.get('m_strPropertyName', ''), 'label': display(definition, u.get('m_strPropertyName', ''), '_label'),
                   'value': number(u.get('m_strBonus')), 'raw': str(u.get('m_strBonus', '')),
                   'type': u.get('m_eUpgradeType', 'EAddToValue'), 'stat': u.get('m_eScaleStatFilter', '')}
                  for u in tier.get('m_vecPropertyUpgrades', [])]
@@ -134,11 +140,17 @@ def validate(data):
     items = {i['key']: i for i in data['items']}
     if len(items) != len(data['items']):
         raise ValueError('Duplicate item identifiers')
+    if any(len({h[field] for h in data['heroes']}) != len(data['heroes']) for field in ('id', 'key')):
+        raise ValueError('Duplicate hero identifiers')
     def finite(value):
         return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
     for item in items.values():
         if not finite(item['cost']) or item['cost'] <= 0 or item['category'] not in CATEGORIES.values():
             raise ValueError('Invalid item price or category')
+        for field in income_fields(item['key']):
+            amount = item['properties'].get(field, {}).get('value')
+            if not finite(amount) or amount < 0 or (amount == 0 and field != 'StartingGold'):
+                raise ValueError(f'Invalid income field: {field}')
     def visit(key, parents):
         if key in parents:
             raise ValueError('Cyclic recipe')
@@ -150,8 +162,11 @@ def validate(data):
         visit(key, set())
     for hero in data['heroes']:
         levels = hero['levels']
-        if any(not finite(v) for v in [*hero['base'].values(), *hero['growth'].values(), *hero['weapon'].values()]):
+        if any(not finite(v) for v in [*hero['base'].values(), *hero['growth'].values(), *hero['weapon'].values(),
+                                      *(rule.get('flScale') for rule in hero['scaling'].values())]):
             raise ValueError('Invalid hero stat values')
+        if min(hero['base']['EMaxHealth'], hero['weapon']['m_flBulletDamage'], hero['weapon']['m_iClipSize']) <= 0:
+            raise ValueError('Missing baseline health or primary weapon stats')
         if any(not finite(row['souls']) or row['souls'] < 0 or any(not isinstance(row[k], int) or row[k] < 0 for k in ('level', 'ap', 'unlocks', 'boon')) for row in levels):
             raise ValueError('Invalid progression values')
         if levels[0]['souls'] != 0 or any(b['souls'] <= a['souls'] or b['level'] != a['level'] + 1 for a, b in zip(levels, levels[1:])):
@@ -167,21 +182,29 @@ def validate(data):
                 raise ValueError('Invalid investment curve')
 
 
+def income_fields(key):
+    return {
+        'upgrade_goose_egg': ('StartingGold', 'BonusGoldPerMinute', 'ThinkRate', 'BonusBuffsPerGold'),
+        'upgrade_trophy_collector': ('StackingGoldPerMinute',),
+    }.get(key, ())
+
+
 def signature(data):
     """Numeric fields refresh automatically; formula/shape changes need review."""
     return {'rules': data['rules'], 'heroes': {h['key']: {
-        'scaling': {k: v.get('eScalingStat') for k, v in h['scaling'].items()},
+        'base': sorted(h['base']),
+        'scaling': {k: {field: value for field, value in v.items() if field != 'flScale'} for k, v in h['scaling'].items()},
         'growth': sorted(h['growth']), 'abilities': [{
-            'key': a['key'], 'properties': {k: {'scaleFields': sorted(p['scale']), 'scale': {s: v for s, v in p['scale'].items()
+            'key': a['key'], 'properties': {k: {'unit': p['unit'], 'scaleFields': sorted(p['scale']), 'scale': {s: v for s, v in p['scale'].items()
                 if isinstance(v, bool) or not isinstance(v, (int, float))}, 'numeric': p['value'] is not None}
                 for k, p in a['properties'].items()},
-            'upgrades': [[(u['property'], u['type'], u['stat']) for u in t] for t in a['upgrades']]}
+            'upgrades': [[(u['property'], u['type'], u['stat'], u['value'] is not None) for u in t] for t in a['upgrades']]}
             for a in h['abilities']]} for h in data['heroes']},
-        'items': {i['key']: {'category': i['category'], 'stats': {k: p['modifier'] for k, p in i['stats'].items()},
+        'items': {i['key']: {'category': i['category'],
+                  'stats': {k: (p['modifier'], p['value'] is not None, p['scale']) for k, p in i['stats'].items()},
                   'incomeProperties': {k: {'numeric': i['properties'][k]['value'] is not None,
                                             'scale': i['properties'][k]['scale']}
-                                       for k in ('StartingGold', 'BonusGoldPerMinute', 'ThinkRate', 'BonusBuffsPerGold')
-                                       if i['key'] == 'upgrade_goose_egg' and k in i['properties']}}
+                                       for k in income_fields(i['key']) if k in i['properties']}}
                   for i in data['items']}}
 
 

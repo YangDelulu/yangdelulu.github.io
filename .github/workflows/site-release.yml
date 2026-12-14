@@ -51,7 +51,7 @@ jobs:
       - name: Build and test the release
         run: |
           npm run build
-          npx --no-install playwright test tests/home.spec.mjs tests/site.spec.mjs
+          npx --no-install playwright test tests/home.spec.mjs tests/site.spec.mjs tests/game-release.spec.mjs tests/dota-current.spec.mjs
       - name: Save validated snapshots to the release branch
         env:
           GH_TOKEN: ${{ github.token }}

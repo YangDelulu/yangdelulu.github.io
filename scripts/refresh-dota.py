@@ -143,7 +143,7 @@ def hero_record(h, extra, base, common):
                                'rawValues': attributes.get('AbilityValues', {})}}
 
 
-def main(heroes_only=False, audit_only=False, report_path=None):
+def main(heroes_only=False, audit_only=False, report_path=None, stage_review=False):
     output = ROOT / 'src/data/dota.json'
     previous = json.loads(output.read_text()) if output.exists() else None
     if heroes_only and previous is None:
@@ -195,6 +195,9 @@ def main(heroes_only=False, audit_only=False, report_path=None):
         print(f'Fetched {len(items)} shop items', flush=True)
     if len(heroes) < 120 or len(items) < 150:
         raise ValueError('Incomplete snapshot; previous file retained')
+    for records in (heroes, items):
+        if any(len({row[field] for row in records}) != len(records) for field in ('id', 'key')):
+            raise ValueError('Duplicate catalog identifiers; previous file retained')
     for h in heroes:
         assert h['bat'] > 0 and h['baseAttackSpeed'] > 0 and len(h['attributes']) == 3
     for i in items:
@@ -214,9 +217,15 @@ def main(heroes_only=False, audit_only=False, report_path=None):
     snapshot['maintenance'] = {'schemaVersion': 1, 'issues': report['issues']}
     snapshot['compatibility'] = dota_update.retain_compatible_data(previous, snapshot)
     write_report(report, report_path)
-    if not audit_only:
+    return save_snapshot(output, snapshot, report, audit_only, stage_review)
+
+
+def save_snapshot(output, snapshot, report, audit_only=False, stage_review=False):
+    if report['pending'] and not stage_review:
+        print('Snapshot retained. Use --stage-review only in a local review checkout.')
+    elif not audit_only:
         atomic_json(output, snapshot)
-        print(f'Wrote {output.relative_to(ROOT)} ({output.stat().st_size:,} bytes), patch {patch}')
+        print(f"Wrote {output.name} ({output.stat().st_size:,} bytes), patch {snapshot['patch']}")
     else:
         print('Audit only: snapshot retained')
     return 2 if report['pending'] else 0
@@ -258,6 +267,7 @@ def cli():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--heroes-only', action='store_true', help='Retain item data and pinned supplement commit; reject patch changes')
     parser.add_argument('--audit-only', action='store_true', help='Write the update report without replacing the snapshot')
+    parser.add_argument('--stage-review', action='store_true', help='Install a flagged candidate locally for manual adapter work')
     parser.add_argument('--candidate', type=pathlib.Path, help='Audit a saved candidate snapshot offline; does not install it')
     parser.add_argument('--patch-notes', type=pathlib.Path, action='append', default=[], help='Saved patch-note JSON for --candidate (repeatable)')
     parser.add_argument('--audit-patch', action='append', default=[], help='Recheck historical patch notes against the current snapshot without installing data')
@@ -266,6 +276,8 @@ def cli():
     parser.add_argument('--reason', help='Required validation explanation for --acknowledge or --promote-hero')
     parser.add_argument('--promote-hero', action='append', default=[], metavar='HERO_KEY', help='Use current data after manual adapter/fingerprint validation; pending findings must be acknowledged first')
     args = parser.parse_args()
+    if args.stage_review and (args.audit_only or args.candidate or args.audit_patch or args.acknowledge or args.promote_hero):
+        parser.error('--stage-review requires a live refresh without --audit-only')
     output = ROOT / 'src/data/dota.json'
     if sum(bool(v) for v in (args.candidate, args.audit_patch, args.acknowledge, args.promote_hero)) > 1:
         parser.error('Choose only one of --candidate, --audit-patch, --acknowledge or --promote-hero')
@@ -308,7 +320,7 @@ def cli():
             report = dota_update.audit(previous, previous, documents, failures)
         write_report(report, args.report)
         return 2 if report['pending'] else 0
-    return main(args.heroes_only, args.audit_only, args.report)
+    return main(args.heroes_only, args.audit_only, args.report, args.stage_review)
 
 
 if __name__ == '__main__':

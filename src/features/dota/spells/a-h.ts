@@ -73,6 +73,34 @@ export const aHSpells: HeroSpells = {
     unresolved('beastmaster_summon_razorback', summons),
     unresolved('beastmaster_summon_raptor', summons),
   ],
+  bex: [
+    { key: 'bex_cosmic_horrors', packets: c => [{
+      amount: c.v('bex_cosmic_horrors', 'impact_damage'), type: magical,
+      delay: c.v('bex_cosmic_horrors', 'projectile_travel_time'),
+    }], notes: ['Only the glob impact hits the dummy in this estimate. ' + summons] },
+    { key: 'bex_eldritch_grasp', castPoint: () => 0, packets: c => {
+      const get = (field: string) => c.v('bex_eldritch_grasp', field)
+      const count = get('latch_tick_count'), interval = get('duration') / count
+      const travelTime = Math.max(0, Math.min(c.distance, get('tentacle_range')) - get('tentacle_pull_to_range')) / get('pull_speed')
+      return [
+        { amount: get('damage_per_second') * interval, type: magical, delay: get('latch_first_tick_delay'), interval, count },
+        { amount: get('pull_damage'), type: magical, delay: get('duration') + travelTime },
+      ]
+    }, notes: ['Grasp stays latched. Pull distance uses the target distance capped at the initial grab radius.'] },
+    { key: 'bex_shriek', packets: c => {
+      const key = 'bex_shriek', count = c.v(key, 'projectile_count')
+      return [{ amount: c.v(key, 'damage'), type: magical, count,
+        interval: c.v(key, 'AbilityChannelTime') / count, delay: travel(c, key, 'projectile_speed') }]
+    }, notes: ['Shriek fires from channel start. All projectiles are aimed at the dummy.'] },
+    unresolved('bex_tendril', summons, 'scepter'),
+    { key: 'bex_howling_mass', defaultEnabled: false,
+      disarm: c => c.v('bex_howling_mass', 'duration'),
+      packets: c => {
+        const key = 'bex_howling_mass'
+        return [ticks(c.v(key, 'damage_per_second'), c.v(key, 'damage_tick_rate'), c.v(key, 'duration'))]
+      }, notes: ['Assumes full contact and an intact barrier from cast completion. Normal attacks stop while transformed. Engorge and Shard summons are excluded.'] },
+    { ...unresolved('bex_engorge', 'Swallowing the target interrupts other hits. Invulnerability and ejection timing are excluded.'), rankAbility: 'bex_howling_mass' },
+  ],
   bloodseeker: [
     { key: 'bloodseeker_blood_bath', packets: c => [{ amount: c.v('bloodseeker_blood_bath', 'damage'), type: 'pure', delay: c.v('bloodseeker_blood_bath', 'delay') }] },
     { key: 'bloodseeker_rupture', packets: c => [{ amount: c.targetCurrentHealth * c.v('bloodseeker_rupture', 'hp_pct') / 100, type: 'pure' }], notes: ['Only initial current-health damage; the stationary dummy takes no movement damage. Current health stays at the entered value.'], cooldown: c => c.scepter ? 0 : c.v('bloodseeker_rupture', 'AbilityCooldown'), chargeRestore: c => c.v('bloodseeker_rupture', 'AbilityCooldown') },

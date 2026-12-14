@@ -264,7 +264,8 @@ def audit(previous, current, documents=(), source_issues=()):
     # A no-op refresh must not erase unresolved review work.
     for entry in changes:
         if entry['status'] == 'needs-review':
-            carried.setdefault(entry['id'], entry)
+            # Identical changes can recur after a rollback. A past approval covered only that occurrence.
+            carried[entry['id']] = entry
     issues = sorted(carried.values(), key=lambda e: (e['scope'], e.get('key') or '', e['id']))
     groups = {}
     for entry in issues:

@@ -17,7 +17,7 @@ export type Item = {
 export type Dataset = {
   schema: number; source: { repository: string; revision: string; retrievedAt: string }
   rules: { upgradeCosts: number[]; startingWallet: number; maxItems: number; sellRefund: number; ultimateUnlockIndex: number }
-  heroes: Hero[]; items: Item[]; review: { reason: string; revision: string }[]
+  heroes: Hero[]; items: Item[]
 }
 export type EggPop = { kind: 'egg'; atSouls: number; minHoldSeconds: number; includeBaseXp: boolean }
 export type Step = { kind: 'buy' | 'sell'; item: string; atSouls: number } | { kind: 'wait'; atSouls: number } | EggPop
@@ -236,7 +236,7 @@ export function timeline(plan: Plan, data: Dataset) {
       const quote = purchase(item!, owned, data)
       error = quote.error; cost = quote.cost; consumed = quote.consumed
     } else if (isEgg && (!owned.includes(eggKey) || eggBoughtAt === null)) error = 'No Golden Goose Egg is held here'
-    else if (isEgg && !economy) error = 'Egg income data needs review for this snapshot'
+    else if (isEgg && !economy) error = 'Egg income is unavailable for this snapshot'
     else if (step.kind === 'sell' && !owned.includes(step.item)) error = 'Cannot sell an item that is not owned'
     if (!error) {
       const target = Math.max(souls, step.atSouls, souls + (step.kind === 'buy' ? Math.max(0, cost - wallet) : 0))

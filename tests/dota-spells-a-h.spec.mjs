@@ -1,15 +1,19 @@
 import { legacySnapshot, legacyDefaults as defaults } from './dota-fixture.mjs'
+import active from '../src/data/dota.json' with { type: 'json' }
+import { resolveHeroData } from '../src/features/dota/calculationData.ts'
 import { test, expect } from '@playwright/test'
 import { aHSpells } from '../src/features/dota/spells/a-h.ts'
 import { createHeroContext, heroControls } from '../src/features/dota/heroEngine.ts'
 import { calculate } from '../src/features/dota/model.ts'
 
-const data = legacySnapshot
+// Preserve the original numerical fixtures and check heroes added after the archive too.
+const heroesByKey = new Map([...active.heroes, ...legacySnapshot.heroes].map(hero => [hero.key, hero]))
 function context(key, options = {}) {
-  const hero = data.heroes.find(h => h.key === key)
+  const hero = heroesByKey.get(key)
+  const data = legacySnapshot.heroes.includes(hero) ? legacySnapshot : active
   const items = (options.items ?? []).map(key => data.items.find(i => i.key === key))
   const heroState = { ...Object.fromEntries(hero.abilities.map(a => [a.key, a.maxLevel])), ...options.heroState }
-  const settings = { ...defaults, level: 30, ...options.settings, heroState }
+  const settings = { ...defaults, calculationContext: resolveHeroData(data, key).context, level: 30, ...options.settings, heroState }
   const stats = calculate(hero, items, settings)
   return { ...createHeroContext(hero, items, settings, stats.attributes), stats, distance: options.distance ?? 300, window: 10, param: (key, fallback) => options.params?.[key] ?? fallback }
 }
@@ -18,7 +22,7 @@ const packets = (hero, key, options) => spell(hero, key).packets(context(hero, o
 const rawTotal = entries => entries.reduce((sum, p) => sum + p.amount * (p.count ?? 1), 0)
 
 test('A–H roster has explicit spell coverage and snapshot-valid upgrade gates', () => {
-  const heroes = data.heroes.filter(h => /^[A-H]/.test(h.name))
+  const heroes = [...heroesByKey.values()].filter(h => /^[A-H]/.test(h.name))
   expect(Object.keys(aHSpells).sort()).toEqual(heroes.map(h => h.key).sort())
   for (const hero of heroes) {
     expect(new Set(aHSpells[hero.key].map(s => s.key)).size).toBe(aHSpells[hero.key].length)
@@ -143,7 +147,7 @@ test('unresolved geometry, summons and instant-attack skills expose explicit rea
 
 test('local skill control upgrade metadata matches granted abilities across the roster', () => {
   const missing = []
-  for (const hero of data.heroes) for (const control of heroControls(hero)) {
+  for (const hero of heroesByKey.values()) for (const control of heroControls(hero)) {
     const ability = hero.abilities.find(a => a.key === (control.ability ?? control.key))
     const requires = ability?.grantedByScepter ? 'scepter' : ability?.grantedByShard ? 'shard' : undefined
     if (requires && requires !== control.requires) missing.push({ hero: hero.key, control: control.key, requires })

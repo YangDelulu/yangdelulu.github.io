@@ -32,7 +32,7 @@ test('all selected hero effects have valid source fields, complete coverage, and
     const heroState = Object.fromEntries(heroControls(h).map(control => [control.key,
       control.type === 'toggle' ? true : control.type === 'rank' ? control.max ?? 30 : control.default ?? 0]))
     const result = calculate(h, items, { ...defaults, level: 30, shard: true, scepterBlessing: true, heroState })
-    errors.push(...result.warnings.filter(warning => /missing from the snapshot|changed since review/.test(warning)))
+    errors.push(...result.warnings.filter(warning => /missing from the snapshot|differ from the supported version/.test(warning)))
     expect(Number.isFinite(result.dps), h.name).toBe(true)
     expect(result.dps, h.name).toBeGreaterThanOrEqual(0)
   }
@@ -47,7 +47,7 @@ test('balance values can refresh but changed hero mechanics stop purchase rankin
   expect(heroLimitation(balance)).toBeUndefined()
   const reworked = structuredClone(original)
   reworked.abilities[0].description += ' Changed attack behavior.'
-  expect(heroLimitation(reworked)).toContain('changed since review')
+  expect(heroLimitation(reworked)).toContain('differ from the supported version')
   expect(rankPurchases(reworked, [], defaults, snapshot.items)).toEqual([])
 })
 

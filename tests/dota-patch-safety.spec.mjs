@@ -17,7 +17,7 @@ test('removed known casts and support passives do not leave stale ranks or crash
     const h = { ...hero(key), abilities: hero(key).abilities.filter(a => a.key !== removed) }
     const r = calculateBurst(h, [], settings, { ...burst, ranks: { [removed]: 4 } })
     expect(Number.isFinite(r.total), key).toBe(true)
-    expect(r.warnings.join(' ')).toContain('changed since review')
+    expect(r.warnings.join(' ')).toContain('differ from the supported version')
     expect(rankLimit(h, removed, 30)).toBe(0)
     expect(spellOrder(h, burst).some(s => s.key === removed)).toBe(false)
     expect(spellSupportRanks(h).some(s => s.key === removed)).toBe(false)
@@ -31,7 +31,7 @@ test('new heroes and added skills fail closed until their models are reviewed', 
   for (const h of [{ ...hero('zuus'), key: 'new_hero', name: 'New Hero' }, { ...hero('zuus'), abilities: [...hero('zuus').abilities, newSkill] }]) {
     const r = calculateBurst(h, [], settings, burst)
     expect(Number.isFinite(r.total)).toBe(true)
-    expect(r.warnings.join(' ')).toMatch(/no reviewed ability model|changed since review/)
+    expect(r.warnings.join(' ')).toMatch(/no supported ability model|differ from the supported version/)
     expect(rankPurchases(h, [], settings, snapshot.items)).toEqual([])
   }
 })
@@ -42,7 +42,7 @@ test('removing any individual roster skill leaves both calculators usable with r
     const context = `${h.key}/${removed.key}`
     const result = calculateBurst(h, [], settings, burst)
     expect(Number.isFinite(result.total), context).toBe(true)
-    expect(result.warnings.join(' '), context).toContain('changed since review')
+    expect(result.warnings.join(' '), context).toContain('differ from the supported version')
   }
 })
 
@@ -53,19 +53,19 @@ test('removed talents ignore stale settings, bonuses, and controls', () => {
   expect(talentSelected(h, stale, burst, key)).toBe(false)
   expect(talentBonus(h, 'lina_fiery_soul', 'fiery_soul_attack_speed_bonus', key)).toBe(0)
   expect(heroControls(h).some(c => c.key === key)).toBe(false)
-  expect(calculateBurst(h, [], stale, burst).warnings.join(' ')).toContain('changed since review')
+  expect(calculateBurst(h, [], stale, burst).warnings.join(' ')).toContain('differ from the supported version')
 })
 
 test('patch review flags are scoped, accepted flags ignored, consumed upgrades included', () => {
   const h = hero('lina')
   const metadata = { issues: [issue('hero', 'zuus'), issue('hero', 'lina'), issue('item', 'radiance'), { ...issue('global', undefined), status: 'accepted' }] }
-  expect(maintenanceWarnings(h, [], settings, metadata)).toEqual(['Patch review required: hero/lina'])
+  expect(maintenanceWarnings(h, [], settings, metadata)).toEqual(['This hero’s abilities are only partially modeled.'])
   expect(maintenanceWarnings(h, [snapshot.items.find(i => i.key === 'radiance')], settings, metadata)).toHaveLength(2)
   expect(maintenanceWarnings(hero('axe'), [], settings, metadata)).toEqual([])
   for (const [flag, key] of [['scepterBlessing', 'ultimate_scepter'], ['shard', 'aghanims_shard'], ['consumedMoon', 'moon_shard']]) {
     expect(maintenanceWarnings(h, [], { ...settings, [flag]: true }, { issues: [issue('item', key)] })).toHaveLength(1)
   }
-  expect(maintenanceWarnings(h, [], settings, { issues: [issue('global', undefined, 'Combat rule changed')] })).toEqual(['Patch review required: Combat rule changed'])
+  expect(maintenanceWarnings(h, [], settings, { issues: [issue('global', undefined, 'Combat rule changed')] })).toEqual(['Some combat rules are only partially modeled.'])
 })
 
 test('snapshot review flags propagate to both engines and block only affected purchase candidates', () => {
@@ -76,9 +76,11 @@ test('snapshot review flags propagate to both engines and block only affected pu
     const radiance = snapshot.items.find(i => i.key === 'radiance')
     const sword = snapshot.items.find(i => i.key === 'broadsword')
     expect(calculate(h, [], settings).warnings).toEqual([])
-    expect(calculate(h, [radiance], settings).warnings).toContain('Patch review required: Burn was reworked')
-    expect(calculateBurst(h, [radiance], settings, burst).warnings).toContain('Patch review required: Burn was reworked')
-    expect(calculateBurst(hero('zuus'), [radiance], settings, burst).warnings).toContain('Patch review required: Burn was reworked')
+    for (const result of [calculate(h, [radiance], settings), calculateBurst(h, [radiance], settings, burst),
+      calculateBurst(hero('zuus'), [radiance], settings, burst)]) {
+      expect(result.warnings).toContain('This item’s effects are only partially modeled.')
+      expect(result.warnings.join(' ')).not.toMatch(/review|Burn was reworked/i)
+    }
     expect(rankPurchases(h, [], settings, [radiance, sword]).map(p => p.item.key)).toEqual(['broadsword'])
     snapshot.maintenance = { issues: [issue('global', undefined, 'Combat rule changed')] }
     expect(rankPurchases(h, [], settings, [sword])).toEqual([])

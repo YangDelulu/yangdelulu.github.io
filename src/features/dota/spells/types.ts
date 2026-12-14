@@ -31,6 +31,8 @@ export interface SpellSpec {
   defaultEnabled?: boolean
   /** Dynamic channel occupancy after the cast point. */
   channel?: (ctx: SpellContext) => number
+  /** Stops attacks after release while leaving subsequent spells available. */
+  disarm?: (ctx: SpellContext) => number
   /** Overrides for source-defined charge/toggle/other special cooldowns and cast points. */
   cooldown?: (ctx: SpellContext) => number
   castPoint?: (ctx: SpellContext) => number

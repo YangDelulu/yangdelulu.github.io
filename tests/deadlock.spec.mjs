@@ -918,3 +918,11 @@ test('disabled Deadlock scaling stays off when upgrades change the coefficient',
   property.scale.m_bFunctionDisabled = false
   expect(abilityValues(ability, 1, { ETechPower: 50 })[0]).toMatchObject({ supported: true, computed: 55, coefficient: 0.5 })
 })
+
+test('Stalker’s Mark displays current health per second through tier and Spirit scaling', () => {
+  const mark = data.heroes.flatMap(hero => hero.abilities).find(a => a.key === 'drifter_shadow_mark')
+  const bleed = tier => abilityValues(mark, tier, { ETechPower: 100 }).find(p => p.key === 'DotHealthPercent')
+  expect(bleed(0)).toMatchObject({ label: 'Current Health per second', unit: '%', computed: 3.5 })
+  expect(bleed(3).computed).toBeCloseTo(5)
+  expect(mark.upgrades[2].find(u => u.property === 'DotHealthPercent').label).toBe(bleed(0).label)
+})

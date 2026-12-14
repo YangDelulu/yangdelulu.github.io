@@ -14,6 +14,7 @@ export function TalentTree({ hero, settings, burst, inventory, onChange }: {
   const relevant = useMemo(() => new Set(hero.talents.filter(talent => {
     if (hero.key === 'lina') return talent.key !== 'special_bonus_unique_lina_4'
     if (heroSpells[hero.key]?.some(spec => spec.packets && hero.abilities.find(a => a.key === spec.key) && Object.values(hero.abilities.find(a => a.key === spec.key)!.bonuses).some(bonuses => bonuses?.some(b => b.name === talent.key)))) return true
+    if (talent.key === 'special_bonus_unique_bex_madness_magic_resist_debuff_per_stack') return (Number(settings.heroState?.madness) || 0) > 0
     if (hero.key === 'windrunner') return talent.key === 'special_bonus_unique_windranger_8'
     const probe = { ...settings, level: Math.max(settings.level, talentLevel(hero, talent.key)) }
     const off = calculate(hero, inventory, setTalent(hero, probe, burst, talent.key, false).settings)

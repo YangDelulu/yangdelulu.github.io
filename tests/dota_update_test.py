@@ -3,6 +3,7 @@ import copy
 import importlib.util
 import json
 import pathlib
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -177,6 +178,25 @@ class UpdateTests(unittest.TestCase):
         newer = copy.deepcopy(new)
         newer['heroes'][0]['abilities'][0]['damageType'] = 100
         self.assertGreater(audit.audit(new, newer)['pending'], 0)
+
+    def test_recurring_change_is_not_approved_by_an_old_acknowledgement(self):
+        old, new = fixture(), fixture()
+        new['heroes'][0]['abilities'].pop()
+        report = audit.audit(old, new)
+        old['maintenance'] = {'issues': report['issues']}
+        audit.acknowledge(old, [report['issues'][0]['id']], 'Previously accepted before rollback')
+        self.assertGreater(audit.audit(old, new)['pending'], 0)
+
+    def test_review_does_not_replace_data_without_explicit_staging(self):
+        with tempfile.TemporaryDirectory() as folder, patch('builtins.print'):
+            target = pathlib.Path(folder) / 'snapshot.json'
+            target.write_text('previous')
+            candidate = {'patch': '7.42a'}
+            self.assertEqual(refresh.save_snapshot(target, candidate, {'pending': 1}), 2)
+            self.assertEqual(refresh.save_snapshot(target, candidate, {'pending': 0}, audit_only=True), 0)
+            self.assertEqual(target.read_text(), 'previous')
+            self.assertEqual(refresh.save_snapshot(target, candidate, {'pending': 1}, stage_review=True), 2)
+            self.assertEqual(json.loads(target.read_text()), candidate)
 
     def test_existing_pending_flags_do_not_mutate_reviewed_fingerprints(self):
         path = ROOT / 'src/features/dota/heroCoverage.json'

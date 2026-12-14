@@ -83,9 +83,15 @@ the live site on the approved source.
 
 For each game, the workflow fetches, audits, and tests changed data independently.
 It keeps the last validated snapshot if a source is unavailable, mechanics
-need review, or a candidate fails the checks. Review the run summary, logs,
-and one-day report artifact for the reason. The tool displays the date of its
-saved snapshot and the status of the latest check.
+need review, or a candidate fails the checks. Open the latest Actions run
+summary and check its warnings even if deployment succeeded. The one-day
+`game-data-review` artifact contains `status.json`, per-game reports and the
+list of legacy heroes and limited items. States are `updated`, `unchanged`,
+`review` or `error`. A patch can change without a version bump.
+
+The site shows the saved version, date and calculation limits. Job results
+and review notes stay out of the site bundle. Actions logs and artifacts
+follow the public repository’s access settings. Keep confidential notes local.
 
 Validated snapshots are committed to `site-release`. For a source release,
 merge the current `site-release` into the revision you have approved for
