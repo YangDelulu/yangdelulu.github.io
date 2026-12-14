@@ -9,6 +9,7 @@ export type Stop = {
   mapPrize?: string
   task: string
   source?: string
+  msq?: string
   ascendancy?: { opens: string, after: string, reason: string }
   kind?: 'Crafting' | 'Trial' | 'Check' | 'Spirit'
 }
@@ -144,7 +145,7 @@ export const acts: Act[] = [
     stops: [
       { at: 'jungle', via: 'start town jungle', target: 'Mighty Silverfist', prize: '+2 passive points', task: 'Kill Mighty Silverfist and use the book. Save the waypoint here for the return to the Waterways.' },
       { at: 'crypt', via: 'jungle crypt', target: 'Corpse-snake Venom', mapPrize: '+30% ailment threshold', prize: 'Venom Draught', task: 'Take the side entrance in Jungle Ruins. Bring Corpse-snake Venom back to Servi. Pick 30% increased elemental ailment threshold. Return for Infested Barrens.', source: 'The_Slithering_Dead' },
-      { at: 'wet', via: 'jungle barrens wet', target: 'Xyclucian, the Chimera', prize: 'Chimeral Inscribed Ultimatum', mapPrize: 'Inscribed Ultimatum', kind: 'Trial', task: 'Defeat Xyclucian and take the Chimeral Inscribed Ultimatum. You can enter the Temple of Chaos now. To wait for more Spirit, save the Wetlands waypoint and continue to Jiquani’s Machinarium.', source: 'Chimeral_Wetlands' },
+      { at: 'wet', via: 'jungle barrens wet', msq: 'Defeat Xyclucian', target: 'Xyclucian, the Chimera', prize: 'Chimeral Inscribed Ultimatum', mapPrize: 'Chaos key (optional)', kind: 'Trial', task: 'Defeat Xyclucian to reach Jiquani’s Machinarium. Pick up the Chimeral Inscribed Ultimatum for the optional Trial of Chaos. Run it now or save the Wetlands waypoint and come back after Azak Bog for more Spirit.', source: 'Chimeral_Wetlands' },
       { at: 'machine', via: 'wet machine', target: 'Blackjaw', prize: '+10% fire resistance', task: 'Find Blackjaw, the Remnant and use the Flame Core. Finish the Sanctum branch before returning to Jungle Ruins.' },
       { at: 'bog', via: 'machine sanctum | jungle canals bog', target: 'Ignagduk', prize: '+30 Spirit', kind: 'Spirit', task: 'Return to Jungle Ruins and enter the Matlan Waterways. Take the Azak Bog exit, defeat Ignagduk and consume the Gemrot Skull. Finish draining the water and return to town.', source: 'The_Matlan_Waterways' },
       { at: 'chaos', via: 'wet chaos', target: 'Four rounds · altar', prize: '+2 ascendancy points', kind: 'Trial', ascendancy: {
@@ -171,23 +172,25 @@ export const acts: Act[] = [
       kin: ['Isle of Kin', 892, 33],
       warrens: ['Volcanic Warrens', 1090, 39],
       shark: ['Whakapanu Island', 1070, 130],
-      caves: ['Singing Caverns', 1080, 219],
+      caves: ['Singing Caverns', 1070, 205],
+      shore: ['Shoreline Hideout', 1070, 275],
       eye: ['Eye of Hinekora', 351, 161],
       halls: ['Halls of the Dead', 362, 57],
       trial: ['Trial of the Ancestors', 122, 66],
-      prison: ['Abandoned Prison', 854, 339],
-      cell: ['Solitary Confinement', 1070, 396],
+      prison: ['Abandoned Prison', 854, 376],
+      cell: ['Solitary Confinement', 1090, 384],
       healer: ['Ngakanu', 587, 130],
       final: ['Heart of the Tribe', 594, 38],
-      shrike: ['Shrike Island', 702, 413],
+      shrike: ['Shrike Island', 660, 428],
       arastas: ['Arastas', 308, 351],
       excavation: ['The Excavation', 301, 416],
     },
     routes: ['hub bay end', 'hub kin warrens', 'hub shark caves', 'hub healer final', 'hub shrike', 'hub arastas excavation', 'hub prison cell'],
-    branches: ['hub eye halls trial'],
+    branches: ['hub eye halls trial', 'hub shore'],
     stops: [
       { at: 'end', via: 'hub bay end', target: 'Hartlin’s ingots → Freya', prize: '+2 passive points', task: 'Sail to Kedge Bay, then Journey’s End. Take Hartlin’s ingots to Dannig. Return with the spikes, free Freya and survive the encounter. Claim Tujen’s Mist-shrouded Tome in Kingsmarch.', source: 'Dark_Mists' },
-      { at: 'shark', via: 'hub shark', target: 'The Great White One', prize: 'Shark Fin', task: 'Hunt the Great White One on Whakapanu Island. Keep the fin until you meet Kaimana. The fin alone gives no defence bonus.', source: 'Tribal_Medicine' },
+      { at: 'shark', via: 'hub shark', target: 'The Great White One', prize: 'Shark Fin', task: 'In Kingsmarch, talk to Ange and ask around about the Singing Caverns before sailing to Whakapanu Island. Hunt the Great White One and keep the fin for Kaimana. Continue to the Singing Caverns for Ange’s quest.', source: 'Tribal_Medicine' },
+      { at: 'shore', via: 'shark caves | hub shore', target: 'Ange · Hostile Takeover', prize: 'Hideout merchant', task: 'Talk to Ange in Kingsmarch. If she sends you straight to your hideout, meet her there. Otherwise, ask around town about the Singing Caverns, then defeat Diamora there on Whakapanu Island. Return to Ange and travel with her to the Shoreline. Clear it, speak to Ange and select your hideout. Speak to her again there to manage your shop.', source: 'Hostile_Takeover' },
       { at: 'eye', via: 'hub kin warrens | hub eye', target: 'Matiki → Navali’s Rest', mapPrize: '5% increased max mana', prize: '5% increased maximum mana', task: 'Free Matiki and talk to him before sailing to the Eye. Check the cage after Krutog in the Volcanic Warrens first, then follow the quest marker if it differs. Visit Navali’s Rest before the Halls.', source: 'Eye_of_Hinekora' },
       { at: 'halls', via: 'eye halls', target: 'Three tattoo tests', mapPrize: '+5% to each elemental res.', prize: 'Three tattoo choices', task: 'Complete Tawhoa, Tasalio and Ngamahu’s tests. Use each tattoo. For easier gearing, take +5% lightning, +5% cold and +5% fire resistance. Defeat Yama and continue to the trial.', source: 'Halls_of_the_Dead' },
       { at: 'trial', via: 'halls trial', target: 'Tattoo of Hinekora', prize: '+2 passive points', task: 'Finish Trial of the Ancestors, speak to Navali and use the Tattoo of Hinekora. Count the Yama map marker and this reward once. Return to Kingsmarch.', source: 'Trial_of_the_Ancestors' },
@@ -255,8 +258,8 @@ export const acts: Act[] = [
     routes: ['town hub oriana domain nexus refuge', 'hub asala', 'hub doryani', 'hub tavakai'],
     branches: [],
     stops: [
-      { at: 'oriana', via: 'town hub asala | hub doryani | hub tavakai | hub oriana', target: 'Church of the Fractured', prize: '+2 passive points', task: 'Rescue all three dreamers and return to the Hooded One in the Corrupted Expanse. Defeat Oriana at the Church of the Fractured. Use the book before leaving for the Domain of the Beast.', source: 'Orianas_Dream' },
-      { at: 'refuge', via: 'oriana domain nexus refuge', target: 'Doryani · after the Beast', prize: '+2 passive points', task: 'After the Beast, travel to the Ziggurat Refuge. Speak to Doryani for Legacy of the Precursors and use the Book of Specialisation as you start maps.', source: 'Legacy_of_the_Precursors' },
+      { at: 'oriana', via: 'town hub asala | hub doryani | hub tavakai | hub oriana', msq: 'Defeat Oriana', target: 'Church of the Fractured', prize: '+2 passive points', task: 'Rescue all three dreamers and return to the Hooded One in the Corrupted Expanse. Defeat Oriana at the Church of the Fractured. Pick up and use the Book of Specialisation before entering the Domain of the Beast.', source: 'The_Edge_of_Oblivion' },
+      { at: 'refuge', via: 'oriana domain nexus refuge', msq: 'Speak to Doryani', target: 'Doryani · after the Beast', prize: '+2 passive points', task: 'After defeating the Beast, speak to Doryani and travel to the Ziggurat Refuge. Speak to him again to start maps. Claim and use the last Book of Specialisation.', source: 'Legacy_of_the_Precursors' },
     ],
   },
 ]

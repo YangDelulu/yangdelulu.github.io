@@ -78,7 +78,7 @@ test('right click toggles progress, advances to the next act and resumes', async
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
   await page.reload()
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
-  await expect(page.locator('.poe-progress')).toContainText('6 / 35')
+  await expect(page.locator('.poe-progress')).toContainText('6 / 36')
   await expect(page.locator('.poe-map').nth(1)).toBeInViewport({ ratio: 1 })
 })
 
@@ -108,10 +108,10 @@ test.describe('touch', () => {
 test('all labels, arrows and popups fit a laptop screen', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/#/tools/poe2')
-  for (const [i, count] of [14, 19, 17, 16, 18, 8].entries()) {
+  for (const [i, count] of [14, 19, 17, 17, 18, 8].entries()) {
     await page.locator('.poe-acts button').nth(i).click()
     const section = page.locator('.poe-act').nth(i)
-    await expect(section.locator('.poe-pin')).toHaveCount([6, 8, 8, 7, 4, 2][i])
+    await expect(section.locator('.poe-pin')).toHaveCount([6, 8, 8, 8, 4, 2][i])
     await expect(section.locator('.poe-start')).toHaveCount(1)
     await expect(section.locator('.poe-town')).toContainText('TOWN')
     await expect(section.locator('.poe-region').first()).toBeVisible()
@@ -194,11 +194,54 @@ test('ascendancy timing separates access from recommendations and supports early
   await expect(jungle.locator('.poe-hint')).toContainText('Chimeral Wetlands → Temple of Chaos')
 })
 
+test('MSQ flags distinguish required encounters from optional rewards and stay visible after completion', async ({ page }) => {
+  await page.goto('/#/tools/poe2')
+  await expect(page.locator('.poe-legend')).toContainText('MSQ objective')
+  await expect(page.locator('.poe-msq')).toHaveCount(3)
+  for (const [act, name, objective, detail] of [
+    [3, 'Chimeral Wetlands', 'Defeat Xyclucian', 'optional Trial of Chaos'],
+    [6, 'Oriana’s Dream', 'Defeat Oriana', 'Book of Specialisation'],
+    [6, 'Ziggurat Refuge', 'Speak to Doryani', 'Book of Specialisation'],
+  ]) {
+    await page.locator('.poe-acts button').nth(act - 1).click()
+    const pin = page.getByRole('button', { name: new RegExp(name + '.*MSQ') })
+    await expect(pin.locator('.poe-msq')).toBeVisible()
+    if (act === 3) await expect(pin.locator('.poe-prize')).toContainText('optional')
+    await pin.hover()
+    await expect(page.getByRole('tooltip')).toContainText('Main quest · ' + objective)
+    await pin.click()
+    await expect(page.getByRole('dialog')).toContainText(detail)
+    await page.getByRole('button', { name: 'Mark done' }).click()
+    await expect(pin.locator('.poe-msq')).toBeVisible()
+  }
+})
+
+test('Ange follows Whakapanu Island without changing existing Act 4 completions', async ({ page }) => {
+  await page.goto('/#/tools/poe2')
+  await page.evaluate(() => localStorage.setItem('poe2-campaign-1.0.0', JSON.stringify({ done: ['3end', '3shark', '3eye'] })))
+  await page.reload()
+  await page.locator('.poe-acts button').nth(3).click()
+  const islands = page.locator('.poe-act').nth(3)
+  const next = islands.locator('.poe-pin[aria-current]')
+  await expect(next).toContainText('Ange')
+  await expect(islands.locator('.poe-hint')).toContainText('Whakapanu Island → Singing Caverns · ↩ Kingsmarch → Shoreline Hideout')
+  await next.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Singing Caverns')
+  await expect(dialog).toContainText('Diamora')
+  await expect(dialog).toContainText('select your hideout')
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://poe2db.tw/us/Hostile_Takeover')
+  await dialog.getByText('Mark done').click()
+  await expect(next).toContainText('Halls of the Dead')
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Ange · Hostile Takeover/ })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('existing Chaos completion includes the newly separated key pickup', async ({ page }) => {
   await page.goto('/#/tools/poe2')
   await page.evaluate(() => localStorage.setItem('poe2-campaign-1.0.0', JSON.stringify(['1trial', '2chaos'])))
   await page.reload()
   await expect(page.locator('.poe-ascendancy.complete')).toHaveCount(2)
   await expect(page.getByRole('button', { name: /3. Chimeral Wetlands/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.poe-progress')).toContainText('3 / 35')
+  await expect(page.locator('.poe-progress')).toContainText('3 / 36')
 })

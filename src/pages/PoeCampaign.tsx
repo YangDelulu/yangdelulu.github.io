@@ -65,6 +65,10 @@ function TownBadge({ y }: { y: number }) {
   </g>
 }
 
+function MainQuestFlag() {
+  return <path aria-hidden="true" fill="#ffce78" d="M-7 9V-9H8L3-4 8 1H-5V9Z" />
+}
+
 function Crown() {
   return <path aria-hidden="true" fill="#d3b1ff" d="M-9 -5L-4 0 0 -8 4 0 9 -5 7 4H-7ZM-7 6H7V8H-7Z" />
 }
@@ -159,6 +163,7 @@ function StopCard({ card, done, toggle, dismiss }: Progress & { card: Card, dism
         dismiss()
       }}>×</button>}
     </div>
+    {stop?.msq && <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><MainQuestFlag /></svg>Main quest · {stop.msq}</div>}
     <b>{stop ? stop.prize : 'Route requirement'}</b>
     {stop?.ascendancy && <div className="poe-timing">
       <strong>Opens · {stop.ascendancy.opens}</strong>
@@ -242,7 +247,7 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
         const timing = item.ascendancy
         const advice = timing ? `, opens after ${timing.opens}, suggested after ${timing.after}` : ''
         return <g key={id} transform={transform} className={'poe-pin' + (timing ? ' poe-ascendancy' : '') + (checked ? ' complete' : '')} role="button" tabIndex={0}
-          aria-label={`${n + 1}. ${name}, ${item.target}, ${item.prize}${advice}${checked ? ', complete' : ''}`}
+          aria-label={`${n + 1}. ${name}, ${item.target}${item.msq ? ', MSQ: ' + item.msq : ''}, ${item.prize}${advice}${checked ? ', complete' : ''}`}
           aria-current={next === item ? 'step' : undefined} aria-pressed={checked} {...interactions(id)}
           onContextMenu={e => { e.preventDefault(); toggle(index, id) }}>
           {box}
@@ -250,7 +255,8 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
           <g transform={timing ? 'translate(0 -19)' : undefined}>
             <circle cx="-88" cy="-20" r="11" />
             <text x="-88" y="-15.5" fontSize="13" fontWeight="800" fill="#10171c">{checked ? '✓' : n + 1}</text>
-            <text className="poe-place" x="11" y="-15">{name}</text>
+            <text className="poe-place" x={item.msq ? 0 : 11} y="-15">{name}</text>
+            {item.msq && <g className="poe-msq" transform="translate(89 -20)"><MainQuestFlag /></g>}
             <text className="poe-target" y="6">{item.target}</text>
             {timing && <g transform="translate(-83 22)"><Crown /></g>}
             <text className="poe-prize" x={timing ? 10 : 0} y="27">{item.mapPrize ?? item.prize}</text>
@@ -356,7 +362,8 @@ export default function PoeCampaign() {
           Act {i + 1}{!nextStop(i, done) && ' ✓'}<span>{act.name}</span>
         </button>)}
       </nav>
-      <div className="poe-legend"><span>Story</span><span>Detour</span>
+      <div className="poe-legend"><span>Story path</span><span>Detour</span>
+        <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><MainQuestFlag /></svg>MSQ objective</div>
         <div className="poe-key"><svg width="14" height="16" viewBox="-7 -8 14 16"><Lock /></svg> Unlocks</div>
         <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><Crown /></svg> Ascendancy</div>
         <div className="poe-warning">Layouts vary. Follow zone names.</div>
