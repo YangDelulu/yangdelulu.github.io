@@ -105,9 +105,9 @@
 .orbit-slot {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: var(--center-y, 50cqh);
   width: var(--width, 17cqw);
-  transform: translate(calc(var(--x) - 50cqw - 50%), calc(var(--y) - 50cqh - 50%));
+  transform: translate(calc(var(--x) - 50cqw - 50%), calc(var(--y) - var(--center-y, 50cqh) - 50%));
   transition: transform .6s cubic-bezier(.18,.7,.2,1), opacity .35s, visibility .6s;
 }
 .orbit-slot--stories { --x: 15cqw; --y: 16cqh; --width: 21cqw; }
@@ -118,10 +118,11 @@
 .orbit-slot--backgrounds { --x: 28cqw; --y: 53cqh; }
 .orbit-slot--colors { --x: 72cqw; --y: 47cqh; }
 .orbit-slot--pdf { --x: 91cqw; --y: 54cqh; }
-.orbit-slot--units { --x: 16cqw; --y: 82cqh; --width: 19cqw; }
-.orbit-slot--clock { --x: 39cqw; --y: 89cqh; --width: 19cqw; }
-.orbit-slot--qr { --x: 62cqw; --y: 86cqh; --width: 18cqw; }
-.orbit-slot--about { --x: 84cqw; --y: 83cqh; }
+.orbit-slot--braille { --x: 11cqw; --y: 79cqh; --width: 18cqw; }
+.orbit-slot--units { --x: 30.5cqw; --y: 84cqh; --width: 18cqw; }
+.orbit-slot--clock { --x: 50cqw; --y: 89cqh; --width: 18cqw; }
+.orbit-slot--qr { --x: 69.5cqw; --y: 84cqh; --width: 18cqw; }
+.orbit-slot--about { --x: 89cqw; --y: 81cqh; }
 .gravity-field--arriving .orbit-slot { animation: enter-orbit .7s cubic-bezier(.18,.7,.2,1) var(--arrival) backwards; }
 .gravity-field--gathered .orbit-slot { transform: translate(-50%, -50%) scale(.1); opacity: 0; visibility: hidden; }
 .orbit-slot:hover, .orbit-slot:focus-within { z-index: 3; }
@@ -170,10 +171,12 @@
   .orbit-slot--backgrounds { --x: 15cqw; --y: 51cqh; }
   .orbit-slot--colors { --x: 85cqw; --y: 50cqh; }
   .orbit-slot--pdf { --x: 21cqw; --y: 69cqh; }
-  .orbit-slot--units { --x: 79cqw; --y: 70cqh; }
-  .orbit-slot--clock { --x: 16cqw; --y: 88cqh; }
-  .orbit-slot--qr { --x: 50cqw; --y: 92cqh; }
-  .orbit-slot--about { --x: 84cqw; --y: 88cqh; }
+  .orbit-slot--braille { --x: 79cqw; --y: 69cqh; }
+  @media (min-width: 701px) { .orbit-slot:nth-last-child(-n+4) { width: 23cqw; } }
+  .orbit-slot--units { --x: 12cqw; --y: 88cqh; }
+  .orbit-slot--clock { --x: 37.5cqw; --y: 91cqh; }
+  .orbit-slot--qr { --x: 62.5cqw; --y: 91cqh; }
+  .orbit-slot--about { --x: 88cqw; --y: 88cqh; }
 }
 @media (max-width: 700px) {
   .home-masthead { min-height: 64px; gap: .8rem; }
@@ -181,7 +184,8 @@
   .home-intro h1 { font-size: clamp(2.25rem, 9.8vw, 3rem); }
   .home-intro h1 span { display: block; }
   .home-intro p { max-width: 19rem; }
-  .gravity-field { height: 940px; max-width: 490px; }
+  .gravity-field { height: 1080px; --center-y: 44cqh; max-width: 490px; }
+  .gravity-center, .gravity-orbits { top: var(--center-y); }
   .gravity-center { width: 108px; }
   .gravity-disk { inset-inline: -65%; }
   .orbit-slot { width: 47.5cqw; }
@@ -189,16 +193,17 @@
   .orbit-slot:nth-child(even) { --x: 76cqw; }
   .orbit-slot--stories { --y: 7cqh; }
   .orbit-slot--dota { --y: 6cqh; }
-  .orbit-slot--deadlock { --y: 20cqh; }
-  .orbit-slot--poe2 { --y: 19cqh; }
-  .orbit-slot--editor { --y: 33cqh; }
-  .orbit-slot--backgrounds { --y: 32cqh; }
-  .orbit-slot--colors { --y: 68cqh; }
-  .orbit-slot--pdf { --y: 67cqh; }
-  .orbit-slot--units { --y: 81cqh; }
-  .orbit-slot--clock { --y: 80cqh; }
-  .orbit-slot--qr { --y: 94cqh; }
-  .orbit-slot--about { --y: 93cqh; }
+  .orbit-slot--deadlock { --y: 18cqh; }
+  .orbit-slot--poe2 { --y: 17cqh; }
+  .orbit-slot--editor { --y: 29cqh; }
+  .orbit-slot--backgrounds { --y: 28cqh; }
+  .orbit-slot--colors { --y: 59cqh; }
+  .orbit-slot--pdf { --y: 58cqh; }
+  .orbit-slot--braille { --y: 70cqh; }
+  .orbit-slot--units { --y: 69cqh; }
+  .orbit-slot--clock { --y: 81cqh; }
+  .orbit-slot--qr { --y: 80cqh; }
+  .orbit-slot--about:last-child { --x: 50cqw; --y: 93cqh; }
   .orbit-card { padding: .75rem .55rem; border-radius: 11px; }
   .orbit-card h2 { font-size: 1rem; }
   .orbit-card svg:first-child { width: 20px; height: 20px; }
@@ -209,7 +214,7 @@
   .orbit-card { padding-inline: .6rem; }
   .orbit-card h2 { font-size: .95rem; }
   .orbit-card p { display: none; }
-  .gravity-field { height: 795px; }
+  .gravity-field { height: 910px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gravity-field--arriving .orbit-slot, .orbit-slot, .orbit-card, .gravity-core { animation: none; transition: none; }

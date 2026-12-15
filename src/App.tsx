@@ -6,6 +6,7 @@ import { destinations } from './destinations'
 import { storyCatalog } from './content/catalog'
 
 const About = lazy(() => import('./pages/About'))
+const BrailleArt = lazy(() => import('./pages/BrailleArt'))
 const BgRemover = lazy(() => import('./pages/BgRemover'))
 const ImagesToPdf = lazy(() => import('./pages/ImagesToPdf'))
 const ColorPicker = lazy(() => import('./pages/ColorPicker'))
@@ -41,6 +42,7 @@ function Pages() {
           <Route path="/stories" element={<StoryLibrary />} />
           <Route path="/stories/destiny" element={<DestinyStory />} />
           <Route path="/stories/arknights" element={<ArknightsStory />} />
+          <Route path="/tools/braille-art" element={<BrailleArt />} />
           <Route path="/tools/bg-remover" element={<BgRemover />} />
           <Route path="/tools/images-to-pdf" element={<ImagesToPdf />} />
           <Route path="/tools/color-picker" element={<ColorPicker />} />

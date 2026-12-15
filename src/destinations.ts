@@ -7,6 +7,7 @@ export const destinations = [
   { id: 'backgrounds', title: 'Backgrounds', note: 'Remove or whiten', to: '/tools/bg-remover', color: '#86dcd4' },
   { id: 'colors', title: 'Color picker', note: 'Sample an image', to: '/tools/color-picker', color: '#ffa3c6' },
   { id: 'pdf', title: 'Images to PDF', note: 'Combine & reorder', to: '/tools/images-to-pdf', color: '#ffab91' },
+  { id: 'braille', title: 'Braille art', note: 'Image to six-dot text', to: '/tools/braille-art', color: '#f6bbdd' },
   { id: 'units', title: 'Unit converter', note: '18 categories', to: '/tools/unit-converter', color: '#99dcd9' },
   { id: 'clock', title: 'World clock', note: 'Compare time zones', to: '/tools/world-clock', color: '#94bbff' },
   { id: 'qr', title: 'QR codes', note: 'Generate PNG or SVG', to: '/tools/qr-generator', color: '#baa8ff' },

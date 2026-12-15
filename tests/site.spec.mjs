@@ -55,7 +55,7 @@ test('home and world clock fit a narrow mobile screen', async ({ page }, testInf
   await page.screenshot({ path: testInfo.outputPath('world-clock-mobile.png'), fullPage: true })
 })
 
-for (const tool of ['bg-remover', 'color-picker', 'image-editor', 'images-to-pdf']) {
+for (const tool of ['bg-remover', 'color-picker', 'image-editor', 'images-to-pdf', 'braille-art']) {
   test(`${tool} releases uploaded file URLs on leaving the page`, async ({ page }) => {
     await page.addInitScript(() => {
       const create = URL.createObjectURL.bind(URL)

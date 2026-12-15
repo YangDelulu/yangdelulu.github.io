@@ -3,7 +3,7 @@
 A personal website built with React, TypeScript, and Vite, hosted on GitHub Pages
 at https://yangdelulu.github.io/.
 
-It includes a portfolio, ten browser-based tools, and a story reader for Destiny
+It includes a portfolio, eleven browser-based tools, and a story reader for Destiny
 and Arknights. The reader combines chapter navigation, optional side stories,
 character portraits, image galleries, dialogue, and source links.
 
@@ -20,6 +20,9 @@ npm run dev -- --host 127.0.0.1
 
 Open the URL printed by Vite. Routes use hash navigation; the story library is at
 `/#/stories`. Stop the development server with Ctrl+C.
+
+The Braille art generator at `/#/tools/braille-art` converts images to six-dot
+Unicode text in the browser. Adjust the width, copy the result or save a text file.
 
 The Dota 2 item calculator is at `/#/tools/dota`. It compares single-target attack
 DPS and marginal DPS per gold, including inventory upgrades and hero attack effects.
