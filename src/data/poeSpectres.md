@@ -65,6 +65,14 @@ lacks the curses. The captured 1.0 gem lists all three, matching the
   can repeat the same curse. [Weapon swaps that recreate the minion](https://note.com/corin0724/n/n12aad89b2075)
   reportedly reroll it too. [Timed rotation](https://note.com/tarkey1982/n/n6d57a641d560)
   while continuously alive in one instance remains unverified.
+- **Eight-Ribrattle test (1.0)** — at least two distinct curses were visible
+  together. Temporal Chains seemed uncommon. The maximum simultaneous curse
+  count and the individual roll weights remain unknown.
+- With eight independent, equally likely rolls, the chance of missing Temporal
+  Chains specifically is (2/3)⁸ ≈ 3.9%. The chance of missing any one or more
+  of the three is 11.7%. Visible icons only reflect auras reaching the target.
+  To check weighting, track one Ribrattle over fresh instances, counting repeats
+  and recording the first identifiable curse before a death.
 - **Enfeeble** reduces enemy damage. **Temporal Chains** slows enemies.
   **Despair** lowers chaos resistance, useful for cactus poison but of little
   direct value to physical Reavers and Impale. Slow movement can cost aura uptime.
