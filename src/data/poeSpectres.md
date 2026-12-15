@@ -60,24 +60,27 @@ lacks the curses. The captured 1.0 gem lists all three, matching the
   [Truditoru's demonstration](https://www.youtube.com/watch?v=roTns_iSKWo&t=135s)
   shows three copies on one gem and several curses on one target. There is little
   reason to farm separate gems for specific curses.
-- [Revival](https://www.reddit.com/r/PathOfExile2/comments/1jlq7i0/lets_talk_about_ribrattle_in_poe2/)
-  and [weapon swaps that recreate the minion](https://note.com/corin0724/n/n12aad89b2075)
-  can reportedly reroll it. Older accounts of [zone changes](https://www.aoeah.com/news/4092--poe-2-best-spectres-tier-list-03-the-third-edict)
-  and [timed rotation](https://note.com/tarkey1982/n/n6d57a641d560) remain unverified in 1.0.
-  [PoE 1 Ribrattle](https://poedb.tw/us/Ribrattle) also has all three skills.
-  A fixed curse on capture remains unsubstantiated.
+- **Observed in 1.0** — entering an instance and dying followed by revival both
+  rerolled the curse on the same gem. The curses helped in T15+ maps. A reroll
+  can repeat the same curse. [Weapon swaps that recreate the minion](https://note.com/corin0724/n/n12aad89b2075)
+  reportedly reroll it too. [Timed rotation](https://note.com/tarkey1982/n/n6d57a641d560)
+  while continuously alive in one instance remains unverified.
 - **Enfeeble** reduces enemy damage. **Temporal Chains** slows enemies.
   **Despair** lowers chaos resistance, useful for cactus poison but of little
   direct value to physical Reavers and Impale. Slow movement can cost aura uptime.
 - **Try one cactus and one Ribrattle** for 70 base Spirit, 14 more than two
   cheap cacti. Keep the extractors. Check defensive coverage during normal play
-  without rerolling. [Brutus' Brain](https://poe2k.com/db/gems/supports/brutus-brain)
-  can prevent deaths from damage. It offers no guarantee of a particular aura.
-
-To test in 1.0, isolate one Ribrattle and watch the enemy's curse icon in range.
-Check uninterrupted play, then toggle the count 1 → 0 → 1 several times in the
-same area. Test zoning separately without toggling or losing the spectre.
-A different curse from that same gem rules out a fixed roll on capture.
+  without manual rerolls. A second Ribrattle costs 42 more base Spirit and can
+  duplicate the first curse. Assuming equal independent rolls, the chance of
+  at least one defensive curse rises from 2/3 to 8/9.
+- Start with **Meat Shield II, Elemental Army and Last Gasp**. Skip Elemental
+  Army if capped. [Brutus' Brain](https://poe2k.com/db/gems/supports/brutus-brain)
+  prevents damage deaths but cannot preserve a roll across instances.
+- Coverage experiment after Brutus' Brain — [Magnified Area II](https://poe2k.com/db/gems/supports/magnified-area-ii)
+  and [Minion Splash II](https://poe2k.com/db/gems/supports/minion-splash-ii)
+  give 45% and 20% increased area respectively. [A player recommends both](https://www.reddit.com/r/pathofexile2builds/comments/1urlddu/is_djinn_build_able_to_farm_expedition/).
+  If both apply with no other increased area, that means about 28% more radius.
+  Actual aura reach in 1.0 remains unmeasured.
 
 ## Alternative spectres
 
@@ -91,7 +94,20 @@ candidates without measurements from the same build.
 | [Azak Fledgling](https://poe2spectrewiki.com/azak-fledgling-details/) | 50 | Three-dart poison bursts. Extraction depends on how many land. |
 | [Tawhoa Mystic](https://poe2spectrewiki.com/tawhoa-mystic-details/) | 50 | Healing aura triggered by a low-life ally with a [20s cooldown](https://poe2db.tw/us/Tawhoa_Mystic) |
 | [Slitherspitter](https://poe2db.tw/us/Slitherspitter) | 53 | Its poison spray is a spell and cannot extract Impales. |
-| [Vaal Embalmed Bearer](https://poe2spectrewiki.com/vaal-embalmed-bearer-details/) | 57 | Modest regeneration aura |
+| [Vaal Embalmed Bearer](https://poe2spectrewiki.com/vaal-embalmed-bearer-details/) | 57 | Act 3, The Molten Vault. Nearby allies reportedly regenerate 1% of life per second. |
 | [Foul Blacksmith](https://poe2spectrewiki.com/foul-blacksmith-details/) | 60 | One projectile heals allies. Coverage depends on where it lands. |
 | [Twilight Order Officer](https://poe2db.tw/us/Twilight_Order_Officer) | 71 | Arastas. Smite grants a temporary lightning aura. The spectre has a 12s Smite cooldown. Lightning does not increase stored physical damage. |
-| [Serpent Shaman](https://poe2db.tw/us/Serpent_Shaman) | 84 | Keth. Its curse gives 30% increased physical damage taken for 4s on a 6s cooldown. Ideal recasts and the [unique curse penalty](https://poe2db.tw/us/Curses) imply about 10% increased physical damage taken on average. |
+| [Serpent Shaman](https://poe2db.tw/us/Serpent_Shaman) | 84 | Act 2, Keth. Its curse lists 30% increased physical damage taken for 4s on a 6s cooldown. Ideal recasts and the [unique curse penalty](https://poe2db.tw/us/Curses) imply 10% average increased physical damage taken. Verify boss uptime alongside Ribrattle. |
+| [Filthy Crone](https://poe2spectrewiki.com/filthy-crone-details/) | 93 | Act 3, Apex of Filth. Reportedly alternates Vulnerability, Temporal Chains and Despair. [Skill data](https://poe2db.tw/us/Filthy_Crone) also lists an Enfeeble summon. Simultaneous coverage is unverified. |
+
+Keep the extractors and test Serpent Shaman for boss damage. Its listed physical
+damage taken modifier can still help after full armour break. [Growing Swarm](https://poe2db.tw/us/Growing_Swarm)
+alone would bring a 6s cooldown to 5s if applicable. [Cooldown Recovery II](https://poe2k.com/db/gems/supports/cooldown-recovery-ii)
+explicitly excludes minion skills.
+
+For a persistent offensive buff, a [tamed rare beast](https://raiddex.com/en/path-of-exile-2/guides/tame-beast)
+can carry [Extra Physical Damage Aura](https://poe2db.tw/us/Extra_Physical_Damage_Aura)
+(40% increased physical damage) or [Haste Aura](https://poe2db.tw/us/Haste_Aura)
+(20% increased attack and cast speed, 10% increased movement speed) within 5m.
+It competes with Wolf Pack for the default companion slot. [Packleader](https://poe2db.tw/us/Packleader)
+excludes non-pack companions.
