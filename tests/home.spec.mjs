@@ -29,6 +29,18 @@ for (const width of [320, 375, 391, 700, 701, 768, 980, 981, 1100, 1151, 1280]) 
   })
 }
 
+test('the unmarked center toggles the cards and announces its next action', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const core = page.locator('.gravity-core')
+  for (const action of ['Gather', 'Expand']) {
+    await expect(core).toBeEmpty()
+    await expect(core).toHaveAccessibleName(action + ' navigation cards')
+    await core.click()
+    await expect(core).toHaveAttribute('aria-expanded', String(action === 'Expand'))
+  }
+})
+
 test('gravity navigation expands, gathers, and opens a destination using the keyboard', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => {}))))

@@ -26,12 +26,8 @@ export default function Home() {
       <div className="gravity-center">
         <div className="gravity-disk" aria-hidden="true" />
         <button className="gravity-core" aria-expanded={!gathered} aria-controls="orbit-destinations"
-          aria-label={gathered ? 'Expand navigation cards' : 'Gather navigation cards'} onClick={() => { setHasInteracted(true); setGathered(value => !value) }}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={gathered ? 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5' : 'M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4'} />
-          </svg>
-          {gathered ? 'Expand' : 'Gather'}
-        </button>
+          aria-label={gathered ? 'Expand navigation cards' : 'Gather navigation cards'}
+          onClick={() => { setHasInteracted(true); setGathered(value => !value) }} />
       </div>
       <div className="orbit-destinations" id="orbit-destinations" inert={gathered} aria-hidden={gathered}>
         {destinations.map((item, index) => <div key={item.id} className={`orbit-slot orbit-slot--${item.id}`}
