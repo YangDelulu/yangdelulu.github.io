@@ -4,7 +4,10 @@
   padding: 0 2rem 4rem;
 }
 
-.about-intro { padding: 3.5rem 0 2rem; }
+.about-intro {
+  padding: 3.5rem 0 2rem;
+  background: url('/orbit.svg') right center / clamp(68px, 13vw, 124px) auto no-repeat;
+}
 .about-intro h1 {
   font-size: clamp(2.75rem, 6vw, 4.5rem);
   font-weight: 500;
@@ -12,7 +15,7 @@
   color: var(--text-strong);
   margin-bottom: 0.5rem;
 }
-.about-byline { color: var(--text-muted); font-size: 0.9rem; }
+.about-byline { color: var(--accent); font-size: 0.96rem; }
 .about-byline span { color: var(--accent); margin: 0 0.5rem; }
 .about-copy { max-width: 38rem; font-size: 1.05rem; line-height: 1.85; }
 .about-copy p + p { margin-top: 1rem; }
@@ -31,5 +34,5 @@
 
 @media (max-width: 600px) {
   .about-page { padding: 0 1rem 3rem; }
-  .about-intro { padding-top: 2.5rem; }
+  .about-intro { padding-top: 2.5rem; background-position: right 2.5rem; }
 }

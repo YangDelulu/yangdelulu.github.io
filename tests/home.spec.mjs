@@ -4,10 +4,11 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://fonts.googleapis.com/**', route => route.abort())
 })
 
-for (const width of [320, 375, 700, 701, 768, 1100, 1101, 1280]) {
+for (const width of [320, 375, 391, 700, 701, 768, 980, 981, 1100, 1151, 1280]) {
   test(`gravity cards stay separate and within the viewport at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.setViewportSize({ width, height: 950 })
+    const height = width >= 981 ? 720 : 950
+    await page.setViewportSize({ width, height })
     await page.goto('/')
     await expect(page.locator('.orbit-card')).toHaveCount(12)
     await expect(page.locator('.orbit-slot').first()).toHaveCSS('animation-name', 'none')
@@ -16,6 +17,7 @@ for (const width of [320, 375, 700, 701, 768, 1100, 1101, 1280]) {
       return { name: element.textContent, x: box.x, y: box.y, right: box.right, bottom: box.bottom }
     }))
     for (const [index, box] of boxes.entries()) {
+      if (width >= 981) expect(box.bottom, box.name).toBeLessThanOrEqual(height)
       expect(box.x, box.name).toBeGreaterThanOrEqual(0)
       expect(box.right, box.name).toBeLessThanOrEqual(width)
       for (const other of boxes.slice(index + 1)) {
@@ -50,7 +52,7 @@ test('the Deadlock homepage card opens the planner with keyboard navigation', as
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   const card = page.locator('.orbit-card--deadlock')
-  await expect(card).toContainText('Line up items, levels, and power spikes.')
+  await expect(card).toContainText('Plan power spikes')
   await card.focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#\/tools\/deadlock$/)

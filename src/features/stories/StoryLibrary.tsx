@@ -1,17 +1,16 @@
 import { Link } from 'react-router-dom'
-import { useEffect } from 'react'
+import PageNavigation from '../../components/PageNavigation'
 import { storyCatalog } from '../../content/catalog'
 import './stories.css'
 
 export default function StoryLibrary() {
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [])
   return (
     <main className="story-library">
-      <Link to="/" className="back-link">← Home</Link>
+      <PageNavigation section="Stories" />
       <header className="story-library-header">
         <p className="story-eyebrow">The story so far</p>
         <h1>Worlds worth<br /><em>remembering.</em></h1>
-        <p>The games end. Some stories stay with you. These are my retellings: a main path to follow, and a few doors left open along the way.</p>
+        <p>Follow the main story of each game in reveal order. Open side stories along the way and pick up where you left off.</p>
       </header>
       <div className="story-shelf">
         {storyCatalog.map((story) => (
@@ -26,7 +25,6 @@ export default function StoryLibrary() {
           </Link>
         ))}
       </div>
-      <p className="story-library-note">Written to be read. Built to wander.</p>
     </main>
   )
 }

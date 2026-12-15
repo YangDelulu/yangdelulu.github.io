@@ -215,46 +215,18 @@ const siPrefixes = [
   { prefix: 'E', factor: 1e18 },
 ]
 
-interface SmartPrefix {
-  scaled: number
-  label: string // e.g. "16.67 MHz"
-}
+// Offer one alternate scale on the unprefixed row of each supported unit.
+const prefixable = new Set(['m', 'g', 's', 'L', 'J', 'eV', 'N', 'Pa', 'W', 'Hz', 'C', 'T', 'Bq', 'Gy', 'Sv'])
 
-// Given a value and its unit symbol, find the SI prefix that gives the nicest number (1-999)
-// Returns null if the base value is already in a nice range or the prefixed form already exists
-function findSmartPrefix(value: number, symbol: string, existingSymbols: Set<string>): SmartPrefix | null {
-  if (value === 0) return null
-  const abs = Math.abs(value)
-  // Only suggest if the value is outside a comfortable range
-  if (abs >= 0.1 && abs < 1000) return null
-
-  let best: { prefix: string; factor: number; scaled: number } | null = null
-  let bestScore = Infinity
-
+function findSmartPrefix(value: number, symbol: string, existingSymbols: Set<string>) {
+  if (!prefixable.has(symbol) || !value || (Math.abs(value) >= 0.1 && Math.abs(value) < 1000)) return null
   for (const { prefix, factor } of siPrefixes) {
-    if (prefix === '') continue // skip base, that's already shown
     const scaled = value / factor
-    const absScaled = Math.abs(scaled)
-    if (absScaled >= 1 && absScaled < 1000) {
-      // Prefer values closest to the middle of 1-999 on a log scale
-      const score = Math.abs(Math.log10(absScaled) - 1.5)
-      if (score < bestScore) {
-        bestScore = score
-        best = { prefix, factor, scaled }
-      }
+    if (Math.abs(scaled) >= 1 && Math.abs(scaled) < 1000 && !existingSymbols.has(prefix + symbol)) {
+      return `${formatNumber(scaled)} ${prefix}${symbol}`
     }
   }
-
-  if (!best) return null
-
-  // Check if this prefixed symbol already exists in the list
-  const prefixedSymbol = best.prefix + symbol
-  if (existingSymbols.has(prefixedSymbol)) return null
-
-  return {
-    scaled: best.scaled,
-    label: `${formatNumber(best.scaled)} ${prefixedSymbol}`,
-  }
+  return null
 }
 
 function formatNumber(n: number): string {
@@ -296,13 +268,14 @@ export default function UnitConverter() {
   }, [fromUnit, parsed, hasValue, units, cascade])
 
   const switchCategory = (cat: string) => {
+    if (cat === category) return
     setCategory(cat)
     setFromUnit(0)
     setInputValue('1')
   }
 
   return (
-    <div className="tool-page uc-page">
+    <main className="tool-page uc-page">
       <PageNavigation section="Small tools" />
 
       <h1 className="uc-title">Unit Converter</h1>
@@ -313,6 +286,7 @@ export default function UnitConverter() {
         {categoryNames.map((cat) => (
           <button
             key={cat}
+            aria-pressed={cat === category}
             className={`uc-cat ${cat === category ? 'uc-cat--active' : ''}`}
             onClick={() => switchCategory(cat)}
           >
@@ -325,12 +299,15 @@ export default function UnitConverter() {
       <div className="uc-input-row">
         <input
           type="number"
+          aria-label="Value to convert"
+          step="any"
           className="uc-input"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           placeholder="Enter value"
         />
         <select
+          aria-label="From unit"
           className="uc-select"
           value={fromUnit}
           onChange={(e) => setFromUnit(Number(e.target.value))}
@@ -359,12 +336,12 @@ export default function UnitConverter() {
               <span className="uc-result-unit">{unit.symbol}</span>
               <span className="uc-result-name">{unit.name}</span>
               {smartPrefix && (
-                <span className="uc-result-smart">{smartPrefix.label}</span>
+                <span className="uc-result-smart">{smartPrefix}</span>
               )}
             </div>
           ))}
         </div>
       )}
-    </div>
+    </main>
   )
 }

@@ -1,33 +1,5 @@
 /* Images to PDF page */
 
-/* Drop zone */
-.i2p-dropzone {
-  position: relative;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 2.5rem 1.5rem;
-  text-align: center;
-  transition: border-color 0.2s;
-  margin-bottom: 1.5rem;
-}
-
-.i2p-dropzone:hover {
-  border-color: var(--accent);
-}
-
-.i2p-file-input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.i2p-dropzone-label {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
 /* Image list */
 .i2p-list {
   display: flex;
@@ -186,4 +158,14 @@
   .i2p-generate {
     margin-left: 0;
   }
+}
+.i2p-item button { min-width: 36px; min-height: 36px; }
+.i2p-item-move { background: var(--bg-tag); border: none; border-radius: 6px; color: var(--text); font-size: 1rem; cursor: pointer; }
+.i2p-item-move:disabled { opacity: .4; cursor: default; }
+.i2p-item-move:hover:enabled { color: var(--accent); }
+@media (max-width: 600px) {
+  .i2p-item { gap: .3rem; padding: .5rem; flex-wrap: wrap; }
+  .i2p-item-handle { display: none; }
+  .i2p-item-name { flex-basis: calc(100% - 60px); }
+  .i2p-item-remove { margin-left: auto; }
 }

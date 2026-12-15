@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import PageNavigation from '../components/PageNavigation'
 import { dateTimeInput, resolveLocalTime, utcOffset, wallClock } from '../lib/timeZones'
 import { COLS, ROWS, landCells } from '../data/worldMap'
@@ -50,6 +50,19 @@ const cities: City[] = [
   { name: 'Auckland', timeZone: 'Pacific/Auckland', x: 229, y: 106 },
 ]
 
+// Prefer the selected zone, then keep labels clear of nearby cities.
+function mapLabels(homeZone: string) {
+  const labels: City[] = []
+  const home = cities.find(city => city.timeZone === homeZone)
+  if (home) labels.push(home)
+  for (const city of cities) {
+    if (labels.every(other => Math.abs(other.x - city.x) >= 34 || Math.abs(other.y - city.y) >= 14)) {
+      labels.push(city)
+    }
+  }
+  return new Set(labels.map(city => city.timeZone))
+}
+
 function formatTime(date: Date): string {
   const h = date.getUTCHours()
   const m = date.getUTCMinutes().toString().padStart(2, '0')
@@ -64,10 +77,22 @@ function isNight(date: Date): boolean {
 }
 
 export default function TimeZones() {
-  const [homeZone, setHomeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
-  const [localTime, setLocalTime] = useState(() => dateTimeInput(new Date(), homeZone))
-  const instant = useMemo(() => resolveLocalTime(localTime, homeZone), [localTime, homeZone])
-  const zoneOptions = [...new Set([homeZone, ...cities.map((city) => city.timeZone)])]
+  const [deviceZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const [homeZone, setHomeZone] = useState(deviceZone)
+  const [now, setNow] = useState(() => new Date())
+  const [manualTime, setManualTime] = useState<string | null>(null)
+  const live = manualTime === null
+  const localTime = manualTime ?? dateTimeInput(now, homeZone)
+  const instant = useMemo(() => live ? now : resolveLocalTime(localTime, homeZone), [live, now, localTime, homeZone])
+
+  useEffect(() => {
+    if (!live) return
+    const timer = window.setTimeout(() => setNow(new Date()), 60000 - Date.now() % 60000)
+    return () => window.clearTimeout(timer)
+  }, [live, now])
+
+  const zoneOptions = [...new Set([deviceZone, ...cities.map((city) => city.timeZone)])]
+  const labels = useMemo(() => mapLabels(homeZone), [homeZone])
   const cityTimes = useMemo(() => instant ? cities.map((city) => ({
     ...city,
     time: wallClock(instant, city.timeZone),
@@ -83,11 +108,11 @@ export default function TimeZones() {
   }
 
   return (
-    <div className="tool-page tz-page">
+    <main className="tool-page tz-page">
       <PageNavigation section="Small tools" />
 
       <h1 className="tz-title">World Clock</h1>
-      <p className="tz-desc">See the time across the globe. Adjust your local time and watch it update everywhere.</p>
+      <p className="tz-desc">Compare local times around the world. Choose a date to plan ahead or select Now to follow the clock.</p>
 
       {/* Controls */}
       <div className="tz-controls">
@@ -98,7 +123,7 @@ export default function TimeZones() {
             value={homeZone}
             onChange={(e) => {
               const zone = e.target.value
-              if (instant) setLocalTime(dateTimeInput(instant, zone))
+              if (!live && instant) setManualTime(dateTimeInput(instant, zone))
               setHomeZone(zone)
             }}
           >
@@ -116,26 +141,28 @@ export default function TimeZones() {
               id="tz-date"
               type="datetime-local"
               value={localTime}
-              onChange={(e) => setLocalTime(e.target.value)}
+              onChange={(e) => setManualTime(e.target.value)}
               className="tz-date-input"
             />
           </div>
         </div>
         <button
           className="tz-now-btn"
-          onClick={() => setLocalTime(dateTimeInput(new Date(), homeZone))}
+          aria-pressed={live}
+          onClick={() => { setNow(new Date()); setManualTime(null) }}
         >
           Now
         </button>
       </div>
 
       {!instant && <p className="tool-error" role="alert">Choose a valid date and time. Some local times do not exist when clocks move forward.</p>}
-      <p className="tz-desc">Daylight saving is included. Repeated times when clocks move back use the first occurrence.</p>
+      <p className="tz-note">Daylight saving is included. Repeated times when clocks move back use the first occurrence.</p>
 
       {/* Map */}
       <div className="tz-map-container">
         <svg
           viewBox={`0 0 ${COLS} ${ROWS}`}
+          aria-hidden="true"
           className="tz-map"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -152,36 +179,30 @@ export default function TimeZones() {
             const time = city.time
             const night = isNight(time)
             const isHome = city.timeZone === homeZone
+            const showLabel = labels.has(city.timeZone)
             const color = night ? '#818cf8' : '#facc15'
             const gx = city.x
             const gy = city.y
             return (
               <g key={city.name}>
-                <rect x={gx} y={gy} width={1} height={1} fill={color} opacity={isHome ? 1 : 0.8} />
-                {isHome && (
-                  <>
-                    <rect x={gx - 1} y={gy} width={1} height={1} fill={color} opacity={0.3} />
-                    <rect x={gx + 1} y={gy} width={1} height={1} fill={color} opacity={0.3} />
-                    <rect x={gx} y={gy - 1} width={1} height={1} fill={color} opacity={0.3} />
-                    <rect x={gx} y={gy + 1} width={1} height={1} fill={color} opacity={0.3} />
-                  </>
-                )}
-                <text
-                  x={gx + 0.5}
-                  y={gy - 0.8}
+                <title>{city.name} · {formatTime(time)}</title>
+                <circle cx={gx + .5} cy={gy + .5} r={isHome ? 2 : 1.15} fill={color} stroke="#101829" strokeWidth=".4" />
+                {showLabel && <text
+                  x={Math.max(17, Math.min(COLS - 17, gx + .5))}
+                  y={gy - 3}
                   textAnchor="middle"
                   className="tz-city-name"
                 >
                   {city.name}
-                </text>
-                <text
-                  x={gx + 0.5}
-                  y={gy + 3.5}
+                </text>}
+                {showLabel && <text
+                  x={Math.max(17, Math.min(COLS - 17, gx + .5))}
+                  y={gy + 6}
                   textAnchor="middle"
                   className={`tz-city-time ${night ? 'tz-city-time--night' : ''}`}
                 >
                   {formatTime(time)}
-                </text>
+                </text>}
               </g>
             )
           })}
@@ -214,6 +235,6 @@ export default function TimeZones() {
             )
           })}
       </div>
-    </div>
+    </main>
   )
 }

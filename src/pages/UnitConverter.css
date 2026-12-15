@@ -15,7 +15,8 @@
   background: var(--bg-card);
   color: var(--text-muted);
   font-family: var(--font);
-  font-size: 0.78rem;
+  font-size: .84rem;
+  min-height: 36px;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
@@ -116,6 +117,7 @@
 
 .uc-result--self {
   border-left-color: var(--accent);
+  background: var(--bg-tag);
 }
 
 .uc-result-value {

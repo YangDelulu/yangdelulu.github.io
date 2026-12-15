@@ -7,17 +7,18 @@
 }
 
 :root {
-  --bg: #10171c;
-  --bg-card: #172229;
-  --bg-tag: #22333e;
-  --border: #2b3a42;
-  --text: #e7e7df;
-  --text-muted: #a4b2b8;
-  --accent: #c9ac7c;
+  --bg: #0d1520;
+  --bg-card: #162231;
+  --bg-tag: #223346;
+  --border: #324257;
+  --text: #edf1f7;
+  --text-muted: #b2c0d1;
+  --accent: #f1ca94;
   --accent-dim: rgba(201, 172, 124, 0.12);
-  --text-strong: #f1f1e8;
-  --on-accent: #10171c;
-  --radius: 4px;
+  --text-strong: #f5f6fa;
+  --on-accent: #0d1520;
+  --radius: 10px;
+  color-scheme: dark;
   --font: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -43,7 +44,7 @@ a {
 }
 
 a:hover {
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 strong {
@@ -112,15 +113,18 @@ ul li::before {
 
 /* Shared page framing keeps lazy-loaded tools visually consistent. */
 .site-navigation { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 76px; border-bottom: 1px solid var(--border); }
-.site-navigation .back-link { margin: 0; font-size: 0.78rem; }
-.site-navigation > span { color: var(--text-muted); font-size: 0.65rem; }
-.site-navigation > span > span { margin: 0 0.6rem; color: var(--accent); }
+.site-navigation .back-link { margin: 0; font-size: 0.78rem; padding: .7rem 0; }
+.site-navigation > span { color: var(--text-muted); font-size: .8rem; margin-right: auto; border-left: 1px solid var(--border); padding-left: 1rem; }
+.poe .site-navigation .search-trigger { padding: 0; min-width: 32px; min-height: 32px; border: none; }
+.poe .search-trigger :is(span,kbd) { display: none; }
+.poe .site-navigation { gap: .35rem; }
 .tool-page { max-width: 1050px; margin: 0 auto; padding: 0 2rem 4rem; }
 .tool-page > h1 { color: var(--text-strong); font: 500 clamp(2rem, 4vw, 3rem)/1.16 var(--font); letter-spacing: -0.04em; margin: 2.5rem 0 0.75rem; }
 .tool-page > h1 + p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.85; margin-bottom: 2rem; }
 button, input, select, textarea { font-family: var(--font); }
 @media (max-width: 600px) {
   .tool-page { padding: 0 1rem 3rem; }
-  .site-navigation { min-height: 65px; }
+  .site-navigation { min-height: 62px; gap: .75rem; }
+  .site-navigation > span { padding-left: .75rem; }
   .tool-page > h1 { margin-top: 2rem; }
 }

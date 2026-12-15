@@ -1,3 +1,4 @@
+import ImageUpload from '../components/ImageUpload'
 import { useState, useRef, useEffect } from 'react'
 import PageNavigation from '../components/PageNavigation'
 import { useImageUpload } from '../hooks/useImageUpload'
@@ -33,18 +34,6 @@ export default function ColorPicker() {
     setCursorPos(null)
     setSavedColors([])
   })
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) loadImage(file)
-    e.target.value = ''
-  }
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault()
-    const file = e.dataTransfer.files[0]
-    if (file && file.type.startsWith('image/')) loadImage(file)
-  }
 
   const getPixelColor = (canvas: HTMLCanvasElement, clientX: number, clientY: number) => {
     const rect = canvas.getBoundingClientRect()
@@ -119,7 +108,9 @@ export default function ColorPicker() {
 
     // Position cursor relative to canvas wrapper
     const rect = canvas.getBoundingClientRect()
-    setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top })
+    const x = e.clientX + LENS_SIZE + 28 > window.innerWidth ? e.clientX - LENS_SIZE - 24 : e.clientX + 20
+    const y = e.clientY < LENS_SIZE + 28 ? e.clientY + 20 : e.clientY - LENS_SIZE - 24
+    setCursorPos({ x: x - rect.left, y: y - rect.top })
 
     drawLens(canvas, px, py)
   }
@@ -131,6 +122,9 @@ export default function ColorPicker() {
     const { r, g, b } = getPixelColor(canvas, e.clientX, e.clientY)
     const hex = toHex(r, g, b)
     const rgb = `rgb(${r}, ${g}, ${b})`
+
+    setHoveredColor({ hex, rgb })
+    setCursorPos(null)
 
     // Don't add duplicates
     if (!savedColors.some((c) => c.hex === hex)) {
@@ -162,40 +156,26 @@ export default function ColorPicker() {
   }
 
   return (
-    <div className="tool-page cp-page">
+    <main className="tool-page cp-page">
       <PageNavigation section="Small tools" />
 
       <h1 className="cp-title">Color Picker</h1>
       <p className="cp-desc">
-        Upload an image and hover to inspect pixel colors. Click to save colors to your palette.
+        Hover to inspect a pixel. Click or tap to save its color, then copy the HEX or RGB value.
       </p>
 
       {error && <p className="tool-error" role="alert">{error}</p>}
 
-      {/* Drop zone */}
-      <div
-        className="cp-dropzone"
-        onDrop={handleDrop}
-        onDragOver={(e) => e.preventDefault()}
-      >
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleFile}
-          className="cp-file-input"
-          id="cp-upload"
-        />
-        <label htmlFor="cp-upload" className="cp-dropzone-label">
-          {hasImage ? 'Drop or click to replace image' : 'Drop an image here or click to upload'}
-        </label>
-      </div>
+      <ImageUpload compact={hasImage} onFile={loadImage} />
 
       {/* Live color readout */}
-      {hasImage && hoveredColor && (
+      {hasImage && (
         <div className="cp-readout">
-          <div className="cp-swatch" style={{ background: hoveredColor.hex }} />
-          <span className="cp-hex">{hoveredColor.hex}</span>
-          <span className="cp-rgb">{hoveredColor.rgb}</span>
+          {hoveredColor ? <>
+            <div className="cp-swatch" style={{ background: hoveredColor.hex }} />
+            <span className="cp-hex">{hoveredColor.hex}</span>
+            <span className="cp-rgb">{hoveredColor.rgb}</span>
+          </> : <span>Pick a color from the image</span>}
         </div>
       )}
 
@@ -210,12 +190,13 @@ export default function ColorPicker() {
         <canvas ref={canvasRef} className="cp-canvas" />
 
           {/* Zoom lens follows cursor */}
-          {cursorPos && (
+          {hasImage && (
             <div
               className="cp-lens"
               style={{
-                left: cursorPos.x + 20,
-                top: cursorPos.y - LENS_SIZE - 20,
+                display: cursorPos ? 'block' : 'none',
+                left: cursorPos?.x,
+                top: cursorPos?.y,
               }}
             >
               <canvas ref={lensCanvasRef} width={LENS_SIZE} height={LENS_SIZE} />
@@ -265,6 +246,6 @@ export default function ColorPicker() {
           </div>
         </div>
       )}
-    </div>
+    </main>
   )
 }

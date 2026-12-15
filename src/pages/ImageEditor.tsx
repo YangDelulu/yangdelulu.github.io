@@ -1,4 +1,6 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import RectangleControls from '../components/RectangleControls'
+import ImageUpload from '../components/ImageUpload'
+import { useState, useRef, useEffect } from 'react'
 import PageNavigation from '../components/PageNavigation'
 import { useImageUpload } from '../hooks/useImageUpload'
 import './ImageEditor.css'
@@ -33,7 +35,6 @@ export default function ImageEditor() {
   const [format, setFormat] = useState('image/png')
   const [quality, setQuality] = useState(92)
 
-  const fileRef = useRef<HTMLInputElement>(null)
   const previewImgRef = useRef<HTMLImageElement>(null)
 
   const { loadImage, error, setError, clearImage } = useImageUpload((img, file) => {
@@ -43,18 +44,6 @@ export default function ImageEditor() {
     setOutH(img.naturalHeight)
     setCrop({ x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight })
   })
-
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    const file = e.dataTransfer.files[0]
-    if (file?.type.startsWith('image/')) loadImage(file)
-  }, [loadImage])
-
-  const handleFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) loadImage(file)
-    e.target.value = ''
-  }, [loadImage])
 
   // Source dimensions from crop
   const aspectRatio = crop.w / (crop.h || 1)
@@ -200,26 +189,14 @@ export default function ImageEditor() {
   }
 
   return (
-    <div className="tool-page ime-page">
+    <main className="tool-page ime-page">
       <PageNavigation section="Small tools" />
       <h1 className="ime-title">Image Editor</h1>
       <p className="ime-desc">Resize, crop, and convert images. Everything runs in your browser.</p>
 
       {error && <p className="tool-error" role="alert">{error}</p>}
 
-      {/* Drop zone */}
-      {!image && (
-        <div
-          className="ime-dropzone"
-          onDrop={handleDrop}
-          onDragOver={(e) => e.preventDefault()}
-        >
-          <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} />
-          <p className="ime-dropzone-text">
-            Drop an image here or <span>click to browse</span>
-          </p>
-        </div>
-      )}
+      {!image && <ImageUpload onFile={loadImage} />}
 
       {/* Editor */}
       {image && (
@@ -275,6 +252,8 @@ export default function ImageEditor() {
 
             {/* Controls */}
             <div className="ime-controls">
+              <RectangleControls label="Crop" rect={crop} onChange={setCrop}
+                width={image.naturalWidth} height={image.naturalHeight} />
               <button
                 className="ime-btn ime-btn--secondary"
                 style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
@@ -290,11 +269,11 @@ export default function ImageEditor() {
                 <label>Output size</label>
                 <div className="ime-control-row">
                   <input className="ime-input ime-input--small" type="number" min={1}
-                    value={outW} onChange={(e) => handleOutW(e.target.value)}
+                    aria-label="Output width" value={outW} onChange={(e) => handleOutW(e.target.value)}
                   />
                   <span style={{ color: '#71717a' }}>×</span>
                   <input className="ime-input ime-input--small" type="number" min={1}
-                    value={outH} onChange={(e) => handleOutH(e.target.value)}
+                    aria-label="Output height" value={outH} onChange={(e) => handleOutH(e.target.value)}
                   />
                 </div>
               </div>
@@ -325,8 +304,8 @@ export default function ImageEditor() {
 
               {/* Format */}
               <div className="ime-control-group">
-                <label>Format</label>
-                <select className="ime-select" value={format}
+                <label htmlFor="ime-format">Format</label>
+                <select id="ime-format" className="ime-select" value={format}
                   onChange={(e) => setFormat(e.target.value)}
                 >
                   <option value="image/png">PNG</option>
@@ -337,9 +316,9 @@ export default function ImageEditor() {
 
               {format !== 'image/png' && (
                 <div className="ime-control-group">
-                  <label>Quality</label>
+                  <label htmlFor="ime-quality">Quality</label>
                   <div className="ime-slider-row">
-                    <input type="range" min={10} max={100} value={quality}
+                    <input id="ime-quality" type="range" min={10} max={100} value={quality}
                       onChange={(e) => setQuality(parseInt(e.target.value))}
                     />
                     <span className="ime-slider-val">{quality}%</span>
@@ -355,7 +334,7 @@ export default function ImageEditor() {
                   clearImage()
                   setImage(null)
                   setFileName('')
-                  if (fileRef.current) fileRef.current.value = ''
+                  setError('')
                 }}>
                   New image
                 </button>
@@ -370,6 +349,6 @@ export default function ImageEditor() {
           </p>
         </>
       )}
-    </div>
+    </main>
   )
 }

@@ -1,7 +1,9 @@
-import { lazy, Suspense } from 'react'
-import { HashRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useLayoutEffect } from 'react'
+import { HashRouter, Link, NavigationType, Routes, Route, useLocation, useNavigationType } from 'react-router-dom'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import Home from './pages/Home'
+import { destinations } from './destinations'
+import { storyCatalog } from './content/catalog'
 
 const About = lazy(() => import('./pages/About'))
 const BgRemover = lazy(() => import('./pages/BgRemover'))
@@ -20,6 +22,16 @@ const DeadlockPlanner = lazy(() => import('./features/deadlock/DeadlockPlanner')
 
 function Pages() {
   const location = useLocation()
+  const navigation = useNavigationType()
+  useLayoutEffect(() => {
+    const path = location.pathname
+    const page = destinations.find(item => item.to === path)
+    const story = storyCatalog.find(item => '/stories/' + item.id === path)
+    const title = page?.title ?? story?.title
+    document.title = title ? title + ' · Yang Lu' : 'Yang Lu'
+    // Back/forward and chapter links have their own scroll restoration.
+    if (navigation === NavigationType.Push && !story) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname, navigation])
   return (
     <PageErrorBoundary key={location.pathname}>
       <Suspense fallback={<p className="page-message" role="status">Loading page…</p>}>

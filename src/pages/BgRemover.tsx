@@ -1,9 +1,21 @@
+import RectangleControls from '../components/RectangleControls'
+import ImageUpload from '../components/ImageUpload'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import PageNavigation from '../components/PageNavigation'
 import { useImageUpload } from '../hooks/useImageUpload'
 import './BgRemover.css'
 
 type Tab = 'remove' | 'whiten'
+
+function pixelRect(rect: { x: number, y: number, w: number, h: number }, width: number, height: number) {
+  const x = Math.min(width - 1, Math.round(rect.x * width))
+  const y = Math.min(height - 1, Math.round(rect.y * height))
+  return {
+    x, y,
+    w: Math.max(1, Math.min(width - x, Math.round(rect.w * width))),
+    h: Math.max(1, Math.min(height - y, Math.round(rect.h * height))),
+  }
+}
 
 export default function BgRemover() {
   const [tab, setTab] = useState<Tab>('remove')
@@ -69,10 +81,7 @@ export default function BgRemover() {
     const imgH = originalData.height
 
     // Exclusion rect in pixel coords
-    const ex = Math.round(rect.x * imgW)
-    const ey = Math.round(rect.y * imgH)
-    const ew = Math.round(rect.w * imgW)
-    const eh = Math.round(rect.h * imgH)
+    const { x: ex, y: ey, w: ew, h: eh } = pixelRect(rect, imgW, imgH)
 
     for (let py = 0; py < imgH; py++) {
       for (let px = 0; px < imgW; px++) {
@@ -122,24 +131,13 @@ export default function BgRemover() {
     }
   }, [originalData, tab, tolerance, excludeRect, process])
 
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) loadImage(file)
-    e.target.value = ''
-  }
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault()
-    const file = e.dataTransfer.files[0]
-    if (file && file.type.startsWith('image/')) loadImage(file)
-  }
-
   const handleToleranceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setTolerance(Number(e.target.value))
   }
 
   // Reset tolerance when switching tabs
   const switchTab = (t: Tab) => {
+    if (t === tab) return
     setTab(t)
     setTolerance(0)
   }
@@ -242,69 +240,35 @@ export default function BgRemover() {
   }, [dragging])
 
   return (
-    <div className="tool-page bgr-page">
+    <main className="tool-page bgr-page">
       <PageNavigation section="Small tools" />
 
       <h1 className="bgr-title">Simple White BG Editor</h1>
 
+      <p>{tab === 'remove'
+        ? 'Make white pixels transparent. Increase tolerance to include off-white shades.'
+        : 'Brighten light pixels to pure white. Move or resize the box to protect part of the image.'}</p>
       {error && <p className="tool-error" role="alert">{error}</p>}
 
       {/* Tabs */}
       <div className="bgr-tabs">
         <button
           className={`bgr-tab ${tab === 'remove' ? 'bgr-tab--active' : ''}`}
+          aria-pressed={tab === 'remove'}
           onClick={() => switchTab('remove')}
         >
           Remove White BG
         </button>
         <button
           className={`bgr-tab ${tab === 'whiten' ? 'bgr-tab--active' : ''}`}
+          aria-pressed={tab === 'whiten'}
           onClick={() => switchTab('whiten')}
         >
           Whiten Background
         </button>
       </div>
 
-      {tab === 'remove' ? (
-        <div className="bgr-instructions">
-          <p>Upload an image to make white or near-white pixels transparent.</p>
-          <ol>
-            <li>Upload your image below.</li>
-            <li>Use the <strong>Tolerance</strong> slider to control how aggressively near-white colors are removed.</li>
-            <li>The checkerboard pattern shows transparent areas.</li>
-            <li>Download the result as a PNG.</li>
-          </ol>
-        </div>
-      ) : (
-        <div className="bgr-instructions">
-          <p>Push light-colored pixels to pure white — useful for cleaning up passport or ID photos.</p>
-          <ol>
-            <li>Upload your photo below. For best results, <strong>ensure the background is as light as possible</strong> when taking the photo.</li>
-            <li>Drag and resize the <strong>exclusion rectangle</strong> over the area you want to protect (e.g. your face, eyes, teeth).</li>
-            <li>Use the <strong>Tolerance</strong> slider to whiten more of the background. Only pixels <strong>outside</strong> the rectangle are affected.</li>
-            <li>Download the result when satisfied.</li>
-          </ol>
-          <p className="bgr-tip"><strong>Tip:</strong> Wear dark clothing to avoid it being caught by the whitening filter.</p>
-        </div>
-      )}
-
-      {/* Drop zone */}
-      <div
-        className="bgr-dropzone"
-        onDrop={handleDrop}
-        onDragOver={(e) => e.preventDefault()}
-      >
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleFile}
-          className="bgr-file-input"
-          id="bgr-upload"
-        />
-        <label htmlFor="bgr-upload" className="bgr-dropzone-label">
-          {hasImage ? 'Drop or click to replace image' : 'Drop an image here or click to upload'}
-        </label>
-      </div>
+      <ImageUpload compact={hasImage} onFile={loadImage} />
 
       {/* Controls */}
       {hasImage && (
@@ -326,6 +290,12 @@ export default function BgRemover() {
               ? '0 = only perfect white (#fff). Higher values catch near-white pixels too.'
               : '0 = only perfect white. Higher values whiten more light-ish pixels outside the exclusion zone.'}
           </p>
+          {tab === 'whiten' && <RectangleControls label="Protected area"
+            width={dimensions.w} height={dimensions.h}
+            rect={pixelRect(excludeRect, dimensions.w, dimensions.h)}
+            onChange={({ x, y, w, h }) => setExcludeRect({
+              x: x / dimensions.w, y: y / dimensions.h, w: w / dimensions.w, h: h / dimensions.h,
+            })} />}
           <button className="bgr-download" onClick={download}>
             Download PNG
           </button>
@@ -364,6 +334,6 @@ export default function BgRemover() {
           <p className="bgr-dims">{dimensions.w} &times; {dimensions.h}</p>
         )}
       </div>
-    </div>
+    </main>
   )
 }

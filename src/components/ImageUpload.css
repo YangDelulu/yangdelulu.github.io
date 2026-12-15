@@ -1,0 +1,30 @@
+.image-upload {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #657991;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  padding: clamp(2rem, 7vh, 4.5rem) 1rem;
+  background: radial-gradient(ellipse at top, #23334b85, transparent), #121e2c;
+  color: var(--text-muted);
+  font-size: .88rem;
+  gap: .7rem;
+  transition: border-color .2s, background-color .2s;
+}
+.image-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.image-upload svg { color: var(--accent); margin-bottom: .6rem; }
+.image-upload strong { padding: .6rem 1.2rem; border-radius: 8px; color: var(--on-accent); background: var(--accent); }
+.image-upload small { font-size: .78rem; }
+.image-upload.compact { flex-direction: row; padding: .9rem; flex-wrap: wrap; border-radius: 10px; }
+.image-upload.compact strong { padding: 0; color: var(--text); background: none; }
+.image-upload.compact svg { margin: 0; }
+.image-upload:hover, .image-upload.dragging { border-color: var(--accent); background-color: #273445; }
+.image-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.rect-controls { font-size: .85rem; color: var(--text-muted); }
+.rect-controls summary { cursor: pointer; color: var(--text); padding-block: .6rem; }
+.rect-controls > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 24rem; margin-bottom: .75rem; }
+.rect-controls input { display: block; width: 100%; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .4rem; }

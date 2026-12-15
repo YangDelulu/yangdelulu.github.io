@@ -1,3 +1,4 @@
+import ImageUpload from '../components/ImageUpload'
 import { useState, useCallback, useRef, useEffect } from 'react'
 import PageNavigation from '../components/PageNavigation'
 import './ImagesToPdf.css'
@@ -23,7 +24,6 @@ export default function ImagesToPdf() {
     return () => { ownedUrls.forEach((url) => URL.revokeObjectURL(url)); ownedUrls.clear() }
   }, [])
   const dragItem = useRef<number | null>(null)
-  const dragOver = useRef<number | null>(null)
 
   const addFiles = useCallback((files: FileList | File[]) => {
     if (busyRef.current) return
@@ -40,18 +40,9 @@ export default function ImagesToPdf() {
         rotation: 0,
       })
     }
+    if (newEntries.length < files.length) setError('Only image files can be added. Other files were skipped.')
     setImages((prev) => [...prev, ...newEntries])
   }, [])
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) addFiles(e.target.files)
-    e.target.value = ''
-  }
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault()
-    if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files)
-  }
 
   const removeImage = (id: string) => {
     if (busyRef.current) return
@@ -67,30 +58,14 @@ export default function ImagesToPdf() {
     )
   }
 
-  const handleDragStart = (idx: number) => {
-    dragItem.current = idx
-  }
-
-  const handleDragEnter = (idx: number) => {
-    dragOver.current = idx
-  }
-
-  const handleDragEnd = () => {
-    if (busyRef.current) return
-    if (dragItem.current === null || dragOver.current === null) return
-    const from = dragItem.current
-    const to = dragOver.current
-    dragItem.current = null
-    dragOver.current = null
-    if (from === to) return
+  const moveImage = (from: number, to: number) => {
+    if (busyRef.current || from === to || to < 0 || to >= images.length) return
     setImages((prev) => {
       const copy = [...prev]
       const [moved] = copy.splice(from, 1)
       copy.splice(to, 0, moved)
       return copy
     })
-    dragItem.current = null
-    dragOver.current = null
   }
 
   const loadImg = (url: string): Promise<HTMLImageElement> =>
@@ -172,35 +147,17 @@ export default function ImagesToPdf() {
   }
 
   return (
-    <div className="tool-page i2p-page">
+    <main className="tool-page i2p-page">
       <PageNavigation section="Small tools" />
 
       <h1 className="i2p-title">Images to PDF</h1>
       <p className="i2p-desc">
-        Combine multiple images into a single PDF. Drag to reorder.
+        Combine multiple images into a single PDF. Drag or use the arrows to reorder pages.
       </p>
 
       {error && <p className="tool-error" role="alert">{error}</p>}
 
-      {/* Drop zone */}
-      <div
-        className="i2p-dropzone"
-        onDrop={handleDrop}
-        onDragOver={(e) => e.preventDefault()}
-      >
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          disabled={generating}
-          onChange={handleFile}
-          className="i2p-file-input"
-          id="i2p-upload"
-        />
-        <label htmlFor="i2p-upload" className="i2p-dropzone-label">
-          Drop images here or click to upload
-        </label>
-      </div>
+      <ImageUpload multiple compact={images.length > 0} disabled={generating} onFiles={addFiles} />
 
       {/* Image list */}
       {images.length > 0 && (
@@ -211,9 +168,12 @@ export default function ImagesToPdf() {
                 key={entry.id}
                 className="i2p-item"
                 draggable={!generating}
-                onDragStart={() => handleDragStart(idx)}
-                onDragEnter={() => handleDragEnter(idx)}
-                onDragEnd={handleDragEnd}
+                onDragStart={() => { dragItem.current = idx }}
+                onDragEnd={() => { dragItem.current = null }}
+                onDrop={event => {
+                  event.preventDefault()
+                  if (dragItem.current !== null) moveImage(dragItem.current, idx)
+                }}
                 onDragOver={(e) => e.preventDefault()}
               >
                 <span className="i2p-item-handle">&#x2630;</span>
@@ -224,6 +184,10 @@ export default function ImagesToPdf() {
                   style={{ transform: `rotate(${entry.rotation}deg)` }}
                 />
                 <span className="i2p-item-name">{entry.file.name}</span>
+                <button className="i2p-item-move" disabled={generating || idx === 0}
+                  aria-label={`Move ${entry.file.name} up`} onClick={() => moveImage(idx, idx - 1)}>↑</button>
+                <button className="i2p-item-move" disabled={generating || idx === images.length - 1}
+                  aria-label={`Move ${entry.file.name} down`} onClick={() => moveImage(idx, idx + 1)}>↓</button>
                 <button
                   className="i2p-item-rotate"
                   onClick={() => rotateImage(entry.id)}
@@ -270,6 +234,6 @@ export default function ImagesToPdf() {
           </div>
         </>
       )}
-    </div>
+    </main>
   )
 }

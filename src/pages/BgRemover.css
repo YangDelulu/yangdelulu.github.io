@@ -34,72 +34,6 @@
   color: var(--accent);
 }
 
-/* Instructions */
-.bgr-instructions {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-  line-height: 1.65;
-}
-
-.bgr-instructions p {
-  margin-bottom: 0.5rem;
-}
-
-.bgr-instructions ol {
-  list-style: decimal;
-  padding-left: 1.25rem;
-  margin: 0.5rem 0;
-}
-
-.bgr-instructions ol li {
-  padding-left: 0.25rem;
-  margin-bottom: 0.35rem;
-  color: var(--text-muted);
-  font-size: 0.87rem;
-}
-
-.bgr-instructions ol li::before {
-  display: none;
-}
-
-.bgr-tip {
-  margin-top: 0.75rem;
-  padding: 0.6rem 0.85rem;
-  background: var(--accent-dim);
-  border-radius: 6px;
-  font-size: 0.84rem;
-  color: var(--text);
-}
-
-/* Drop zone */
-.bgr-dropzone {
-  position: relative;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 2.5rem 1.5rem;
-  text-align: center;
-  transition: border-color 0.2s;
-  margin-bottom: 1.5rem;
-}
-
-.bgr-dropzone:hover {
-  border-color: var(--accent);
-}
-
-.bgr-file-input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.bgr-dropzone-label {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
 /* Controls */
 .bgr-controls {
   background: var(--bg-card);
@@ -123,6 +57,7 @@
 }
 
 .bgr-slider-row input[type='range'] {
+  min-width: 0;
   flex: 1;
   accent-color: var(--accent);
   height: 6px;
@@ -258,6 +193,8 @@
 
 /* Responsive */
 @media (max-width: 600px) {
+  .bgr-tab { padding: .5rem .3rem; }
+  .bgr-slider-row { gap: .6rem; }
 }
 
 .bgr-canvas-wrapper {

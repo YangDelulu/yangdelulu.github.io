@@ -109,8 +109,8 @@
 }
 
 .tz-city-name {
-  font-size: 2.2px;
-  fill: var(--text-muted);
+  font-size: 3.25px;
+  fill: white;
   font-family: var(--font);
   font-weight: 500;
   pointer-events: none;
@@ -118,7 +118,7 @@
 }
 
 .tz-city-time {
-  font-size: 2.4px;
+  font-size: 3.25px;
   fill: #facc15;
   font-family: var(--font-mono);
   font-weight: 600;
@@ -132,12 +132,14 @@
 
 /* City list */
 .tz-city-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: .35rem;
 }
 
 .tz-city-row {
+  border-left: 3px solid transparent;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -152,7 +154,8 @@
 }
 
 .tz-city-row--home {
-  border-left: 3px solid var(--accent);
+  border-color: var(--accent);
+  background: var(--bg-tag);
 }
 
 .tz-city-dot {
@@ -194,6 +197,15 @@
   color: var(--accent);
 }
 
+.tz-note { margin: 0 0 1rem; font-size: .82rem; color: var(--text-muted); }
+.tz-now-btn[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+.tz-map .tz-city-name, .tz-map .tz-city-time {
+  paint-order: stroke;
+  stroke: #101829;
+  stroke-width: 1px;
+}
+.tz-city-row-time, .tz-city-row-date { white-space: nowrap; }
+
 /* Responsive */
 @media (max-width: 600px) {
 
@@ -209,4 +221,12 @@
   .tz-city-row-name {
     min-width: 90px;
   }
+  .tz-map-container { display: none; }
+  .tz-time-input .tz-date-input { width: 100%; }
+  .tz-controls { gap: .8rem; margin-bottom: .85rem; }
+  .tz-control select, .tz-now-btn, .tz-time-input .tz-date-input { min-height: 42px; }
+  .tz-city-row { display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .6rem; }
+  .tz-city-row-offset { grid-column: 2; }
+  .tz-city-row-time { grid-column: 3; grid-row: 1; }
+  .tz-city-row-date { text-align: right; }
 }

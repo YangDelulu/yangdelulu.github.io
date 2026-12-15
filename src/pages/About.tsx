@@ -13,7 +13,7 @@ export default function About() {
 
       <div className="about-copy">
         <p>Hi, I’m Yang. I like making things for my own use. This little corner of the internet is home to my side projects, handy tools, and stories from games I’ve enjoyed.</p>
-        <p>Outside of that: shows, gaming, and other sussy things.</p>
+        <p>In my free time I’m usually watching shows, gaming, or doing other sussy things.</p>
         <p>I’ll eat literally anything. Food recommendations welcome.</p>
       </div>
 
