@@ -2,6 +2,29 @@
 
 Patch 1.0 · 14 December 2026 · T15+ mapping
 
+## Spectre lookup
+
+The [JSON index](poeSpectres.json) groups 731 names from [Part-Time Exile](https://www.parttimeexile.com/minions),
+[Path of Muffins](https://pathofmuffins.com/spectres) and the [Spectre Wiki](https://poe2spectrewiki.com/all-spectres-cost-type-and-locations/).
+It includes the [Acts 5–6 list](https://poe2spectrewiki.com/1-0-new-spectres-act-56/).
+Use `spectres[name]` for costs by source, roles, skill IDs and variants.
+Check `status` for bosses, uncertain corpses and historical listings. Roles combine
+all forms. Confirm the zone and skills of the bound form before spending Spirit.
+The index screens game data. Only the field tests below have build measurements.
+
+### Candidates to test
+
+- [Flamehorn Gladiator](https://poe2db.tw/us/Flamehorn_Gladiator) costs 50 Spirit
+  in The Grand Arena. Its ally buff has a 15s cooldown. Check if a Reaver gets
+  the buff and whether its damage changes when the horn sounds.
+- [Drudge Osseodon](https://poe2db.tw/us/Drudge_Osseodon) costs 99 Spirit in
+  The Bone Pits. Its Sunder lists 10,000 armour break on hit. Compare the time
+  to first full break against the cactus pair on the same boss without other
+  break sources. Check recasts and keep a source of poison for Impale.
+- [Slab-clotted Crawler](https://poe2db.tw/us/Slab-clotted_Crawler) costs 44 or
+  53 Spirit in Plaza of Patrons. Its Ensnaring Arrow is a ranged attack. Check
+  whether it reduces the boss Impale counter with Excision.
+
 ## Parasitic Cacti for ranged armour break
 
 Bind [Parasitic Cacti](https://poe2db.tw/us/Parasitic_Cacti) in Act 5, Gardens of Cecilia.
