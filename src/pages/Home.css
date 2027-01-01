@@ -110,10 +110,11 @@
   transform: translate(calc(var(--x) - 50cqw - 50%), calc(var(--y) - var(--center-y, 50cqh) - 50%));
   transition: transform .6s cubic-bezier(.18,.7,.2,1), opacity .35s, visibility .6s;
 }
-.orbit-slot--stories { --x: 15cqw; --y: 16cqh; --width: 21cqw; }
-.orbit-slot--dota { --x: 38cqw; --y: 11cqh; --width: 19cqw; }
-.orbit-slot--deadlock { --x: 61cqw; --y: 14cqh; --width: 19cqw; }
-.orbit-slot--poe2 { --x: 84cqw; --y: 21cqh; --width: 20cqw; }
+.orbit-slot--stories { --x: 11cqw; --y: 16cqh; --width: 21cqw; }
+.orbit-slot--dota { --x: 32cqw; --y: 12cqh; --width: 18cqw; }
+.orbit-slot--deadlock { --x: 51.5cqw; --y: 11cqh; --width: 18cqw; }
+.orbit-slot--poe1 { --x: 71cqw; --y: 15cqh; --width: 18cqw; }
+.orbit-slot--poe2 { --x: 90.5cqw; --y: 20cqh; --width: 18cqw; }
 .orbit-slot--editor { --x: 9cqw; --y: 46cqh; }
 .orbit-slot--backgrounds { --x: 28cqw; --y: 53cqh; }
 .orbit-slot--colors { --x: 72cqw; --y: 47cqh; }
@@ -163,16 +164,17 @@
 @media (max-width: 980px) {
   .gravity-field { height: 760px; max-width: 800px; }
   .orbit-slot { width: 28cqw; }
-  .orbit-slot--stories { --x: 16cqw; --y: 11cqh; }
-  .orbit-slot--dota { --x: 50cqw; --y: 8cqh; }
-  .orbit-slot--deadlock { --x: 84cqw; --y: 12cqh; }
+  .orbit-slot--stories { --x: 12cqw; --y: 11cqh; }
+  .orbit-slot--dota { --x: 37.5cqw; --y: 9cqh; }
+  .orbit-slot--deadlock { --x: 62.5cqw; --y: 9cqh; }
+  .orbit-slot--poe1 { --x: 88cqw; --y: 12cqh; }
   .orbit-slot--poe2 { --x: 21cqw; --y: 31cqh; }
   .orbit-slot--editor { --x: 79cqw; --y: 32cqh; }
   .orbit-slot--backgrounds { --x: 15cqw; --y: 51cqh; }
   .orbit-slot--colors { --x: 85cqw; --y: 50cqh; }
   .orbit-slot--pdf { --x: 21cqw; --y: 69cqh; }
   .orbit-slot--braille { --x: 79cqw; --y: 69cqh; }
-  @media (min-width: 701px) { .orbit-slot:nth-last-child(-n+4) { width: 23cqw; } }
+  @media (min-width: 701px) { .orbit-slot:nth-child(-n+4), .orbit-slot:nth-last-child(-n+4) { width: 23cqw; } }
   .orbit-slot--units { --x: 12cqw; --y: 88cqh; }
   .orbit-slot--clock { --x: 37.5cqw; --y: 91cqh; }
   .orbit-slot--qr { --x: 62.5cqw; --y: 91cqh; }
@@ -194,16 +196,17 @@
   .orbit-slot--stories { --y: 7cqh; }
   .orbit-slot--dota { --y: 6cqh; }
   .orbit-slot--deadlock { --y: 18cqh; }
-  .orbit-slot--poe2 { --y: 17cqh; }
-  .orbit-slot--editor { --y: 29cqh; }
-  .orbit-slot--backgrounds { --y: 28cqh; }
-  .orbit-slot--colors { --y: 59cqh; }
-  .orbit-slot--pdf { --y: 58cqh; }
-  .orbit-slot--braille { --y: 70cqh; }
-  .orbit-slot--units { --y: 69cqh; }
-  .orbit-slot--clock { --y: 81cqh; }
-  .orbit-slot--qr { --y: 80cqh; }
-  .orbit-slot--about:last-child { --x: 50cqw; --y: 93cqh; }
+  .orbit-slot--poe1 { --y: 17cqh; }
+  .orbit-slot--poe2 { --y: 29cqh; }
+  .orbit-slot--editor { --y: 28cqh; }
+  .orbit-slot--backgrounds { --y: 59cqh; }
+  .orbit-slot--colors { --y: 58cqh; }
+  .orbit-slot--pdf { --y: 70cqh; }
+  .orbit-slot--braille { --y: 69cqh; }
+  .orbit-slot--units { --y: 81cqh; }
+  .orbit-slot--clock { --y: 80cqh; }
+  .orbit-slot--qr { --y: 93cqh; }
+  .orbit-slot--about { --y: 92cqh; }
   .orbit-card { padding: .75rem .55rem; border-radius: 11px; }
   .orbit-card h2 { font-size: 1rem; }
   .orbit-card svg:first-child { width: 20px; height: 20px; }

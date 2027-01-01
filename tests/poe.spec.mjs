@@ -82,84 +82,122 @@ test('right click toggles progress, advances to the next act and resumes', async
   await expect(page.locator('.poe-map').nth(1)).toBeInViewport({ ratio: 1 })
 })
 
-test.describe('touch', () => {
-  test.use({ hasTouch: true, viewport: { width: 320, height: 740 } })
-  test('phone can tap, fit and pan all acts with storage blocked', async ({ page }) => {
-    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw Error() } }))
-    await page.goto('/#/tools/poe2')
-    await page.locator('.poe-pin[aria-current]').first().tap()
-    await page.getByRole('button', { name: 'Mark done' }).tap()
-    await expect(page.getByText(/Storage unavailable/)).toBeVisible()
-    const view = page.locator('.poe-scroll')
-    for (const [i, button] of (await page.locator('.poe-acts button').all()).entries()) {
-      await button.tap()
-      await page.getByRole('button', { name: 'Fit map' }).tap()
-      expect(await view.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-      await expect(button).toHaveAttribute('aria-current', 'step')
-      await page.getByRole('button', { name: 'Enlarge' }).tap()
-      expect(await view.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
-      await expect(button).toHaveAttribute('aria-current', 'step')
-      await expect(page.locator('.poe-pin[aria-current]').nth(i)).toBeInViewport({ ratio: 1 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+for (const { game, edges, pins } of [
+  { game: 'poe1', edges: [15, 18, 15, 9, 10, 16, 15, 15, 12, 9], pins: [5, 7, 8, 4, 4, 6, 7, 7, 4, 5] },
+  { game: 'poe2', edges: [14, 19, 17, 17, 18, 8], pins: [6, 8, 8, 8, 4, 2] },
+]) {
+  test.describe(game + ' touch', () => {
+    test.use({ hasTouch: true, viewport: { width: 320, height: 740 } })
+    test('tapping the selected act brings the next stop back after a pan', async ({ page }) => {
+      await page.goto('/#/tools/' + game)
+      const next = page.locator('.poe-pin[aria-current]').first()
+      await page.locator('.poe-scroll').evaluate(el => { el.scrollLeft = el.scrollWidth })
+      await expect(next).not.toBeInViewport()
+      await page.locator('.poe-acts button').first().tap()
+      await expect(next).toBeInViewport({ ratio: 0.99999 })
+    })
+
+    test('phone can tap, fit and pan all acts with storage blocked', async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw Error() } }))
+      await page.goto('/#/tools/' + game)
+      await page.locator('.poe-pin[aria-current]').first().tap()
+      await page.getByRole('button', { name: 'Mark done' }).tap()
+      await expect(page.getByText(/Storage unavailable/)).toBeVisible()
+      const view = page.locator('.poe-scroll')
+      for (const [i, button] of (await page.locator('.poe-acts button').all()).entries()) {
+        await button.tap()
+        await page.getByRole('button', { name: 'Fit map' }).tap()
+        expect(await view.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+        await expect(button).toHaveAttribute('aria-current', 'step')
+        await page.getByRole('button', { name: 'Enlarge' }).tap()
+        expect(await view.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+        await expect(button).toHaveAttribute('aria-current', 'step')
+        // Intersection ratios can round down on scaled SVGs. Check the four edges directly.
+        const pin = page.locator('.poe-pin[aria-current]').nth(i)
+        await expect(pin).toBeVisible()
+        const bounds = await pin.boundingBox()
+        const frame = await view.boundingBox()
+        const bar = await page.locator('.poe-bar').boundingBox()
+        expect(bounds.x).toBeGreaterThanOrEqual(frame.x)
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(frame.x + frame.width)
+        expect(bounds.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize().height)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+      }
+    })
+  })
+
+  test(game + ' keeps the selected act when multiple acts fit at the end of the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 1366 })
+    await page.goto('/#/tools/' + game)
+    await page.locator('.poe-notes').evaluate(notes => { notes.open = false })
+    await page.getByRole('button', { name: 'Fit map' }).click()
+    const buttons = page.locator('.poe-acts button')
+    for (const i of [pins.length - 2, pins.length - 1, 0, pins.length - 1]) {
+      await buttons.nth(i).click()
+      // Wait for scroll tracking to run after the button's own click handler.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await expect(buttons.nth(i)).toHaveAttribute('aria-current', 'step')
+      await expect(page.locator('.poe-map').nth(i)).toBeInViewport({ ratio: 0.99999 })
     }
   })
-})
 
-test('all labels, arrows and popups fit a laptop screen', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/#/tools/poe2')
-  for (const [i, count] of [14, 19, 17, 17, 18, 8].entries()) {
-    await page.locator('.poe-acts button').nth(i).click()
-    const section = page.locator('.poe-act').nth(i)
-    await expect(section.locator('.poe-pin')).toHaveCount([6, 8, 8, 8, 4, 2][i])
-    await expect(section.locator('.poe-start')).toHaveCount(1)
-    await expect(section.locator('.poe-town')).toContainText('TOWN')
-    await expect(section.locator('.poe-region').first()).toBeVisible()
-    await expect(section.locator('.poe-map > g[stroke]')).toHaveCount(count)
-    await expect(section.locator('.poe-leg').first()).toBeVisible()
-    const clipped = await section.locator('.poe-box').evaluateAll(boxes => boxes.filter(box => {
-      const rect = box.getBoundingClientRect()
-      return rect.left < 0 || rect.right > innerWidth || rect.top < 0 || rect.bottom > innerHeight ||
-        [...box.parentElement.querySelectorAll('text')].some(label => {
-          const text = label.getBoundingClientRect()
-          return text.left < rect.left || text.right > rect.right
-        })
-    }).map(box => box.parentElement.textContent))
-    expect(clipped).toEqual([])
-    const problems = await section.locator('.poe-map').evaluate(svg => {
-      const rects = [...svg.querySelectorAll('.poe-box')].map(el => el.getBoundingClientRect())
-      const issues = []
-      for (const [i, a] of rects.entries()) {
-        if (rects.slice(i + 1).some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) issues.push('overlap')
-      }
-      for (const path of svg.querySelectorAll(':scope > g[stroke] > path:first-child')) {
-        const matrix = path.getScreenCTM()
-        const length = path.getTotalLength()
-        if (length < 12) issues.push('short arrow')
-        for (let d = 2; d < length; d += 2) {
-          const { x, y } = path.getPointAtLength(d).matrixTransform(matrix)
-          if (rects.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom)) issues.push('blocked arrow')
-        }
-      }
-      return issues
-    })
-    expect(problems, 'act ' + (i + 1)).toEqual([])
-    for (const pin of await section.locator('.poe-pin').all()) {
-      await expect(pin.locator('.poe-target')).toHaveText(/\S/)
-      await expect(pin.locator('.poe-prize')).toHaveText(/\S/)
-      await pin.click()
+  test(game + ' labels, arrows and popups fit a laptop screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/#/tools/' + game)
+    for (const [i, count] of edges.entries()) {
+      await page.locator('.poe-acts button').nth(i).click()
+      const section = page.locator('.poe-act').nth(i)
+      await expect(section.locator('.poe-pin')).toHaveCount(pins[i])
+      await expect(section.locator('.poe-start')).toHaveCount(1)
+      await expect(section.locator('.poe-town')).toContainText('TOWN')
+      await expect(section.locator('.poe-region').first()).toBeVisible()
+      await expect(section.locator('.poe-map > g[stroke]')).toHaveCount(count)
       await expect(section.locator('.poe-leg').first()).toBeVisible()
-      await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
-      await page.keyboard.press('Escape')
+      const clipped = await section.locator('.poe-box').evaluateAll(boxes => boxes.filter(box => {
+        const rect = box.getBoundingClientRect()
+        return rect.left < 0 || rect.right > innerWidth || rect.top < 0 || rect.bottom > innerHeight ||
+          [...box.parentElement.querySelectorAll('text')].some(label => {
+            const text = label.getBoundingClientRect()
+            return text.left < rect.left || text.right > rect.right
+          })
+      }).map(box => box.parentElement.textContent))
+      expect(clipped).toEqual([])
+      const problems = await section.locator('.poe-map').evaluate(svg => {
+        const rects = [...svg.querySelectorAll('.poe-box')].map(el => el.getBoundingClientRect())
+        const issues = []
+        for (const [i, a] of rects.entries()) {
+          if (rects.slice(i + 1).some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)) issues.push('overlap')
+        }
+        for (const path of svg.querySelectorAll(':scope > g[stroke] > path:first-child')) {
+          const matrix = path.getScreenCTM()
+          const length = path.getTotalLength()
+          if (length < 12) issues.push('short arrow')
+          for (let d = 2; d < length; d += 2) {
+            const { x, y } = path.getPointAtLength(d).matrixTransform(matrix)
+            if (rects.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom)) issues.push('blocked arrow')
+          }
+        }
+        return issues
+      })
+      expect(problems, 'act ' + (i + 1)).toEqual([])
+      for (const pin of await section.locator('.poe-pin').all()) {
+        await expect(pin.locator('.poe-target')).toHaveText(/\S/)
+        await expect(pin.locator('.poe-prize')).toHaveText(/\S/)
+        await pin.click()
+        await expect(section.locator('.poe-leg').first()).toBeVisible()
+        await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
+        await page.keyboard.press('Escape')
+      }
+      for (const gate of await section.locator('.poe-gate').all()) {
+        await gate.click()
+        await expect(page.getByRole('dialog')).toContainText('Route requirement')
+        await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
+        await page.keyboard.press('Escape')
+      }
     }
-    for (const gate of await section.locator('.poe-gate').all()) {
-      await gate.click()
-      await expect(page.getByRole('dialog')).toContainText('Route requirement')
-      await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
-      await page.keyboard.press('Escape')
-    }
-  }
-})
+  })
+}
 
 test('ascendancy timing separates access from recommendations and supports early clears', async ({ page }) => {
   await page.goto('/#/tools/poe2')
@@ -244,4 +282,81 @@ test('existing Chaos completion includes the newly separated key pickup', async 
   await expect(page.locator('.poe-ascendancy.complete')).toHaveCount(2)
   await expect(page.getByRole('button', { name: /3. Chimeral Wetlands/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.poe-progress')).toContainText('3 / 36')
+})
+
+test('Wraeclast shows skill book returns, all trials, Labyrinths and Kitava penalties', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.orbit-card--poe1').click()
+  await expect(page).toHaveURL(/#\/tools\/poe1$/)
+  await expect(page.locator('.poe-act')).toHaveCount(10)
+  await expect(page.locator('.poe-map').first()).toHaveCSS('background-image', /poe1-atlas\.svg/)
+  await expect(page.locator('.poe-trial')).toHaveCount(12)
+  await expect(page.locator('.poe-ascendancy')).toHaveCount(3)
+  const books = page.locator('.poe-prize').filter({ hasText: /^\+[12] passive/ })
+  await expect(books).toHaveCount(23)
+  await expect(books.filter({ hasText: 'or a bonus' })).toHaveCount(1)
+  await expect(books.filter({ hasText: '+2 passives' })).toHaveCount(1)
+  await expect(page.locator('.poe-notes')).toContainText('/passives')
+  const acts = page.locator('.poe-acts button')
+  const dialog = page.getByRole('dialog')
+  await acts.nth(1).click()
+  await page.getByRole('button', { name: /The Way Forward/ }).press('Enter')
+  await expect(dialog).toContainText('Lioneye’s Watch in Act 1')
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://poedb.tw/us/The_Way_Forward')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Deal with the Bandits/ }).click()
+  await expect(dialog).toContainText('Eramir')
+  await expect(dialog).toContainText('Kraityn')
+  await acts.nth(4).click()
+  await expect(page.locator('.poe-act').nth(4)).toContainText('−30% all resistances')
+  await acts.last().click()
+  await page.getByRole('button', { name: /Merciless Labyrinth/ }).click()
+  await expect(dialog).toContainText('before Kitava')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Kitava · final/ }).click()
+  await expect(dialog).toContainText('Lani')
+  await expect(dialog).toContainText('−60%')
+})
+
+test('the two campaigns resume and reset independently through site search', async ({ page }) => {
+  await page.goto('/#/tools/poe2')
+  await page.locator('.poe-pin').first().click({ button: 'right' })
+  async function search(query) {
+    await page.getByRole('button', { name: 'Search site' }).click()
+    await page.getByRole('searchbox').fill(query)
+    await page.getByRole('searchbox').press('Enter')
+    await expect(page).toHaveURL('/#/tools/' + query)
+  }
+  await search('poe1')
+  const progress = page.locator('.poe-progress')
+  await expect(progress).toContainText('0 / 57')
+  for (const pin of await page.locator('.poe-act').first().locator('.poe-pin').all()) {
+    await pin.click({ button: 'right' })
+  }
+  await page.reload()
+  await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
+  await expect(progress).toContainText('5 / 57')
+  await expect(page.locator('.poe-trial-progress')).toHaveText('1 / 12 trials')
+  page.once('dialog', d => d.accept())
+  await page.getByRole('button', { name: 'Reset all' }).click()
+  await expect(progress).toContainText('0 / 57')
+  await expect(page.locator('.poe-trial-progress')).toHaveText('0 / 12 trials')
+  await search('poe2')
+  await expect(progress).toContainText('1 / 36')
+})
+
+test('keyboard focus keeps narrow-map markers in view and can open their details', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/#/tools/poe1')
+  const act = page.locator('.poe-act').first()
+  await act.locator('.poe-pin').first().focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const depths = act.getByRole('button', { name: /Flooded Depths/ })
+  await expect(depths).toBeFocused()
+  await expect(depths).toBeInViewport({ ratio: 0.99999 })
+  await depths.press('Enter')
+  await expect(page.getByRole('dialog')).toContainText('Tarkleigh')
+  await page.keyboard.press('Escape')
+  await expect(depths).toBeFocused()
 })

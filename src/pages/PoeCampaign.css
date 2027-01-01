@@ -128,3 +128,37 @@
   .poe-actions { flex-wrap: wrap; gap: .6rem; }
   .poe-warning { margin: 0; }
 }
+
+/* Wraeclast revisits each region in the second half of the campaign. */
+.poe1 .poe-acts { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.poe1 .poe-acts button { line-height: 1.35; border-bottom: 2px solid var(--border); }
+.poe1 .poe-acts button[aria-current] { border-color: var(--gold); }
+.poe1 .poe-acts button:hover { border-color: var(--gold); }
+.poe1 .poe-atlas { background: #091620; }
+.poe1 .poe-map { background: url('/images/poe1-atlas.svg') no-repeat; background-size: 100% 1000%; }
+.poe1 .poe-act { padding: 0; }
+.poe1 .poe-act + .poe-act { border-top: 1px solid #876d46; }
+.poe1 .poe-act-title { background: linear-gradient(90deg, #192733, #0d1b25 60%, #14232b); }
+.poe1 .poe-act-title h2 { font: 600 1.4rem Georgia, serif; letter-spacing: .01em; }
+.poe1 .poe-act-title h2 span { font: 600 .74rem var(--font); letter-spacing: .13em; }
+.poe1 .poe-hint { min-height: 38px; }
+.poe1 .poe-box { filter: drop-shadow(0 2px 3px #03101380); }
+.poe1 .poe-trial-progress { color: #dcbaff; font-variant-numeric: tabular-nums; }
+.poe1 .poe-trial .poe-prize { fill: #dcbaff; }
+.poe1 .poe-trial:not(.complete, [aria-current], [aria-expanded=true], :hover, :focus-visible) .poe-box { stroke: #b796e0; fill: #211e32; }
+.poe1 .poe-pin .poe-place { font-size: 15px; }
+.poe1 .poe-notes code { color: var(--jade); }
+@media (min-width: 1075px) {
+  .poe1 .poe-acts span { display: block; margin: .1rem 0 0; }
+}
+@media (max-width: 740px) {
+  .poe1 .poe-acts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .poe1 .poe-acts button { padding-block: .45rem; }
+  .poe1 .poe-act-title h2 { font-size: 1.05rem; }
+  .poe1 .poe-act-title h2 span { font-size: .67rem; }
+  .poe1 .poe-heading h1 { font-size: .9rem; }
+  .poe1 .poe-progress { min-width: 130px; }
+  .poe1 .poe-legend { column-gap: .4rem; }
+  .poe1 .poe-warning { margin-left: auto; }
+  .poe1 .poe-map [role=button] { scroll-margin-top: 200px; }
+}

@@ -1,20 +1,18 @@
-import type { Dispatch, FocusEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent, PointerEvent, SetStateAction } from 'react'
+import type { Dispatch, FocusEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent, PointerEvent, ReactNode, SetStateAction } from 'react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import PageNavigation from '../components/PageNavigation'
-import { acts, patch } from '../data/poeCampaign'
 import type { Act } from '../data/poeCampaign'
 import './PoeCampaign.css'
 
-const key = 'poe2-campaign-' + patch
-const total = acts.reduce((sum, act) => sum + act.stops.length, 0)
+type Campaign = { game: 1 | 2, acts: Act[], patch: string, children: ReactNode }
 
-function readProgress(): string[] {
+function readProgress(key: string, acts: Act[], game: Campaign['game']): string[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
     // The original checklist combined the Wetlands key with the Chaos trial.
     const data = saved && typeof saved === 'object' && 'done' in saved ? saved.done : saved
     if (!Array.isArray(data)) return []
-    if (Array.isArray(saved) && data.includes('2chaos')) data.push('2wet')
+    if (game === 2 && Array.isArray(saved) && data.includes('2chaos')) data.push('2wet')
     return acts.flatMap((act, i) => act.stops.map(stop => i + stop.at))
       .filter(id => data.includes(id))
   } catch { return [] }
@@ -73,6 +71,11 @@ function Crown() {
   return <path aria-hidden="true" fill="#d3b1ff" d="M-9 -5L-4 0 0 -8 4 0 9 -5 7 4H-7ZM-7 6H7V8H-7Z" />
 }
 
+function TrialProgress({ acts, done }: { acts: Act[], done: string[] }) {
+  const trials = acts.flatMap((act, i) => act.stops.filter(stop => stop.kind === 'Trial').map(stop => i + stop.at))
+  return <output className="poe-trial-progress">{trials.filter(id => done.includes(id)).length} / {trials.length} trials</output>
+}
+
 function Lock({ x = 0 }: { x?: number }) {
   return <g transform={`translate(${x} 0)`} aria-hidden="true">
     <path d="M-3 0V-3a3 3 0 0 1 6 0V0" fill="none" stroke="#ffc680" strokeWidth="2" />
@@ -88,14 +91,27 @@ function route(act: Act, via: string) {
   return via.split(' | ').map(leg => leg.split(' ').map(id => act.places[id][0]).join(' → ')).join('  ·  ↩ ')
 }
 
-function nextStop(index: number, done: string[]) {
-  return acts[index].stops.find(stop => !done.includes(index + stop.at))
+function nextStop(act: Act, index: number, done: string[]) {
+  return act.stops.find(stop => !done.includes(index + stop.at))
 }
 
-function StopCard({ card, done, toggle, dismiss }: Progress & { card: Card, dismiss: () => void }) {
+function centerStop(view: HTMLElement, section: Element) {
+  if (view.scrollWidth <= view.clientWidth) return
+  const marker = section.querySelector('.poe-map [role=button]:focus-visible')
+    ?? section.querySelector('.poe-pin[aria-current]')
+    ?? section.querySelector('.poe-start')
+  if (!marker) return
+  const pin = marker.getBoundingClientRect()
+  const frame = view.getBoundingClientRect()
+  view.scrollLeft += pin.left + pin.width / 2 - frame.left - frame.width / 2
+}
+
+function StopCard({ act, game, card, done, toggle, dismiss }: Progress & {
+  act: Act, game: Campaign['game'], card: Card, dismiss: () => void
+}) {
   const panel = useRef<HTMLDivElement>(null)
   const { index, id, anchor, pinned } = card
-  const act = acts[index]
+  const database = game === 1 ? 'PoEDB' : 'PoE2DB'
   const stop = act.stops.find(item => item.at === id)
   const name = act.places[id][0]
   const checked = done.includes(index + id)
@@ -126,7 +142,7 @@ function StopCard({ card, done, toggle, dismiss }: Progress & { card: Card, dism
       el.style.left = Math.max(8, Math.min(window.innerWidth - width - 8, x)) + 'px'
     }
     function onScroll() {
-      if (pinned) position()
+      if (pinned || anchor.matches(':focus-visible')) position()
       else dismiss()
     }
     function outside(e: Event) {
@@ -173,21 +189,22 @@ function StopCard({ card, done, toggle, dismiss }: Progress & { card: Card, dism
     <p>{stop?.task ?? act.gates[id]}</p>
     {pinned ? <div className="poe-controls">
       {stop && <button onClick={() => toggle(index, id)}>{checked ? 'Undo completion' : 'Mark done'}</button>}
-      <a target="_blank" rel="noreferrer" href={'https://poe2db.tw/us/' + (stop?.source ?? 'Act_' + (index + 1))}>PoE2DB ↗</a>
+      <a target="_blank" rel="noreferrer" href={'https://' + database.toLowerCase() + '.tw/us/' + (stop?.source ?? 'Act_' + (index + 1))}>{database} ↗</a>
     </div> : <small>Click to pin{stop && (checked ? ' · Right-click to undo' : ' · Right-click to complete')}</small>}
   </div>
 }
 
 type MapProps = Progress & {
+  game: Campaign['game']
+  act: Act
   index: number
   card: Card | null
   setCard: Dispatch<SetStateAction<Card | null>>
 }
 
-function ActMap({ index, done, card, setCard, toggle }: MapProps) {
-  const act = acts[index]
+function ActMap({ game, act, index, done, card, setCard, toggle }: MapProps) {
   const start = act.routes[0].split(' ')[0]
-  const next = nextStop(index, done)
+  const next = nextStop(act, index, done)
   const completed = act.stops.filter(s => done.includes(index + s.at)).length
   const preview = act.stops.find(stop => stop.at === card?.id)
   const target = preview ?? next
@@ -208,7 +225,11 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
       'aria-describedby': card?.id === id && !card.pinned ? 'poe-card' : undefined,
       onPointerMove: (e: PointerEvent<SVGGElement>) => { if (e.pointerType === 'mouse') show(e.currentTarget) },
       onPointerLeave: leave,
-      onFocus: (e: FocusEvent<SVGGElement>) => { if (e.currentTarget.matches(':focus-visible')) show(e.currentTarget) },
+      onFocus: (e: FocusEvent<SVGGElement>) => {
+        if (!e.currentTarget.matches(':focus-visible')) return
+        e.currentTarget.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' })
+        show(e.currentTarget)
+      },
       onBlur: leave,
       onClick: (e: MouseEvent<SVGGElement>) => pin(e.currentTarget),
       onKeyDown: (e: ReactKeyboardEvent<SVGGElement>) => {
@@ -222,31 +243,34 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
       <h2><span>Act {index + 1}</span> {act.name}</h2>
       <span>{completed} / {act.stops.length} {next ? 'stops' : 'complete ✓'}</span>
     </div>
-    <svg className="poe-map" viewBox="0 0 1200 450" role="group" aria-label={act.name + ' route map'}>
+    <svg className="poe-map" style={game === 1 ? { backgroundPositionY: index * 100 / 9 + '%' } : undefined}
+      viewBox="0 0 1200 450" role="group" aria-label={act.name + ' route map'}>
       <TravelLines act={act} via={via} /><TravelLines act={act} via={via} side />
       {Object.keys(act.places).map(id => {
         const { name, x, y, n, town, width, height } = marker(act, id)
         const checked = done.includes(index + id)
         const transform = `translate(${x} ${y})`
         const box = <rect className="poe-box" x={-width / 2} y={-height / 2} width={width} height={height} rx={n >= 0 || town ? 6 : 16} />
+        const startBadge = id === start && <g className="poe-start" transform={`translate(0 ${game === 1 && town ? height / 2 + 9 : -height / 2 - 9})`}>
+          <rect x="-32" y="-10" width="64" height="20" rx="4" fill="#ffe1a0" />
+          <text y="4" fontWeight="800" fontSize="11" letterSpacing="1.6" fill="#172126">START</text>
+        </g>
         if (act.gates[id]) return <g key={id} transform={transform} className="poe-region poe-gate"
           role="button" tabIndex={0} aria-label={'Unlock ' + name} {...interactions(id)}>
-          {box}<Lock x={14 - width / 2} />
+          {box}{startBadge}<Lock x={14 - width / 2} />
           <text className="poe-place" x="7" y="5">{name}</text>
         </g>
         if (n < 0) return <g key={id} transform={transform} className={town ? 'poe-town' : 'poe-region'}>
-          {box}
-          {id === start && <g className="poe-start" transform={`translate(0 ${-height / 2 - 9})`}>
-            <rect x="-32" y="-10" width="64" height="20" rx="4" fill="#ffe1a0" />
-            <text y="4" fontWeight="800" fontSize="11" letterSpacing="1.6" fill="#172126">START</text>
-          </g>}
+          {box}{startBadge}
           {town ? <TownBadge y={-14} /> : <path d="M0 -5L5 0 0 5 -5 0Z" transform={`translate(${14 - width / 2} 0)`} fill="#bccacf" />}
           <text className="poe-place" x={town ? 0 : 7} y={town ? 15 : 5}>{name}</text>
         </g>
         const item = act.stops[n]
         const timing = item.ascendancy
+        const labelWidth = item.msq ? 146 : 164
+        const longLabel = game === 1 && name.length >= (item.msq ? 19 : 23)
         const advice = timing ? `, opens after ${timing.opens}, suggested after ${timing.after}` : ''
-        return <g key={id} transform={transform} className={'poe-pin' + (timing ? ' poe-ascendancy' : '') + (checked ? ' complete' : '')} role="button" tabIndex={0}
+        return <g key={id} transform={transform} className={'poe-pin' + (timing ? ' poe-ascendancy' : item.kind === 'Trial' ? ' poe-trial' : '') + (checked ? ' complete' : '')} role="button" tabIndex={0}
           aria-label={`${n + 1}. ${name}, ${item.target}${item.msq ? ', MSQ: ' + item.msq : ''}, ${item.prize}${advice}${checked ? ', complete' : ''}`}
           aria-current={next === item ? 'step' : undefined} aria-pressed={checked} {...interactions(id)}
           onContextMenu={e => { e.preventDefault(); toggle(index, id) }}>
@@ -255,7 +279,8 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
           <g transform={timing ? 'translate(0 -19)' : undefined}>
             <circle cx="-88" cy="-20" r="11" />
             <text x="-88" y="-15.5" fontSize="13" fontWeight="800" fill="#10171c">{checked ? '✓' : n + 1}</text>
-            <text className="poe-place" x={item.msq ? 0 : 11} y="-15">{name}</text>
+            <text className="poe-place" textLength={longLabel ? labelWidth : undefined}
+              lengthAdjust="spacingAndGlyphs" x={item.msq ? 0 : 11} y="-15">{name}</text>
             {item.msq && <g className="poe-msq" transform="translate(89 -20)"><MainQuestFlag /></g>}
             <text className="poe-target" y="6">{item.target}</text>
             {timing && <g transform="translate(-83 22)"><Crown /></g>}
@@ -276,8 +301,10 @@ function ActMap({ index, done, card, setCard, toggle }: MapProps) {
   </section>
 }
 
-export default function PoeCampaign() {
-  const [done, setDone] = useState(readProgress)
+export default function PoeCampaign({ game, acts, patch, children }: Campaign) {
+  const key = 'poe' + game + '-campaign-' + patch
+  const total = acts.reduce((sum, act) => sum + act.stops.length, 0)
+  const [done, setDone] = useState(() => readProgress(key, acts, game))
   const [saved, setSaved] = useState(true)
   const [active, setActive] = useState(0)
   const [fit, setFit] = useState(false)
@@ -285,14 +312,18 @@ export default function PoeCampaign() {
   const map = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   const dismiss = useCallback(() => setCard(null), [])
-  const resume = useRef(Math.max(0, acts.findIndex((_, i) => !!nextStop(i, done))))
+  const resume = useRef(Math.max(0, acts.findIndex((act, i) => !!nextStop(act, i, done))))
 
   const resizeAct = useRef<number | null>(null)
+  const jumpY = useRef<number | null>(null)
   const goTo = useCallback((index: number) => {
     dismiss()
-    const section = map.current?.querySelectorAll('section')[index]
-    if (!section || !bar.current) return
+    const view = map.current
+    const section = view?.querySelectorAll('section')[index]
+    if (!view || !section || !bar.current) return
     window.scrollBy({ top: section.getBoundingClientRect().top - bar.current.offsetHeight, behavior: 'instant' })
+    jumpY.current = window.scrollY
+    centerStop(view, section)
     setActive(index)
   }, [dismiss])
 
@@ -305,8 +336,15 @@ export default function PoeCampaign() {
     if (resume.current) goTo(resume.current)
     function track() {
       if (!map.current || !bar.current) return
+      // Several act buttons can land at the same scroll limit on a tall screen.
+      if (window.scrollY === jumpY.current) return
+      jumpY.current = null
       const sections = [...map.current.querySelectorAll('section')]
       const top = bar.current.offsetHeight
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+        setActive(acts.length - 1)
+        return
+      }
       const center = top + Math.min(window.innerHeight - top, sections[0].offsetHeight) / 2
       const index = sections.findIndex(el => el.getBoundingClientRect().bottom > center)
       setActive(index === -1 ? acts.length - 1 : index)
@@ -318,12 +356,17 @@ export default function PoeCampaign() {
       window.removeEventListener('scroll', track)
       window.removeEventListener('resize', track)
     }
-  }, [goTo])
+  }, [acts, goTo])
 
-  const next = nextStop(active, done)
+  const next = nextStop(acts[active], active, done)
   useLayoutEffect(() => {
     const view = map.current
-    if (view && next) view.scrollLeft = acts[active].places[next.at][1] / 1200 * view.scrollWidth - view.clientWidth / 2
+    if (!view) return
+    const section = view.querySelectorAll('section')[active]
+    const center = () => centerStop(view, section)
+    center()
+    window.addEventListener('resize', center)
+    return () => window.removeEventListener('resize', center)
   }, [active, next, fit])
 
   function update(ids: string[]) {
@@ -335,22 +378,22 @@ export default function PoeCampaign() {
   }
 
   function toggle(index: number, id: string) {
-    const key = index + id
-    const removing = done.includes(key)
-    const ids = removing ? done.filter(entry => entry !== key) : [...done, key]
+    const stopId = index + id
+    const removing = done.includes(stopId)
+    const ids = removing ? done.filter(entry => entry !== stopId) : [...done, stopId]
     dismiss()
     update(ids)
-    if (!removing && !nextStop(index, ids)) {
-      const later = acts.findIndex((_, i) => i > index && nextStop(i, ids))
+    if (!removing && !nextStop(acts[index], index, ids)) {
+      const later = acts.findIndex((act, i) => i > index && nextStop(act, i, ids))
       if (later >= 0) goTo(later)
     }
   }
 
-  return <main className="tool-page poe">
+  return <main className={'tool-page poe poe' + game}>
     <div className="poe-bar" ref={bar}>
       <header className="poe-heading">
-        <PageNavigation section="Path of Exile 2" />
-        <h1><span>PoE 2</span> Campaign route</h1>
+        <PageNavigation section={'Path of Exile ' + game} />
+        <h1><span>PoE {game}</span> Campaign {game === 1 ? 'essentials' : 'route'}</h1>
         <b>Patch {patch}</b>
         <div className="poe-progress"><strong aria-live="polite">{done.length} / {total} stops</strong>
           <progress value={done.length} max={total} aria-label="Total stops complete" />
@@ -359,34 +402,34 @@ export default function PoeCampaign() {
       </header>
       <nav className="poe-acts" aria-label="Campaign acts">
         {acts.map((act, i) => <button key={act.name} aria-current={i === active ? 'step' : undefined} onClick={() => goTo(i)}>
-          Act {i + 1}{!nextStop(i, done) && ' ✓'}<span>{act.name}</span>
+          Act {i + 1}{!nextStop(act, i, done) && ' ✓'}<span>{act.name}</span>
         </button>)}
       </nav>
       <div className="poe-legend"><span>Story path</span><span>Detour</span>
         <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><MainQuestFlag /></svg>MSQ objective</div>
         <div className="poe-key"><svg width="14" height="16" viewBox="-7 -8 14 16"><Lock /></svg> Unlocks</div>
-        <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><Crown /></svg> Ascendancy</div>
+        <div className="poe-key"><svg width="16" height="16" viewBox="-10 -10 20 20"><Crown /></svg> Ascendancy
+          {game === 1 && <TrialProgress acts={acts} done={done} />}
+        </div>
         <div className="poe-warning">Layouts vary. Follow zone names.</div>
         <small>Hover for details · Click to pin · Right-click to complete</small>
       </div>
     </div>
     <div className={'poe-scroll' + (fit ? ' fit' : '')} ref={map}>
       <div className="poe-atlas">
-        <img src="/images/poe2-atlas.svg" alt="" width="2400" height="6546" />
-        {acts.map((act, i) => <ActMap key={act.name} index={i} done={done} toggle={toggle}
+        {game === 2 && <img src="/images/poe2-atlas.svg" alt="" width="2400" height="6546" />}
+        {acts.map((act, i) => <ActMap key={act.name} game={game} act={act} index={i} done={done} toggle={toggle}
           card={card?.index === i ? card : null} setCard={setCard} />)}
       </div>
     </div>
-    {card && <StopCard card={card} done={done} toggle={toggle} dismiss={dismiss} />}
+    {card && <StopCard game={game} act={acts[card.index]} card={card} done={done} toggle={toggle} dismiss={dismiss} />}
     <div className="poe-actions">
       <span>{saved ? 'Progress saves in this browser.' : 'Storage unavailable. Progress lasts until reload.'}</span>
-      <button disabled={!done.length} onClick={() => { if (window.confirm('Clear progress for all six acts?')) update([]) }}>Reset all</button>
+      <button disabled={!done.length} onClick={() => { if (window.confirm(game === 1 ? 'Clear progress for all ten acts?' : 'Clear progress for all six acts?')) update([]) }}>Reset all</button>
     </div>
     <details className="poe-notes" open>
       <summary>Before maps · patch notes and checks</summary>
-      <p>Expect 100 Spirit from the three skulls (30 + 30 + 40) and 24 passive points across the campaign and Doryani’s first map hand-in. This excludes levelling and Expedition. Finish the two higher Ascension Trials separately for eight ascendancy points overall.</p>
-      <p>Before leaving an act, check Passive Skills → Character Bonuses. Use the <a href="https://www.reddit.com/r/PathOfExile2/comments/1yi20mu/campaign_character_bonus_respec/">in-game bonuses panel</a> for choices and check map icons for passive books. Check Finn on the Freythorn hand-in. The extra life brew and Blind Beast potion remain unconfirmed in the launch bonus data. Check the Beast Pen on Isle of Kin and use the potion if it drops. The <a href="https://poe2db.tw/us/Trial_of_the_Ancestors">launch quest</a> points to Matiki in the Volcanic Warrens. Follow your quest marker if he moves.</p>
-      <p>Patch {patch} · Checked 12 Dec 2026. The routes use area connections, quest requirements, rewards and map layouts from Steam build 27331740, cross-checked with <a href="https://poe2db.tw/us/Quest">PoE2DB</a> and <a href="https://raiddex.com/en/path-of-exile-2/quests">RaidDex</a>. The illustrations are decorative. Diagrams combine surface and underground areas. Follow the named exits and use ↩ for a return trip. The caravan moves between branches. References include the <a href="https://www.poe2-leveling.com/">campaign maps</a> and the <a href="https://mobalytics.gg/poe-2/guides/campaign-layout-act-1">Grelwood route</a>. <a href="https://pathofexile2.com/news/683">Release notes ↗</a></p>
+      {children}
     </details>
   </main>
 }

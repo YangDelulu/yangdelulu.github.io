@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="4500" viewBox="0 0 1200 4500" preserveAspectRatio="none">
+  <title>Wraeclast, from the Twilight Strand to the fall of Kitava</title>
+  <defs>
+    <radialGradient id="dawn" cx=".42" cy=".4" r=".68">
+      <stop stop-color="#d69869"/><stop offset=".38" stop-color="#647989"/><stop offset=".77" stop-color="#223d53"/><stop offset="1" stop-color="#0a1b2a"/>
+    </radialGradient>
+    <radialGradient id="wild">
+      <stop stop-color="#9aa772"/><stop offset=".4" stop-color="#3d7467"/><stop offset="1" stop-color="#0a2027"/>
+    </radialGradient>
+    <linearGradient id="ruin" x2="0" y2="1">
+      <stop stop-color="#152433"/><stop offset=".5" stop-color="#b18462"/><stop offset="1" stop-color="#332835"/>
+    </linearGradient>
+    <radialGradient id="fire">
+      <stop stop-color="#ffc358"/><stop offset=".23" stop-color="#c65c31"/><stop offset=".57" stop-color="#763342"/><stop offset="1" stop-color="#211b2d"/>
+    </radialGradient>
+    <linearGradient id="twins">
+      <stop stop-color="#13284b"/><stop offset=".24" stop-color="#5879a5"/><stop offset=".52" stop-color="#363853"/><stop offset=".86" stop-color="#ca824b"/><stop offset="1" stop-color="#6d3d3b"/>
+    </linearGradient>
+    <linearGradient id="ocean" x2="0" y2="1">
+      <stop stop-color="#476d7b"/><stop offset=".28" stop-color="#224454"/><stop offset="1" stop-color="#071823"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#06131e" stop-opacity=".52"/><stop offset=".27" stop-color="#06131e" stop-opacity=".06"/>
+      <stop offset=".72" stop-color="#06131e" stop-opacity=".06"/><stop offset="1" stop-color="#06131e" stop-opacity=".66"/>
+    </linearGradient>
+    <radialGradient id="flare">
+      <stop stop-color="#ffefad"/><stop offset=".15" stop-color="#ffd78a" stop-opacity=".75"/><stop offset="1" stop-color="#f98b38" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="waves" width="238" height="43" patternUnits="userSpaceOnUse">
+      <path fill="#93c5ce" opacity=".34" d="M8 8l75-4 36 3-72 3zm131 18 36-5 56 4-48 2zM41 37l36-3 24 3zm96-25 14-2 20 2z"/>
+    </pattern>
+    <g id="sea">
+      <path fill="url(#ocean)" d="M0 276H1200V450H0Z"/>
+      <path fill="url(#waves)" d="M0 277H1200V450H0Z"/>
+      <path fill="#e4c29e" opacity=".55" d="M393 277h224l-98 5 70 4-121 3 52 5-97-3 32-7zM418 299l104-3 42 6-63-2-61 3zm54 17 49-5 85 6-50 1zm-89 26 99-4-30 5zm-36 27 123-6 31 4-85 5z"/>
+    </g>
+    <path id="ridge" d="M0 149l79 29 40-9 119 64 68-32 42 7 66-39 49 26 45-17 95 38 41-6 116-63 83 34 55-51 48 15 114-67 55 38 85-22v356H0Z"/>
+    <g id="headlands">
+      <path fill="#284151" d="M0 95l54 30 38 78 91-6 59 24 26 27 81 8 42 19H0zm1200-15-111 56-109 10-64 61-92 27-65 28-80 13h521z"/>
+      <path fill="#172d3a" d="M0 127l92 86 79 6 57 36 43 9 5 20 55 12H0zm1200-158-58 113-82 88-61 8-32 56-75 2-15 33-105 23h428z"/>
+      <path fill="#0b1b25" d="M0 202l52 40 15 24 79 27 8 38 70 7 28 27 47 6-143 10 12 22 146 14 96 33H0zm1200-24-99 3-46 90-122 48-55 6-55 26 152-7-63 40-127 26-50 30h465z"/>
+    </g>
+    <path id="birds" fill="#14232e" d="M0 9q11-3 17 4 2-8 16-10-9 3-15 15Q10 10 0 9zm39 8q10 0 16 5 3-6 13-5-7 2-12 10-6-6-17-10zm42-8q8-3 14 0 3-6 12-7-6 3-10 12-7-5-16-5z"/>
+    <g id="brig" fill="#0b1922">
+      <path d="M-114 2l33 7 138-5 49-17-32 38-141 6-27-8zM-30 9l4-146L-21 6zM45 10l3-113 2 113zM-75 8l2-91L-71 6z"/>
+      <path d="M-23-116q40 33 56 35l-28 2-4-8-6 6-18 2zm-1 44 57-4q-12 23 6 50l-18-2-17 9-4-7-24 10q10-27 0-56zm-8-35-1 89-34-24zm84 21L89-33l-37 8zm-6 26-14 10 10-37zm-118-9-3 48-28-3z"/>
+      <path d="M-109-17l83-107 75 27 80 79M-49-69l90-11M-27-128 49 3M-74-76l45 83" stroke="#0b1922" stroke-width="2" fill="none"/>
+      <path d="M-27-136q13-6 23 2l18 2-27 5-14-4z" fill="#863f32"/>
+    </g>
+    <g id="pine"><path d="M0 0l3-31-13 4 10-23-7 2 10-29-6 5 10-44 10 44-6-5 11 30-8-3 10 23-13-4 4 31z"/></g>
+    <g id="grove">
+      <use xlink:href="#pine"/><use xlink:href="#pine" transform="translate(31) scale(.65 .7)"/>
+      <use xlink:href="#pine" transform="translate(49) scale(1.1 1.45)"/><use xlink:href="#pine" x="77"/>
+      <use xlink:href="#pine" transform="translate(103) scale(.6 1.2)"/><use xlink:href="#pine" x="123"/>
+      <path d="M-12-22h162V0H-12Z"/>
+    </g>
+    <pattern id="woods" width="150" height="230" patternUnits="userSpaceOnUse"><use xlink:href="#grove" fill="#102c2d" y="230"/></pattern>
+    <g id="jungle">
+      <use xlink:href="#ridge" fill="#29504c"/>
+      <path fill="#153938" d="M0 51 111 107 281 299 398 304 482 334 714 278 842 311 984 84 1200 105V450H0Z"/>
+      <path fill="url(#woods)" d="M0 0 230 40 379 252 660 314 917 198 1200 0V450H0Z"/>
+      <path fill="#081e24" d="M0 0h38l33 68 92 65-80-29 40 159 133 65 138 43 116 79H0zm1200 0h-81l-47 139-83 56-79 8 97 7 64-32-44 133-148 56-191 83h512z"/>
+      <path fill="none" stroke="#0a2228" stroke-width="5" d="M-10 45q188 263 342-57M56 41q166 150 345-51m462-16q196 335 310 28M975-6q87 270 245 61"/>
+    </g>
+    <g id="zig" fill="#142a2c">
+      <path d="M-206 0v-27h51v-24h42v-27h40v-25h26v-37h-9v-13H58v13H48v37h27v25h39v27h42v24h52V0Z"/>
+      <path d="M-54 0l31-108h46L54 0zm37-114v-23h34v23z" fill="#3d594b"/>
+      <path d="M-7-127h14v12H-7zM-44-22h88v3h-88zm8-23h72v3h-72zm8-25h56v3h-56z" fill="#efbc73"/>
+    </g>
+    <path id="bridge" d="M0 0H1200V156H1180V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86H0Z"/>
+    <g id="spire">
+      <path d="M-34 0v-115l8-72 8 42 18-133 17 133 9-42 8 72V0Z"/>
+      <path d="M-5-87v-57l5-29 5 29v57zm-18 21v-44l4-20 4 20v44zm38 0v-44l4-20 4 20v44z" fill="#f8b769" opacity=".66"/>
+    </g>
+    <g id="citadel">
+      <use xlink:href="#spire" transform="translate(-128) scale(.65 .71)"/>
+      <use xlink:href="#spire" transform="translate(-76) scale(.76 .85)"/>
+      <use xlink:href="#spire"/>
+      <use xlink:href="#spire" transform="translate(76) scale(.76 .85)"/>
+      <use xlink:href="#spire" transform="translate(128) scale(.65 .71)"/>
+      <path d="M-174 0v-56h32v-14l87-32 56 19 80-15 67 29v16h26V0Z"/>
+    </g>
+    <g id="city">
+      <use xlink:href="#ridge" fill="#293748"/>
+      <use xlink:href="#citadel" transform="translate(199 321) scale(.88 .95)" fill="#182633"/>
+      <use xlink:href="#citadel" transform="translate(998 343) scale(1.3 1.18)" fill="#182633"/>
+      <use xlink:href="#bridge" y="285" fill="#11202e"/>
+      <path fill="#091822" d="M0 309l155 36 22 19 196 18 101 60 215-19 203-57 103-45 205 15V450H0Z"/>
+    </g>
+    <path id="veil" fill="url(#shade)" d="M0 0H1200V450H0Z"/>
+    <path id="peaks" d="M0 188l87-83 51 75 52-40 27 11 111-132 54 80 47-55 137 170 58-67 63 45 106-114 27 35 76-102 96 129 53-34 155 89v255H0Z"/>
+  </defs>
+  <svg width="1200" height="450">
+    <path fill="url(#dawn)" d="M0 0H1200V450H0Z"/>
+    <circle cx="469" cy="112" r="132" fill="url(#flare)"/>
+    <circle cx="469" cy="112" r="58" fill="#ffdfa1"/>
+    <path fill="#e6b186" opacity=".49" d="M129 105l155-2 58-13 105 9 173 7zm282 23 124-8 40 4 109 5z"/>
+    <use xlink:href="#birds" x="317" y="54"/><use xlink:href="#birds" transform="translate(642 133) scale(.64)"/>
+    <use xlink:href="#ridge" fill="#425666"/><use xlink:href="#sea"/><use xlink:href="#headlands"/>
+    <use xlink:href="#brig" transform="translate(582 360) rotate(-9) scale(.84)"/>
+    <path fill="#63808b" d="M418 400l79-13 61 7 106-12 30 5-133 12z"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="450" width="1200" height="450">
+    <path fill="url(#wild)" d="M0 0H1200V450H0Z"/>
+    <circle fill="#e7e4ae" opacity=".55" cx="798" cy="140" r="71"/>
+    <use xlink:href="#jungle"/><use xlink:href="#zig" transform="translate(757 307) scale(1.04)"/>
+    <path fill="#346261" d="M630 334q139 19 1 43l117 10-141 63H436l188-55q-118-20 49-33z"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="900" width="1200" height="450">
+    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/>
+    <circle cx="398" cy="174" r="92" fill="#e7bc83"/><use xlink:href="#birds" x="729" y="51"/>
+    <use xlink:href="#city"/><use xlink:href="#citadel" transform="translate(164 441) scale(1.08 1.22)" fill="#0a1723"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="1350" width="1200" height="450">
+    <path fill="url(#dawn)" d="M0 0H1200V450H0Z"/>
+    <use xlink:href="#peaks" fill="#425872"/>
+    <path fill="#afc7d1" d="M238 126l90-107 54 80-44-32-14 39-9-30zm145-27 46-55 98 121-93-87-2 32-16-36zm413-21 25 33 75-100 87 117-84-61-9 45-18-31-68 61z"/>
+    <use xlink:href="#ridge" transform="translate(1200 64) scale(-1 1)" fill="#20374a"/>
+    <path fill="#101d28" d="M0 113l266 193 150 83 206-107 66 75 159-33 245-154 108 9v271H0Z"/>
+    <path fill="#cc643d" d="M617 231l48 93-26-14 40 97-31-32 7 71-81-1 49-50-19-3 20-55-18 21 16-81z"/>
+    <circle cx="618" cy="372" r="143" fill="url(#flare)" opacity=".64"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="1800" width="1200" height="450">
+    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/>
+    <circle cx="533" cy="125" r="104" fill="#f6cf92"/><use xlink:href="#city"/>
+    <use xlink:href="#citadel" transform="translate(515 299) scale(1.14 .95)" fill="#1a2630"/>
+    <use xlink:href="#birds" x="314" y="171"/><use xlink:href="#veil"/>
+  </svg>
+  <svg y="2250" width="1200" height="450">
+    <path fill="url(#dawn)" d="M0 0H1200V450H0Z"/>
+    <use xlink:href="#ridge" fill="#405966"/><use xlink:href="#sea"/><use xlink:href="#headlands"/>
+    <path fill="#ffdf97" opacity=".28" d="M892 68 0 206V97Z"/>
+    <path fill="#142433" d="M853 253l22-155h-10V85h9V53l17-21 18 21v32h11v13h-10l25 155z"/>
+    <path fill="#ffce79" d="M881 60h21v21h-21zm4 87h9v24h-9z"/>
+    <circle cx="892" cy="69" r="100" fill="url(#flare)"/>
+    <use xlink:href="#brig" transform="translate(237 320) scale(.5)"/><use xlink:href="#birds" x="354" y="169"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="2700" width="1200" height="450">
+    <path fill="url(#wild)" d="M0 0H1200V450H0Z"/>
+    <use xlink:href="#jungle"/><use xlink:href="#zig" transform="translate(557 356) scale(1.45)"/>
+    <g fill="none" stroke="#a2d6bf" stroke-width="1.8" opacity=".36">
+      <path d="M1200 0 649 192M1200 0 875 408M1200 0 1085 450M1200 0 592 50M1200 80Q1044 85 1065 0M1200 149Q949 156 959 0M1200 254Q783 236 794 0M1200 364Q634 300 636 0M0 356 217 0M0 206 388 0M0 102Q93 96 116 0M0 263Q189 199 301 0"/>
+    </g>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="3150" width="1200" height="450">
+    <path fill="url(#twins)" d="M0 0H1200V450H0Z"/>
+    <path fill="#d6e7ff" d="M94 39a68 68 0 1 0 83 95A74 74 0 0 1 94 39Z"/>
+    <circle cx="877" cy="94" r="56" fill="#ffe3a2"/>
+    <use xlink:href="#city"/><use xlink:href="#bridge" y="369" fill="#0a1420"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <svg y="3600" width="1200" height="450">
+    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/><circle cx="465" cy="157" r="94" fill="#f9c87e"/>
+    <use xlink:href="#bridge" transform="translate(0 138) scale(.65 .8)" fill="#653f38"/>
+    <path fill="#91553e" d="M0 155q124 114 396 68l159 20 199-69 184 34 262-72v314H0Z"/>
+    <path fill="#633e37" d="M0 266q164 86 607-9 337-59 593 33v160H0Z"/>
+    <path fill="#342935" d="M0 346q169-51 575-17t625-88v209H0Z"/>
+    <path fill="#1b1c2b" d="M0 382q385 62 800-8l132-36 57-206 21 22-6 152 57-9 85-230 7 154 47-91v320H0Z"/>
+    <use xlink:href="#birds" x="601" y="118"/><use xlink:href="#veil"/>
+  </svg>
+  <svg y="4050" width="1200" height="450">
+    <path fill="url(#fire)" d="M0 0H1200V450H0Z"/>
+    <circle cx="701" cy="149" r="114" fill="#ed6338"/><circle cx="701" cy="149" r="105" fill="#3f2530"/>
+    <use xlink:href="#city"/><use xlink:href="#citadel" transform="translate(701 329) scale(1.5 1.06)" fill="#111927"/>
+    <path d="M5 450Q142 290 61 26q153 178 119 316l216 108zm1095 0H862l168-162q80-41 136-264 60 242-66 426z" fill="#0a1420"/>
+    <path fill="#fabb74" d="M174 132l13-26-6 29zm36 262 11-41-4 38zm316-171 13-20-9 22zm300 40 11-31-3 24zm-62-150 12-21-7 20zm178 222 8-25v29zm120-181 8-29-2 31z"/>
+    <use xlink:href="#veil"/>
+  </svg>
+</svg>

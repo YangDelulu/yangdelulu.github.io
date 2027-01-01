@@ -2,6 +2,7 @@ export const destinations = [
   { id: 'stories', title: 'The story so far', note: 'Destiny & Arknights', to: '/stories', color: '#e7bbff' },
   { id: 'dota', title: 'Dota 2 DPS', note: 'Compare hero builds', to: '/tools/dota', color: '#ff9888' },
   { id: 'deadlock', title: 'Deadlock', note: 'Plan power spikes', to: '/tools/deadlock', color: '#95d9b1' },
+  { id: 'poe1', title: 'Path of Exile 1', note: 'Campaign guide', to: '/tools/poe1', color: '#85ddcf' },
   { id: 'poe2', title: 'Path of Exile 2', note: 'Campaign guide', to: '/tools/poe2', color: '#ffc684' },
   { id: 'editor', title: 'Image editor', note: 'Crop, resize & convert', to: '/tools/image-editor', color: '#90c9ff' },
   { id: 'backgrounds', title: 'Backgrounds', note: 'Remove or whiten', to: '/tools/bg-remover', color: '#86dcd4' },

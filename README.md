@@ -3,7 +3,7 @@
 A personal website built with React, TypeScript, and Vite, hosted on GitHub Pages
 at https://yangdelulu.github.io/.
 
-It includes a portfolio, eleven browser-based tools, and a story reader for Destiny
+It includes a portfolio, twelve browser-based tools, and a story reader for Destiny
 and Arknights. The reader combines chapter navigation, optional side stories,
 character portraits, image galleries, dialogue, and source links.
 
@@ -41,10 +41,12 @@ top of the planner. Draggable egg pops show estimated hold time, expected farmin
 payout and investment removal. See
 [planner scope and data updates](src/features/deadlock/README.md).
 
-The Path of Exile 2 campaign guide at `/#/tools/poe2` lays out all six acts on one
-scrollable map. Hover for directions, select a stop to pin its details, or
-right-click a reward to toggle completion. Progress stays in the
-current browser. Check the patch shown on the page before following the route.
+The Path of Exile guide at `/#/tools/poe1` maps all ten acts, including passive
+skill books, the bandit choice, trial locations and Labyrinth timing. The
+Path of Exile 2 guide at `/#/tools/poe2` covers its six acts. Both maps let you
+jump between acts, hover for directions, select a stop to pin details or
+right-click to toggle completion. Progress saves separately in this browser.
+Check the patch shown on each page before following its route.
 
 ## Verification
 

@@ -18,7 +18,8 @@ const StoryLibrary = lazy(() => import('./features/stories/StoryLibrary'))
 const DestinyStory = lazy(() => import('./features/stories/DestinyStory'))
 const ArknightsStory = lazy(() => import('./features/stories/ArknightsStory'))
 const DotaCalculator = lazy(() => import('./features/dota/DotaCalculator'))
-const PoeCampaign = lazy(() => import('./pages/PoeCampaign'))
+const Poe1Campaign = lazy(() => import('./pages/Poe1Campaign'))
+const Poe2Campaign = lazy(() => import('./pages/Poe2Campaign'))
 const DeadlockPlanner = lazy(() => import('./features/deadlock/DeadlockPlanner'))
 
 function Pages() {
@@ -52,7 +53,8 @@ function Pages() {
           <Route path="/tools/image-editor" element={<ImageEditor />} />
           <Route path="/tools/dota" element={<DotaCalculator />} />
           <Route path="/tools/deadlock" element={<DeadlockPlanner />} />
-          <Route path="/tools/poe2" element={<PoeCampaign />} />
+          <Route path="/tools/poe1" element={<Poe1Campaign />} />
+          <Route path="/tools/poe2" element={<Poe2Campaign />} />
           <Route path="*" element={<div className="page-message"><h1>Page not found</h1><Link to="/">Return home</Link></div>} />
         </Routes>
       </Suspense>
