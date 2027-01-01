@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { acts as poe1Acts } from '../src/data/poe1Campaign.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -83,7 +84,7 @@ test('right click toggles progress, advances to the next act and resumes', async
 })
 
 for (const { game, edges, pins } of [
-  { game: 'poe1', edges: [15, 18, 15, 9, 10, 17, 15, 15, 12, 9], pins: [3, 6, 6, 1, 2, 7, 7, 5, 3, 4] },
+  { game: 'poe1', edges: [16, 20, 19, 13, 10, 18, 16, 20, 12, 10], pins: [3, 6, 6, 1, 2, 7, 7, 5, 3, 4] },
   { game: 'poe2', edges: [14, 19, 17, 17, 18, 8], pins: [6, 8, 8, 8, 4, 2] },
 ]) {
   test.describe(game + ' touch', () => {
@@ -380,6 +381,43 @@ test('PoE1 uses the ten town hubs and counts permanent rewards, not route notes'
   await expect(page.locator('.poe-pin[aria-current]').first()).toContainText('Flooded Depths')
 })
 
+test('PoE1 directions follow drawn connections, including intermediate floors and optional zones', async ({ page }) => {
+  await page.goto('/#/tools/poe1')
+  await expect(page.locator('.poe-map')).toHaveCount(10)
+  const maps = await page.locator('.poe-map').evaluateAll(maps => maps.map(map =>
+    Array.from(map.querySelectorAll('.poe-place'), label => label.textContent)))
+  const expected = [
+    ['Fetid Pool'], ['The Den', 'Chamber of Sins 1'],
+    ['Solaris Temple 1', 'Lunaris Temple 1', 'Archives', 'Sceptre of God', 'Upper Sceptre of God'],
+    ['Mines Level 1', 'Kaom’s Dream', 'Daresso’s Dream', 'Belly of the Beast 1'],
+    ['Reliquary'], ['Tidal Island'], ['Temple of Decay 1', 'Temple of Decay 2'],
+    ['Solaris Temple 1', 'Lunaris Temple 1', 'Hidden Underbelly'], ['Descent'], ['Reliquary'],
+  ]
+  function legs(path) {
+    const ids = path.split(' ')
+    return ids.slice(1).map((to, i) => ids[i] + ' ' + to)
+  }
+  for (const [i, act] of poe1Acts.entries()) {
+    expect(maps[i], act.name).toEqual(expect.arrayContaining(expected[i]))
+    const paths = [...act.routes, ...act.branches]
+    const connected = new Set(paths.flatMap(path => path.split(' ')))
+    expect(connected, act.name).toEqual(new Set(Object.keys(act.places)))
+    const arrows = paths.flatMap(legs)
+    for (const stop of [...act.stops, ...(act.routeNotes ?? [])]) {
+      const directions = stop.via.split(' | ').flatMap(legs)
+      expect(arrows, act.name + ' · ' + stop.at).toEqual(expect.arrayContaining(directions))
+    }
+  }
+  await page.locator('.poe-acts button').nth(7).click()
+  await page.getByRole('button', { name: /Story · Solaris Temple 2/ }).click()
+  const act = page.locator('.poe-act').nth(7)
+  await expect(act.locator('.poe-hint')).toContainText('Imperial Fields → Solaris Temple 1 → Solaris Temple 2')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Optional · Hidden Underbelly/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Bath House')
+  await expect(page.getByRole('dialog').getByText('Mark done')).toHaveCount(0)
+})
+
 test('the last skill book in Act 4 leaves the remaining story route available', async ({ page }) => {
   await page.goto('/#/tools/poe1')
   const tab = page.locator('.poe-acts button').nth(3)
@@ -388,6 +426,7 @@ test('the last skill book in Act 4 leaves the remaining story route available', 
   await expect(tab).toHaveAttribute('aria-current', 'step')
   await expect(page.locator('.poe-act').nth(3).locator('.poe-hint')).toContainText('Malachai')
   await page.getByRole('button', { name: /Story · Grand Arena/ }).click()
+  await expect(page.locator('.poe-act').nth(3).locator('.poe-hint')).toContainText('Crystal Veins → Daresso’s Dream → Grand Arena')
   await expect(page.getByRole('dialog')).toContainText('Eye of Desire')
 })
 
