@@ -37,6 +37,15 @@ def label(key, loc):
     return plain(loc.get(key.lower() + '_label', re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', key)))
 
 
+def standard_shop_item(item):
+    if not isinstance(item, dict) or item.get('m_eAbilityType') != 'EAbilityType_Item':
+        return False
+    if item.get('_not_pickable') or item.get('m_bDisabled') or item.get('m_bNotPurchasable'):
+        return False
+    # Christmas Broker offers also carry regular shop tiers and slot types.
+    return item.get('m_eChristmasBrokerTier') not in {'EModTier_1', 'EModTier_2', 'EModTier_3', 'EModTier_4'}
+
+
 def normalize(raw, revision):
     heroes = parse_kv3(raw['heroes'])
     abilities = parse_kv3(raw['abilities'])
@@ -101,7 +110,7 @@ def normalize(raw, revision):
                               'weapon': {k: weapon.get(k, 0) for k in ['m_flBulletDamage', 'm_iClipSize', 'm_iBullets', 'm_flCycleTime']}})
     result_items = []
     for key, item in abilities.items():
-        if not isinstance(item, dict) or item.get('m_eAbilityType') != 'EAbilityType_Item' or item.get('_not_pickable') or item.get('m_bDisabled'):
+        if not standard_shop_item(item):
             continue
         tier = int(item.get('m_iItemTier', 'EModTier_0').rsplit('_', 1)[-1])
         if tier not in range(1, 5):

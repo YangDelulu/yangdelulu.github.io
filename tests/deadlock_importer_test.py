@@ -18,6 +18,20 @@ spec.loader.exec_module(updater)
 
 
 class ImportTests(unittest.TestCase):
+    def test_standard_shop_excludes_broker_offers_and_granted_items_before_localization(self):
+        item = {'m_eAbilityType': 'EAbilityType_Item', 'm_iItemTier': 'EModTier_1',
+                'm_eItemSlotType': 'EItemSlotType_WeaponMod'}
+        self.assertTrue(updater.standard_shop_item(item))
+        self.assertTrue(updater.standard_shop_item(dict(item, m_eChristmasBrokerTier='EModTier_0')))
+        for tier in range(1, 5):
+            self.assertFalse(updater.standard_shop_item(dict(item, m_eChristmasBrokerTier=f'EModTier_{tier}')))
+        self.assertFalse(updater.standard_shop_item(dict(item, m_bNotPurchasable=True)))
+        # Missing text for a regular item must still fail the import.
+        with self.assertRaisesRegex(ValueError, 'Unrecognized shop item: upgrade_new'):
+            updater.normalize({'heroes': '{}', 'generic_data': '{}', 'abilities':
+                '{ upgrade_new = { m_eAbilityType = "EAbilityType_Item" m_iItemTier = "EModTier_1" '
+                'm_eItemSlotType = "EItemSlotType_WeaponMod" } }'}, '0' * 40)
+
     def test_kv3_annotations_arrays_comments_and_escapes(self):
         raw = '''<!-- header --> { x = resource_name:"file://path" child = subclass:{ z = -1.2 }
             // Ignore "fake" = {}

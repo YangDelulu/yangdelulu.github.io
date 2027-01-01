@@ -111,7 +111,10 @@ npx playwright test tests/deadlock.spec.mjs tests/home.spec.mjs
 The refresh resolves one Git commit, fetches every file at that revision, validates
 catalog completeness, references, recipes, level/AP/unlock budgets and investment
 curves, then writes the snapshot atomically. Network or validation failure retains
-the previous snapshot. Numeric changes refresh automatically. Formula signatures
+the previous snapshot. The standard shop excludes non-purchasable grants and
+seasonal Christmas Broker offers, which can also carry normal item tiers.
+Missing names or unknown categories on regular items still block a refresh.
+Numeric changes refresh automatically. Formula signatures
 compare ability identities, scaling functions/stat dependencies, upgrade operations,
 ability units, passive stat mappings, Golden Goose Egg and Trophy Collector income, hero scaling
 dependencies and shared rules. Structural changes

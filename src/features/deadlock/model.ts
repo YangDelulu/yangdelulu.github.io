@@ -286,13 +286,13 @@ export function previewAtSouls(plan: Plan, data: Dataset, requested: number, res
 export function heroStats(hero: Hero, checkpoint: Checkpoint, data: Dataset) {
   const { boons } = checkpoint.progression
   const modifiers: Record<string, number[]> = {}
-  const passiveRows: { item: string; label: string; value: number; unit: string }[] = []
+  const passiveRows: { key: string; item: string; label: string; value: number; unit: string }[] = []
   for (const key of checkpoint.owned) {
     const item = data.items.find(i => i.key === key)!
-    for (const p of Object.values(item.stats)) {
+    for (const [property, p] of Object.entries(item.stats)) {
       if (p.value === null) continue
       ;(modifiers[p.modifier] ??= []).push(p.value)
-      passiveRows.push({ item: item.name, label: p.label, value: p.value, unit: p.unit })
+      passiveRows.push({ key: key + '/' + property, item: item.name, label: p.label, value: p.value, unit: p.unit })
     }
   }
   const sum = (key: string) => (modifiers['MODIFIER_VALUE_' + key] ?? []).reduce((a, b) => a + b, 0)

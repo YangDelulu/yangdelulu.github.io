@@ -42,134 +42,364 @@
     </g>
     <path id="birds" fill="#14232e" d="M0 9q11-3 17 4 2-8 16-10-9 3-15 15Q10 10 0 9zm39 8q10 0 16 5 3-6 13-5-7 2-12 10-6-6-17-10zm42-8q8-3 14 0 3-6 12-7-6 3-10 12-7-5-16-5z"/>
     <g id="brig" fill="#0b1922">
-      <path d="M-114 2l33 7 138-5 49-17-32 38-141 6-27-8zM-30 9l4-146L-21 6zM45 10l3-113 2 113zM-75 8l2-91L-71 6z"/>
-      <path d="M-23-116q40 33 56 35l-28 2-4-8-6 6-18 2zm-1 44 57-4q-12 23 6 50l-18-2-17 9-4-7-24 10q10-27 0-56zm-8-35-1 89-34-24zm84 21L89-33l-37 8zm-6 26-14 10 10-37zm-118-9-3 48-28-3z"/>
-      <path d="M-109-17l83-107 75 27 80 79M-49-69l90-11M-27-128 49 3M-74-76l45 83" stroke="#0b1922" stroke-width="2" fill="none"/>
-      <path d="M-27-136q13-6 23 2l18 2-27 5-14-4z" fill="#863f32"/>
+      <path d="M-114 2l33 7 138-5 49-17-32 38-141 6-27-8z"/>
+      <path d="M-26-137V16M48-101V12M-73-84V13M-50-73H36M42-86H59" stroke="#0b1922" stroke-width="6"/>
+      <path d="M-26-116q40 33 56 35l-28 2-4-8-6 6-18 2ZM-26-73H33q-9 20 6 47l-18-2-17 9-4-7-26 10q10-27 0-57ZM-26-113v95l-41-24zM48-86L89-33l-41 8zM-73-72v51l-30-3Z"/>
+      <path d="M-100 12l27-87 47-49 74 27 57 86M-27-128 49 8M-74-76l45 87" stroke="#0b1922" stroke-width="3" fill="none"/>
+      <path d="M-27-136q13-6 23 2l18 2-27 5-14-4z" fill="#9e4b39"/>
+      <path d="M-82 16l111-3-93 6zm146-4 23-9-14 11z" fill="#b88154"/>
     </g>
-    <g id="pine"><path d="M0 0l3-31-13 4 10-23-7 2 10-29-6 5 10-44 10 44-6-5 11 30-8-3 10 23-13-4 4 31z"/></g>
-    <g id="grove">
-      <use xlink:href="#pine"/><use xlink:href="#pine" transform="translate(31) scale(.65 .7)"/>
-      <use xlink:href="#pine" transform="translate(49) scale(1.1 1.45)"/><use xlink:href="#pine" x="77"/>
-      <use xlink:href="#pine" transform="translate(103) scale(.6 1.2)"/><use xlink:href="#pine" x="123"/>
-      <path d="M-12-22h162V0H-12Z"/>
+    <linearGradient id="frost" x2="0" y2="1">
+      <stop stop-color="#15263d"/><stop offset=".4" stop-color="#87acc0"/><stop offset=".68" stop-color="#d8a57b"/><stop offset="1" stop-color="#364c63"/>
+    </linearGradient>
+    <linearGradient id="storm" x2="0" y2="1">
+      <stop stop-color="#0c192b"/><stop offset=".32" stop-color="#375265"/><stop offset=".62" stop-color="#7facad"/><stop offset="1" stop-color="#173445"/>
+    </linearGradient>
+    <linearGradient id="sand" x2=".1" y2="1">
+      <stop stop-color="#502f43"/><stop offset=".39" stop-color="#d88753"/><stop offset=".72" stop-color="#ffc068"/><stop offset="1" stop-color="#924834"/>
+    </linearGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#cbd9b4" stop-opacity="0"/><stop offset=".8" stop-color="#cbd9b4" stop-opacity=".38"/><stop offset="1" stop-color="#cbd9b4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="dusk" cx=".38" cy=".37" r=".65">
+      <stop stop-color="#ffb392"/><stop offset=".48" stop-color="#895e73"/><stop offset=".88" stop-color="#363957"/><stop offset="1" stop-color="#181b36"/>
+    </radialGradient>
+    <radialGradient id="gloom" cx=".46" cy=".34" r=".7">
+      <stop stop-color="#a9cfc1"/><stop offset=".46" stop-color="#4a6277"/><stop offset=".89" stop-color="#232641"/><stop offset="1" stop-color="#191830"/>
+    </radialGradient>
+    <linearGradient id="river" x2="0" y2="1">
+      <stop stop-color="#9cbb98"/><stop offset=".45" stop-color="#448684"/><stop offset="1" stop-color="#102e38"/>
+    </linearGradient>
+    <pattern id="sparks" width="173" height="109" patternUnits="userSpaceOnUse">
+      <path fill="#ffdb9e" d="M23 4l2 3-3 1zM143 68l2 3-2 1zM63 42l2 6-4-1zM16 96l3-2 1 2zM98 88l3-1v2z"/>
+    </pattern>
+    <g id="cloud" fill="currentColor">
+      <path d="M0 25q58-3 89-11 10-4 24-3 38-17 71-7 34 9 57 7 11-2 32 6l82 4-137 4-82-3zM85 30l160-2 48 4-121 3z"/>
     </g>
-    <pattern id="woods" width="150" height="230" patternUnits="userSpaceOnUse"><use xlink:href="#grove" fill="#102c2d" y="230"/></pattern>
-    <g id="jungle">
-      <use xlink:href="#ridge" fill="#29504c"/>
-      <path fill="#153938" d="M0 51 111 107 281 299 398 304 482 334 714 278 842 311 984 84 1200 105V450H0Z"/>
-      <path fill="url(#woods)" d="M0 0 230 40 379 252 660 314 917 198 1200 0V450H0Z"/>
-      <path fill="#081e24" d="M0 0h38l33 68 92 65-80-29 40 159 133 65 138 43 116 79H0zm1200 0h-81l-47 139-83 56-79 8 97 7 64-32-44 133-148 56-191 83h512z"/>
-      <path fill="none" stroke="#0a2228" stroke-width="5" d="M-10 45q188 263 342-57M56 41q166 150 345-51m462-16q196 335 310 28M975-6q87 270 245 61"/>
+    <path id="mist" d="M0 0H1200V110H0Z" fill="url(#haze)"/>
+    <path id="fir" d="M-2 4v-22l-23 5 18-24-13 3 16-23-11 2 12-25-5 2 8-34 8 34-5-2 12 25-11-2 16 23-13-3 18 24-23-5V4Z"/>
+    <!-- Each little copse includes its own soil, overlapping the bank below it. -->
+    <g id="copse">
+      <use xlink:href="#fir" transform="translate(15 0) scale(.64)"/>
+      <use xlink:href="#fir" x="44"/>
+      <use xlink:href="#fir" transform="translate(77 0) scale(.65 .8)"/>
+      <use xlink:href="#fir" transform="translate(94 0) scale(.5)"/>
+      <use xlink:href="#fir" transform="translate(120 0) scale(1 1.3)"/>
+      <use xlink:href="#fir" transform="translate(151 0) scale(.77)"/>
+      <path d="M-4 8L13-8 54-12 88-6 132-12 167 1V24H-4Z"/>
     </g>
-    <g id="zig" fill="#142a2c">
-      <path d="M-206 0v-27h51v-24h42v-27h40v-25h26v-37h-9v-13H58v13H48v37h27v25h39v27h42v24h52V0Z"/>
-      <path d="M-54 0l31-108h46L54 0zm37-114v-23h34v23z" fill="#3d594b"/>
-      <path d="M-7-127h14v12H-7zM-44-22h88v3h-88zm8-23h72v3h-72zm8-25h56v3h-56z" fill="#efbc73"/>
+    <g id="bough">
+      <path fill="none" stroke="currentColor" stroke-width="4" d="M66 45q96 177 202-66M117 58q88 118 198-77M822-30q149 244 298 64"/>
+      <path d="M0 0h245l-38 18-42-2-24 19-43 6 54 18 116-14-121 25-70-16 24 106-6 103 78 87 42 12-80 4-53-28 37 44 124 68H0ZM1200 0H929l83 21-26 18 71-8 43 17-90 62-90 8 104 1 72-37-49 132 8 77-111 71-74 16 104-4 72-19-94 64-75 31h323Z"/>
+      <path d="M4 7q70 30 120 23l-13 8 66-1-35 10 48 15-64-6 7 11-79-26zM1054 26l-88 16 36 3-59 12 39 2-11 10 120-28Z"/>
     </g>
-    <path id="bridge" d="M0 0H1200V156H1180V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86h-20V70a40 40 0 0 0-80 0v86H0Z"/>
-    <g id="spire">
-      <path d="M-34 0v-115l8-72 8 42 18-133 17 133 9-42 8 72V0Z"/>
-      <path d="M-5-87v-57l5-29 5 29v57zm-18 21v-44l4-20 4 20v44zm38 0v-44l4-20 4 20v44z" fill="#f8b769" opacity=".66"/>
+    <g id="terrace">
+      <path d="M-180 6V-9h34v-23h35v-23h30v-24h28v-21h22v-39h-9v-12h80v12h-9v39h22v21h28v24h30v23h35v23h34V6Z"/>
+      <path fill="currentColor" d="M-176-8h352v4h-352zm33-23h286v4h-286zm35-23h216v4h-216zm30-24H78v4H-78zm28-21H50v4H-50zm16-49h68v5h-68zM-53 2l35-119h36L53 2Z"/>
+      <path d="M-41 5l29-108h24L41 5Zm28-125v-16h26v16z"/>
+      <path fill="#edad5b" d="M-4-120v-9h8v9zm-31 103h70v2h-70zm7-24h56v2h-56zm6-24h44v2h-44zm6-24h32v2h-32z"/>
     </g>
-    <g id="citadel">
-      <use xlink:href="#spire" transform="translate(-128) scale(.65 .71)"/>
-      <use xlink:href="#spire" transform="translate(-76) scale(.76 .85)"/>
-      <use xlink:href="#spire"/>
-      <use xlink:href="#spire" transform="translate(76) scale(.76 .85)"/>
-      <use xlink:href="#spire" transform="translate(128) scale(.65 .71)"/>
-      <path d="M-174 0v-56h32v-14l87-32 56 19 80-15 67 29v16h26V0Z"/>
+    <g id="pillar">
+      <path d="M-20 5v-12h6v-106h-6v-9h-4v-8h48v8h-4v9h-6V-7h6V5Z"/>
+      <path fill="currentColor" opacity=".42" d="M-12-112h3V-8h-3zm6 0h2V-8h-2zm-13-10h37v3h-37z"/>
     </g>
-    <g id="city">
-      <use xlink:href="#ridge" fill="#293748"/>
-      <use xlink:href="#citadel" transform="translate(199 321) scale(.88 .95)" fill="#182633"/>
-      <use xlink:href="#citadel" transform="translate(998 343) scale(1.3 1.18)" fill="#182633"/>
-      <use xlink:href="#bridge" y="285" fill="#11202e"/>
-      <path fill="#091822" d="M0 309l155 36 22 19 196 18 101 60 215-19 203-57 103-45 205 15V450H0Z"/>
+    <g id="temple">
+      <use xlink:href="#pillar" x="-90"/><use xlink:href="#pillar" x="-45"/>
+      <use xlink:href="#pillar"/><use xlink:href="#pillar" x="45"/><use xlink:href="#pillar" x="90"/>
+      <path d="M-129 14V-1h258v15ZM-135-127v-8L0-184l135 49v8Z"/>
+      <path fill="currentColor" d="M-109-137L0-176l109 39ZM-121-3h242v3h-242Z"/>
+      <path d="M-88-140L0-171l88 31Z"/>
+    </g>
+    <g id="aqueduct">
+      <path d="M0 0h100v196H90V68a40 40 0 0 0-80 0v128H0Z"/>
+      <path fill="currentColor" opacity=".52" d="M0 4h100v3H0zM0 19h100v2H0zM0 63h14v5H0zm86 0h14v5H86zm-40-39h8l-2 10h-4z"/>
+    </g>
+    <g id="span">
+      <use xlink:href="#aqueduct"/><use xlink:href="#aqueduct" x="100"/><use xlink:href="#aqueduct" x="200"/>
+      <use xlink:href="#aqueduct" x="300"/><use xlink:href="#aqueduct" x="400"/><use xlink:href="#aqueduct" x="500"/>
+    </g>
+    <g id="tower">
+      <path d="M-35 5v-20h6v-96l-5-8v-9h5l2-57 6 44h5l16-100 16 100h5l6-44 2 57h5v9l-5 8v96h6V5Z"/>
+      <path fill="currentColor" d="M-27-119h54v3h-54zM-24-92v72h4v-72zm44 0v72h4v-72zm-35-40 14-81-4 81z"/>
+      <path fill="#efa35c" d="M-3-51v-41l3-10 3 10v41zm-12 5v-28l2-7 2 7v28zm26 0v-28l2-7 2 7v28z"/>
+    </g>
+    <g id="cathedral">
+      <use xlink:href="#tower" transform="translate(-106 0) scale(.81 .8)"/>
+      <use xlink:href="#tower" transform="translate(106 0) scale(.81 .8)"/>
+      <use xlink:href="#tower" transform="translate(-48 -40) scale(.64 .82)"/>
+      <use xlink:href="#tower" transform="translate(48 -40) scale(.64 .82)"/>
+      <use xlink:href="#tower" transform="translate(0 -53) scale(1 1.03)"/>
+      <path d="M-150 6v-44l66-24 15-28 6 17 63-78 63 78 6-17 15 28 66 24V6Z"/>
+      <path d="M-66-70 0-151 66-70M-30 0v-29q0-16 30-33 30 17 30 33V0" stroke="currentColor" stroke-width="5" fill="none"/>
+      <circle cy="-93" r="18" fill="#eaa865"/>
+      <path d="M0-113v40m-20-20h40m-34-14 28 28m0-28-28 28" stroke-width="3" stroke="#302833"/>
+    </g>
+    <g id="roofs">
+      <path d="M0 48v-63l22-15 24 17v-30h9v8l19-19 24 19v11l38 5v-31h14v31l28-19 28 18v-52h6v-13h5v13h12v36h24l26-26 34 32v-10h8v21l33-15 22 18v-28l47 10v12l31-18 33 19v-34l15-20 13 18v40l20-14 32 18 20-11 22 19v60Z"/>
+      <path fill="currentColor" d="M67-26h4v7h-4zm11 0h4v7h-4zm111 17h5v6h-5zm26-49h4v9h-4zm57 28h4v8h-4zm9 0h4v8h-4zm9 0h4v8h-4zm53 17h5v6h-5zm63-8h4v8h-4zm11 0h4v8h-4zm77-12h4v5h-4zm12 0h4v5h-4zm66 23h4v7h-4z"/>
     </g>
     <path id="veil" fill="url(#shade)" d="M0 0H1200V450H0Z"/>
-    <path id="peaks" d="M0 188l87-83 51 75 52-40 27 11 111-132 54 80 47-55 137 170 58-67 63 45 106-114 27 35 76-102 96 129 53-34 155 89v255H0Z"/>
   </defs>
+  <!-- I · The Strand. The waterline hides the wreck's lower hull. -->
   <svg width="1200" height="450">
     <path fill="url(#dawn)" d="M0 0H1200V450H0Z"/>
-    <circle cx="469" cy="112" r="132" fill="url(#flare)"/>
-    <circle cx="469" cy="112" r="58" fill="#ffdfa1"/>
-    <path fill="#e6b186" opacity=".49" d="M129 105l155-2 58-13 105 9 173 7zm282 23 124-8 40 4 109 5z"/>
-    <use xlink:href="#birds" x="317" y="54"/><use xlink:href="#birds" transform="translate(642 133) scale(.64)"/>
-    <use xlink:href="#ridge" fill="#425666"/><use xlink:href="#sea"/><use xlink:href="#headlands"/>
-    <use xlink:href="#brig" transform="translate(582 360) rotate(-9) scale(.84)"/>
-    <path fill="#63808b" d="M418 400l79-13 61 7 106-12 30 5-133 12z"/>
+    <circle cx="463" cy="104" r="175" fill="url(#flare)"/><circle cx="463" cy="104" r="49" fill="#ffe6a7"/>
+    <g color="#ffc093" opacity=".46">
+      <use xlink:href="#cloud" transform="translate(102 71) scale(1.21 .75)"/>
+      <use xlink:href="#cloud" transform="translate(415 98) scale(.86 .45)"/>
+      <use xlink:href="#cloud" transform="translate(736 18) scale(1.4 1.7)"/>
+    </g>
+    <use xlink:href="#birds" transform="translate(313 47) scale(.8)"/>
+    <use xlink:href="#ridge" fill="#566576"/>
+    <use xlink:href="#mist" y="183"/>
+    <use xlink:href="#sea"/>
+    <use xlink:href="#headlands"/>
+    <g fill="#1c3240" color="#465e6a">
+      <use xlink:href="#tower" transform="translate(814 215) scale(.49 .52)"/>
+      <use xlink:href="#tower" transform="translate(849 218) scale(.36 .32)"/>
+      <path d="M687 281l47-20 22-35 43-16 62-8 49-51 31 3 65-23-27 80-92 57-134 17Z"/>
+    </g>
+    <path d="M0 75l60 41 50 101 61 13 3 23 164 57-81 2-65-8-41 21-151-47Z" fill="#102633"/>
+    <path d="M62 100v80m-9-73 43-16-29-1-5-11-9 7" fill="#633d39" stroke="#192532" stroke-width="3"/>
+    <use xlink:href="#brig" transform="translate(524 366) rotate(-11) scale(.65)"/>
+    <path fill="#142e3c" d="M380 393q53-16 108-6t142-14l64 22-218 26Z"/>
+    <path fill="#85a9ae" d="M422 386l43-4 57 5 65-12 25 1-28 4-51 11-89-3zm52 11 48 4-74-1zm103-4 31-7 15 3z"/>
+    <path fill="#081821" d="M0 450v-85l248 61 66-12 67 19 100 17zm1200 0H760l114-34 113 4 73-32 140-46Z"/>
     <use xlink:href="#veil"/>
   </svg>
+  <!-- II · A river through the encampment, with the Vaal pyramid on the far ridge. -->
   <svg y="450" width="1200" height="450">
     <path fill="url(#wild)" d="M0 0H1200V450H0Z"/>
-    <circle fill="#e7e4ae" opacity=".55" cx="798" cy="140" r="71"/>
-    <use xlink:href="#jungle"/><use xlink:href="#zig" transform="translate(757 307) scale(1.04)"/>
-    <path fill="#346261" d="M630 334q139 19 1 43l117 10-141 63H436l188-55q-118-20 49-33z"/>
+    <circle fill="#eedda4" cx="569" cy="169" r="49"/>
+    <use xlink:href="#ridge" fill="#476858" transform="translate(0 46)"/>
+    <use xlink:href="#terrace" transform="translate(593 239) scale(.53 .72)" fill="#244846" color="#507265"/>
+    <path d="M0 84 211 131 355 228 487 243 530 234 687 232 723 242 939 168 1200 83V450H0Z" fill="#244846"/>
+    <g fill="#1b4141">
+      <use xlink:href="#copse" transform="translate(52 201) scale(1.5 1.1)"/>
+      <use xlink:href="#copse" transform="translate(302 254) scale(1 .63)"/>
+      <use xlink:href="#copse" transform="translate(747 241) scale(1.22 .8)"/>
+      <use xlink:href="#copse" transform="translate(922 207) scale(1.8 1.45)"/>
+      <path d="M0 153l198 26 101 20 61 47 135 10 96 18 207-40 121-35 165-36 116-4V450H0Z"/>
+    </g>
+    <use xlink:href="#mist" y="203"/>
+    <path fill="url(#river)" d="M516 273q244 6 42 48-89 20 46 30 197 17 62 99H308q370-78 215-96-103-15 18-42 150-30-25-39Z"/>
+    <path d="M557 287l43 2-22 3-19-3m-70 53 42-2 22 4-34-2zm-5 71 92-9 28 2-52 3z" fill="#c1d2a6"/>
+    <g fill="#113437">
+      <use xlink:href="#copse" transform="translate(18 305) scale(2.35 1.72)"/>
+      <use xlink:href="#copse" transform="translate(786 288) scale(2.6 1.38)"/>
+      <path d="M0 263l195 22 76-23 142 42 64 23-84 9-393 90zm1200-44-194 19-190 43-82 46-118 20 179 9 52 94h353Z"/>
+    </g>
+    <use xlink:href="#bough" fill="#081f26" color="#0a2a2a"/>
+    <path d="M0 301l188 40 108 38 149 25-111 46H0zm1200 6-192 12-201 76-111 55h504Z" fill="#071d23"/>
     <use xlink:href="#veil"/>
   </svg>
+  <!-- III · Sarn's ruined imperial forum and riverside terraces. -->
   <svg y="900" width="1200" height="450">
-    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/>
-    <circle cx="398" cy="174" r="92" fill="#e7bc83"/><use xlink:href="#birds" x="729" y="51"/>
-    <use xlink:href="#city"/><use xlink:href="#citadel" transform="translate(164 441) scale(1.08 1.22)" fill="#0a1723"/>
-    <use xlink:href="#veil"/>
-  </svg>
-  <svg y="1350" width="1200" height="450">
-    <path fill="url(#dawn)" d="M0 0H1200V450H0Z"/>
-    <use xlink:href="#peaks" fill="#425872"/>
-    <path fill="#afc7d1" d="M238 126l90-107 54 80-44-32-14 39-9-30zm145-27 46-55 98 121-93-87-2 32-16-36zm413-21 25 33 75-100 87 117-84-61-9 45-18-31-68 61z"/>
-    <use xlink:href="#ridge" transform="translate(1200 64) scale(-1 1)" fill="#20374a"/>
-    <path fill="#101d28" d="M0 113l266 193 150 83 206-107 66 75 159-33 245-154 108 9v271H0Z"/>
-    <path fill="#cc643d" d="M617 231l48 93-26-14 40 97-31-32 7 71-81-1 49-50-19-3 20-55-18 21 16-81z"/>
-    <circle cx="618" cy="372" r="143" fill="url(#flare)" opacity=".64"/>
-    <use xlink:href="#veil"/>
-  </svg>
-  <svg y="1800" width="1200" height="450">
-    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/>
-    <circle cx="533" cy="125" r="104" fill="#f6cf92"/><use xlink:href="#city"/>
-    <use xlink:href="#citadel" transform="translate(515 299) scale(1.14 .95)" fill="#1a2630"/>
-    <use xlink:href="#birds" x="314" y="171"/><use xlink:href="#veil"/>
-  </svg>
-  <svg y="2250" width="1200" height="450">
-    <path fill="url(#dawn)" d="M0 0H1200V450H0Z"/>
-    <use xlink:href="#ridge" fill="#405966"/><use xlink:href="#sea"/><use xlink:href="#headlands"/>
-    <path fill="#ffdf97" opacity=".28" d="M892 68 0 206V97Z"/>
-    <path fill="#142433" d="M853 253l22-155h-10V85h9V53l17-21 18 21v32h11v13h-10l25 155z"/>
-    <path fill="#ffce79" d="M881 60h21v21h-21zm4 87h9v24h-9z"/>
-    <circle cx="892" cy="69" r="100" fill="url(#flare)"/>
-    <use xlink:href="#brig" transform="translate(237 320) scale(.5)"/><use xlink:href="#birds" x="354" y="169"/>
-    <use xlink:href="#veil"/>
-  </svg>
-  <svg y="2700" width="1200" height="450">
-    <path fill="url(#wild)" d="M0 0H1200V450H0Z"/>
-    <use xlink:href="#jungle"/><use xlink:href="#zig" transform="translate(557 356) scale(1.45)"/>
-    <g fill="none" stroke="#a2d6bf" stroke-width="1.8" opacity=".36">
-      <path d="M1200 0 649 192M1200 0 875 408M1200 0 1085 450M1200 0 592 50M1200 80Q1044 85 1065 0M1200 149Q949 156 959 0M1200 254Q783 236 794 0M1200 364Q634 300 636 0M0 356 217 0M0 206 388 0M0 102Q93 96 116 0M0 263Q189 199 301 0"/>
+    <path fill="url(#dusk)" d="M0 0H1200V450H0Z"/>
+    <circle cx="563" cy="140" r="67" fill="#ffcd90"/>
+    <use xlink:href="#cloud" transform="translate(188 112) scale(1.26 .72)" color="#dda287"/>
+    <use xlink:href="#birds" x="730" y="53"/>
+    <use xlink:href="#ridge" fill="#53445a"/>
+    <use xlink:href="#roofs" fill="#3c354d" color="#e99d71" y="248"/>
+    <use xlink:href="#roofs" fill="#3c354d" color="#e99d71" x="604" y="248"/>
+    <use xlink:href="#mist" y="170"/>
+    <use xlink:href="#sea"/>
+    <g fill="#272938" color="#896161">
+      <use xlink:href="#temple" transform="translate(234 221) scale(.96 .67)"/>
+      <use xlink:href="#tower" transform="translate(1068 268) scale(1.6 1.01)"/>
+      <use xlink:href="#span" y="280"/><use xlink:href="#span" x="600" y="280"/>
+      <path d="M0 209h358v13h35v13h44v19h52v28H0zm1200 24h-188v28H877v21h323Z"/>
+    </g>
+    <path d="M0 257l114 43 48 55 110-12 54 48 135 39 73 20H0zm1200 4-192 41-75 27-58 43-99 12-85 66h509Z" fill="#161c2c"/>
+    <g fill="#101828" color="#685461">
+      <use xlink:href="#pillar" transform="translate(50 361) scale(2 2.55)"/>
+      <use xlink:href="#pillar" transform="translate(882 405) scale(1 1.9) rotate(8)"/>
+      <use xlink:href="#pillar" transform="translate(1180 374) scale(1.6 2.55)"/>
+      <path d="M0 346h117l42 49 96 10 55 45H0zm1200-7-207 37-82 16-64-1-65 59h418Z"/>
     </g>
     <use xlink:href="#veil"/>
   </svg>
-  <svg y="3150" width="1200" height="450">
-    <path fill="url(#twins)" d="M0 0H1200V450H0Z"/>
-    <path fill="#d6e7ff" d="M94 39a68 68 0 1 0 83 95A74 74 0 0 1 94 39Z"/>
-    <circle cx="877" cy="94" r="56" fill="#ffe3a2"/>
-    <use xlink:href="#city"/><use xlink:href="#bridge" y="369" fill="#0a1420"/>
+  <!-- IV · Highgate in the snow, a lit mine cut into the mountain. -->
+  <svg y="1350" width="1200" height="450">
+    <path fill="url(#frost)" d="M0 0H1200V450H0Z"/>
+    <use xlink:href="#cloud" transform="translate(29 79) scale(1.7 .8)" color="#b4c2c7"/>
+    <use xlink:href="#cloud" transform="translate(672 58) scale(.8 .6)" color="#c2ced0"/>
+    <path fill="#50617a" d="M0 188l87-83 51 75 52-40 27 11L328 19l54 80 47-55 137 170 58-67 63 45 106-114 27 35 76-102 96 129 53-34 155 89v255H0Z"/>
+    <path fill="#ccdde3" d="M238 126l90-107 54 80-44-32-14 39-9-30zm145-27 46-55 98 121-93-87-2 32-16-36zM795 81l25 32 76-102 87 117-84-61-9 45-18-31-68 61Z"/>
+    <path fill="#34485f" d="M328 19l54 80 47-55-10 46 34 90-59-49-48 24 10-51zm568-8 96 129-25 52-60-81 28 16z"/>
+    <use xlink:href="#mist" y="148"/>
+    <use xlink:href="#ridge" transform="translate(1200 110) scale(-1 1)" fill="#263d51"/>
+    <use xlink:href="#roofs" transform="translate(150 259) scale(.7 .9)" fill="#1b2f3d" color="#ee915b"/>
+    <path fill="#1b2f3d" d="M0 179l224 76 294-8 26 27 100 70 170-114 166-103 33 59 142-85 45-9V450H0Z"/>
+    <g fill="#132334" color="#79534c">
+      <use xlink:href="#span" transform="translate(0 271) scale(.76 1.08)"/>
+      <path d="M0 198l143 81 46 86 253-42 117 65 152-16 107-62 212-86 170-2v228H0Z"/>
+    </g>
+    <circle cx="845" cy="341" r="125" fill="url(#flare)" opacity=".75"/>
+    <path fill="#100f1a" d="M781 386v-59l15-11 12-34h70l14 34 13 11v59z"/>
+    <path fill="#ec8044" d="M814 370v-44l13-24h32l13 24v44z"/>
+    <path d="M820 370v-44h46v44m-24-44v44" stroke="#311e24" stroke-width="5" fill="none"/>
+    <path fill="#0c1928" d="M0 321 161 426 321 400 546 408 732 359 927 365 1023 310 1200 277V450H0Z"/>
+    <path fill="#914f3a" d="M813 361l57 2-68 11-42 1 29 8-115 24 58-25-12-9z"/>
     <use xlink:href="#veil"/>
   </svg>
-  <svg y="3600" width="1200" height="450">
-    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/><circle cx="465" cy="157" r="94" fill="#f9c87e"/>
-    <use xlink:href="#bridge" transform="translate(0 138) scale(.65 .8)" fill="#653f38"/>
-    <path fill="#91553e" d="M0 155q124 114 396 68l159 20 199-69 184 34 262-72v314H0Z"/>
-    <path fill="#633e37" d="M0 266q164 86 607-9 337-59 593 33v160H0Z"/>
-    <path fill="#342935" d="M0 346q169-51 575-17t625-88v209H0Z"/>
-    <path fill="#1b1c2b" d="M0 382q385 62 800-8l132-36 57-206 21 22-6 152 57-9 85-230 7 154 47-91v320H0Z"/>
-    <use xlink:href="#birds" x="601" y="118"/><use xlink:href="#veil"/>
+  <!-- V · Oriath's Cathedral of Innocence and processional steps. -->
+  <svg y="1800" width="1200" height="450">
+    <path fill="url(#ruin)" d="M0 0H1200V450H0Z"/>
+    <circle cx="527" cy="131" r="102" fill="#facb81"/>
+    <circle cx="527" cy="131" r="114" stroke="#f8d59a" fill="none"/>
+    <use xlink:href="#birds" x="184" y="118"/>
+    <use xlink:href="#roofs" y="244" fill="#574047" color="#efb676"/>
+    <use xlink:href="#roofs" x="602" y="244" fill="#574047" color="#efb676"/>
+    <path fill="#574047" d="M0 244H1200V450H0Z"/>
+    <use xlink:href="#mist" y="183"/>
+    <g fill="#352e3b" color="#836050">
+      <use xlink:href="#roofs" y="291"/><use xlink:href="#roofs" x="603" y="291"/>
+      <use xlink:href="#cathedral" transform="translate(527 279) scale(1.02 .83)"/>
+      <use xlink:href="#tower" transform="translate(109 286) scale(1.28 1.04)"/>
+      <use xlink:href="#tower" transform="translate(953 286) scale(.82 .87)"/>
+      <path d="M0 277H1200V450H0Z"/>
+    </g>
+    <path fill="#73504b" d="M501 279h52l201 171H300Z"/>
+    <path fill="none" stroke="#322a34" stroke-width="5" d="M476 300h102m-136 19h163m-193 20h232m-267 24h303m-342 28h378m-411 31h447"/>
+    <g fill="#171e2b" color="#a17c60">
+      <use xlink:href="#temple" transform="translate(169 364) scale(1.56 1.36)"/>
+      <use xlink:href="#temple" transform="translate(980 361) scale(1.87 1.61)"/>
+      <path d="M0 341h363v29h55v16h56v24h35v40H0zm1200 0H734v24h-48v20h-55v21h-60v44h629Z"/>
+    </g>
+    <path d="M340 157v154l-16-15-13 28-4-166zm415 0 4 159 11-28 16 18 1-149z" fill="#842f33"/>
+    <path d="M301 156h48m403 0h42M303 136v224m489 0V136" stroke="#c39862" stroke-width="5"/>
+    <path fill="#161c2a" d="M286 344h35v23h-35zm488-1h36v26h-36z"/>
+    <use xlink:href="#veil"/>
   </svg>
+  <!-- VI · The Beacon above the Brine King's coast. -->
+  <svg y="2250" width="1200" height="450">
+    <path fill="url(#storm)" d="M0 0H1200V450H0Z"/>
+    <use xlink:href="#cloud" transform="translate(-120 25) scale(2.6 2.4)" color="#253544"/>
+    <use xlink:href="#cloud" transform="translate(520 83) scale(2.1 1.2)" color="#344b5a"/>
+    <use xlink:href="#ridge" transform="translate(0 96) scale(1 .75)" fill="#436372"/>
+    <use xlink:href="#mist" y="179"/>
+    <path fill="url(#ocean)" d="M0 264H1200V450H0Z"/>
+    <path fill="url(#waves)" d="M0 265H1200V450H0Z"/>
+    <path fill="#ffd893" opacity=".28" d="M892 71L0 252V126Z"/>
+    <path fill="#132938" d="M848 249l27-152h-12V84h10V55l18-22 19 22v29h11v13h-11l27 152Z"/>
+    <path fill="#ffdb83" d="M880 58h23v24h-23zm7 91h9v18h-9z"/>
+    <path d="M876 99h33m-35 13h37m-41 77h48" stroke="#45626a" stroke-width="3"/>
+    <circle cx="892" cy="69" r="92" fill="url(#flare)"/>
+    <path fill="#192f3b" d="M1200 48l-68 43-42 91-85 17-42 36-118-11-75 52-112 11 128 12 414 25Z"/>
+    <path fill="#0c2331" d="M1200 119l-65 38-52 62-118 45-92-2-49 39-68 5 67 10-115 29 189-8 164-22 139 14Z"/>
+    <use xlink:href="#brig" transform="translate(629 312) scale(.43)"/>
+    <path fill="#829e9f" d="M478 332q88-19 156-7l93-10-73 17-111-5zm155 15 103-9-65 12z"/>
+    <path fill="#102734" d="M0 155l81 21 66 36 67 90 91 40-97 2-42 52 267 4 93 50H0zm1200 169-177 36-177 90h354Z"/>
+    <path fill="#081927" d="M0 202l46 75 74 23 20 60 144 90H0zm1200 179-147 30-114 39h261Z"/>
+    <use xlink:href="#birds" transform="translate(410 128) scale(.75)"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <!-- VII · The Vaal City and Arakaali's web. -->
+  <svg y="2700" width="1200" height="450">
+    <path fill="url(#gloom)" d="M0 0H1200V450H0Z"/>
+    <circle cx="472" cy="128" r="81" fill="#c7d2b7"/>
+    <use xlink:href="#ridge" fill="#445364"/>
+    <g fill="#343c51" color="#52627a">
+      <use xlink:href="#terrace" transform="translate(228 257) scale(.83 .69)"/>
+      <use xlink:href="#terrace" transform="translate(843 249) scale(.86 .83)"/>
+      <path d="M0 245h81v-7h293v12h315v-11h304v5h207v206H0Z"/>
+      <path fill="#263449" d="M0 263l168-5 143 4 81 13 217-7 201-13 143-6 247 18v183H0Z"/>
+    </g>
+    <use xlink:href="#mist" y="191"/>
+    <g fill="#1b3041" color="#395565">
+      <use xlink:href="#terrace" transform="translate(475 301) scale(1.24 1.52)"/>
+      <use xlink:href="#pillar" transform="translate(249 318) scale(1.4 1.28) rotate(-10)"/>
+      <use xlink:href="#pillar" transform="translate(714 327) scale(1.19 1.3) rotate(7)"/>
+      <path d="M0 259l124 26 130 14 470-3 204-35 272-67V450H0Z"/>
+    </g>
+    <g color="#302945" fill="#141d32">
+      <use xlink:href="#span" transform="translate(0 328) scale(1.02 .84)"/>
+      <use xlink:href="#span" transform="translate(608 328) scale(1.02 .84)"/>
+    </g>
+    <path fill="#0f172a" d="M0 0h63l118 51 90 3-89 9-83-20 35 114-22 83 68 76 215 79 73 55H0zm1200 0h-52l-90 101 32 142-92 76-96 23-90 108h388Z"/>
+    <g fill="none" stroke="#c6e4de" stroke-width="1.6" opacity=".49">
+      <path d="M1200 0 541 181M1200 0 850 358M1200 0 1077 450M1200 0 524 72M1174 95Q1150 62 1128 74Q1127 20 1106 26Q1106 14 1106 10
+        M1151 179Q1136 124 1068 135Q1054 59 1020 49Q1011 25 1012 20M1124 280Q1080 197 982 223Q957 107 882 87Q868 51 874 35
+        M1096 380Q1049 309 896 311Q869 150 743 125Q722 67 733 50M0 0 437 100M0 0 158 328M0 0 431 296M62 129Q68 70 114 78Q104 34 128 29M106 220Q106 121 194 133Q171 72 218 50"/>
+    </g>
+    <path fill="url(#sparks)" opacity=".66" d="M0 251H1200V450H0Z"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <!-- VIII · The two temples facing the Harbour Bridge. -->
+  <svg y="3150" width="1200" height="450">
+    <path fill="url(#twins)" d="M0 0H1200V450H0Z"/>
+    <path fill="url(#sparks)" d="M0 0H525V240H0Z"/>
+    <path fill="#d6e7ff" d="M109 31a68 68 0 1 0 83 95A74 74 0 0 1 109 31Z"/>
+    <circle cx="872" cy="99" r="125" fill="url(#flare)"/>
+    <circle cx="872" cy="99" r="55" fill="#ffe5a1"/>
+    <circle cx="872" cy="99" r="64" stroke="#ffe5a1" stroke-width="2" fill="none"/>
+    <use xlink:href="#cloud" transform="translate(158 94) scale(.68 .61)" color="#849ab4"/>
+    <use xlink:href="#cloud" transform="translate(758 117) scale(.82 .51)" color="#e5a768"/>
+    <use xlink:href="#ridge" fill="#34374d"/>
+    <use xlink:href="#roofs" x="0" y="282" fill="#242a44" color="#9fc6ed"/>
+    <use xlink:href="#roofs" x="600" y="282" fill="#382e42" color="#edb36c"/>
+    <path fill="url(#ocean)" d="M0 280H1200V450H0Z"/>
+    <path fill="url(#waves)" d="M0 280H1200V450H0Z"/>
+    <g fill="#19243f" color="#6381a4">
+      <use xlink:href="#temple" transform="translate(179 264) scale(1.27 .72)"/>
+      <path d="M0 259h355v17h45v32h28v50H0Z"/>
+    </g>
+    <g fill="#392535" color="#b76d45">
+      <use xlink:href="#temple" transform="translate(1021 264) scale(1.27 .72)"/>
+      <path d="M1200 259H845v17h-45v32h-28v50h428Z"/>
+    </g>
+    <g fill="#121c2e" color="#847177">
+      <use xlink:href="#span" y="283"/><use xlink:href="#span" x="600" y="283"/>
+      <use xlink:href="#pillar" transform="translate(515 286) scale(.7 .9)"/>
+      <use xlink:href="#pillar" transform="translate(685 286) scale(.7 .9)"/>
+    </g>
+    <path d="M0 300l192 31 110 41 194 31 70 47H0zm1200 0-192 31-110 41-194 31-70 47h566Z" fill="#091726"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <!-- IX · The Blood Aqueduct running into the wind-scoured Vastiri foothills. -->
+  <svg y="3600" width="1200" height="450">
+    <path fill="url(#sand)" d="M0 0H1200V450H0Z"/>
+    <circle cx="384" cy="132" r="69" fill="#ffdd93"/>
+    <use xlink:href="#cloud" transform="translate(92 63) scale(.8 .48)" color="#e09162"/>
+    <use xlink:href="#cloud" transform="translate(502 84) scale(1.9 .55)" color="#c57250"/>
+    <path d="M0 231 258 222 420 191 543 207 670 172 738 186 760 133 828 124 864 188 930 130 966 145 998 66 1074 61 1130 152 1200 98V450H0Z" fill="#a25d47"/>
+    <use xlink:href="#mist" y="150"/>
+    <g fill="#62353b" color="#e48b5b">
+      <use xlink:href="#span" transform="translate(0 136) scale(.91 1.12)"/>
+      <use xlink:href="#span" transform="translate(544 136) scale(.91 1.12)"/>
+      <path d="M0 136h1010v5H0Z" fill="#a03a38"/>
+    </g>
+    <path d="M0 253q191-72 358 1t439-44l130-54 70-3 41-54 69 6 35 36 58-5v314H0Z" fill="#ad5c3a"/>
+    <path d="M0 289q352 69 555-20t438-35l207 9v207H0Z" fill="#7c413a"/>
+    <path d="M0 306q196-18 418 13t497-45q-200 106-467 87L0 348Z" fill="#cf7642"/>
+    <path d="M0 219l52 36 80 52 109 19 194 77 346-51 419-24v122H0Z" fill="#492f3b"/>
+    <path d="M0 395q360 83 783-8l141-58 34-57 20-25 21-89 39-5 13 33-3 83 47-46 23-125 43-16 39 13v355H0Z" fill="#211f30"/>
+    <path d="M999 158l39-5-29 36-22 75-37 28 31-50zm119-60 43-16-31 51-11 83-36 45 15-60z" fill="#593239"/>
+    <use xlink:href="#birds" x="585" y="55"/>
+    <use xlink:href="#veil"/>
+  </svg>
+  <!-- X · A broken skyline, an eclipse and the horns at the Canals. -->
   <svg y="4050" width="1200" height="450">
     <path fill="url(#fire)" d="M0 0H1200V450H0Z"/>
-    <circle cx="701" cy="149" r="114" fill="#ed6338"/><circle cx="701" cy="149" r="105" fill="#3f2530"/>
-    <use xlink:href="#city"/><use xlink:href="#citadel" transform="translate(701 329) scale(1.5 1.06)" fill="#111927"/>
-    <path d="M5 450Q142 290 61 26q153 178 119 316l216 108zm1095 0H862l168-162q80-41 136-264 60 242-66 426z" fill="#0a1420"/>
-    <path fill="#fabb74" d="M174 132l13-26-6 29zm36 262 11-41-4 38zm316-171 13-20-9 22zm300 40 11-31-3 24zm-62-150 12-21-7 20zm178 222 8-25v29zm120-181 8-29-2 31z"/>
+    <circle cx="750" cy="150" r="124" fill="url(#flare)"/>
+    <circle cx="750" cy="150" r="88" fill="#ffab56"/><circle cx="747" cy="148" r="84" fill="#3f2530"/>
+    <g fill="#5b2a33" color="#b3462d">
+      <use xlink:href="#cathedral" transform="translate(198 253) rotate(-8) scale(1.1 .67)"/>
+      <use xlink:href="#tower" transform="translate(509 251) rotate(8) scale(.86 .94)"/>
+      <use xlink:href="#tower" transform="translate(1048 281) rotate(3) scale(1.24 .85)"/>
+      <path d="M0 208h210l60 23 153-9 196 13 69 14 237-47 275-20v268H0Z"/>
+    </g>
+    <use xlink:href="#roofs" transform="translate(0 314) scale(1 1.42)" fill="#2f202c" color="#ff8c3a"/>
+    <use xlink:href="#roofs" transform="translate(604 314) scale(1 1.62)" fill="#2f202c" color="#ff8c3a"/>
+    <path d="M0 281l173 22 151-9 61 25 116-34 154 28 197-18 348 3v152H0Z" fill="#2f202c"/>
+    <g fill="#161a26" color="#9d4436">
+      <use xlink:href="#span" y="332"/><use xlink:href="#span" x="600" y="332"/>
+    </g>
+    <path d="M0 263l83 14 90 78 130 32 89 63H0zm1200-10-132 34-175 99-105 37-91 30h513Z" fill="#101523"/>
+    <path fill="#101523" d="M46 391Q176 351 105 39q135 159 122 276l95 92zm816 59 168-162q80-41 136-264 60 242-66 426Z"/>
+    <path d="M116 60q97 135 91 238l-23-42 14 68-26-51-8 33Q181 195 116 60zm1046-8q-22 107-80 232l53-58-25 55 38-44-9 53q41-90 23-238Z" fill="#362030"/>
+    <path fill="url(#sparks)" opacity=".72" d="M0 31 328 152 507 96 777 277 1200 39V450H0Z"/>
     <use xlink:href="#veil"/>
   </svg>
 </svg>

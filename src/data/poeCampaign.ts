@@ -13,6 +13,14 @@ export type Stop = {
   ascendancy?: { opens: string, after: string, reason: string }
   kind?: 'Crafting' | 'Trial' | 'Check' | 'Spirit'
 }
+export type Decision = {
+  id: string
+  title: string
+  prompt: string
+  summary: string
+  locations: Record<string, string>
+  options: { key: string, action: string, reward: string, mapReward?: string, turnIn: string }[]
+}
 export type Act = {
   gates: Record<string, string>
   name: string
@@ -20,6 +28,8 @@ export type Act = {
   places: Record<string, Place>
   routes: string[]
   branches: string[]
+  routeNotes?: Stop[]
+  decision?: Decision
   stops: Stop[]
 }
 

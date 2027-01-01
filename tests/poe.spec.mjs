@@ -83,7 +83,7 @@ test('right click toggles progress, advances to the next act and resumes', async
 })
 
 for (const { game, edges, pins } of [
-  { game: 'poe1', edges: [15, 18, 15, 9, 10, 16, 15, 15, 12, 9], pins: [5, 7, 8, 4, 4, 6, 7, 7, 4, 5] },
+  { game: 'poe1', edges: [15, 18, 15, 9, 10, 17, 15, 15, 12, 9], pins: [3, 6, 6, 1, 2, 7, 7, 5, 3, 4] },
   { game: 'poe2', edges: [14, 19, 17, 17, 18, 8], pins: [6, 8, 8, 8, 4, 2] },
 ]) {
   test.describe(game + ' touch', () => {
@@ -329,17 +329,17 @@ test('the two campaigns resume and reset independently through site search', asy
   }
   await search('poe1')
   const progress = page.locator('.poe-progress')
-  await expect(progress).toContainText('0 / 57')
+  await expect(progress).toContainText('0 / 44')
   for (const pin of await page.locator('.poe-act').first().locator('.poe-pin').all()) {
     await pin.click({ button: 'right' })
   }
   await page.reload()
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
-  await expect(progress).toContainText('5 / 57')
+  await expect(progress).toContainText('3 / 44')
   await expect(page.locator('.poe-trial-progress')).toHaveText('1 / 12 trials')
   page.once('dialog', d => d.accept())
   await page.getByRole('button', { name: 'Reset all' }).click()
-  await expect(progress).toContainText('0 / 57')
+  await expect(progress).toContainText('0 / 44')
   await expect(page.locator('.poe-trial-progress')).toHaveText('0 / 12 trials')
   await search('poe2')
   await expect(progress).toContainText('1 / 36')
@@ -349,8 +349,7 @@ test('keyboard focus keeps narrow-map markers in view and can open their details
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/#/tools/poe1')
   const act = page.locator('.poe-act').first()
-  await act.locator('.poe-pin').first().focus()
-  await page.keyboard.press('Tab')
+  await act.getByRole('button', { name: 'Unlock Mud Flats' }).focus()
   await page.keyboard.press('Tab')
   const depths = act.getByRole('button', { name: /Flooded Depths/ })
   await expect(depths).toBeFocused()
@@ -360,3 +359,65 @@ test('keyboard focus keeps narrow-map markers in view and can open their details
   await page.keyboard.press('Escape')
   await expect(depths).toBeFocused()
 })
+
+test('PoE1 uses the ten town hubs and counts permanent rewards, not route notes', async ({ page }) => {
+  await page.goto('/#/tools/poe1')
+  const towns = ['Lioneye’s Watch', 'The Forest Encampment', 'The Sarn Encampment', 'Highgate', 'Overseer’s Tower',
+    'Lioneye’s Watch', 'The Bridge Encampment', 'The Sarn Encampment', 'Highgate', 'Oriath Docks']
+  await expect(page.locator('.poe-acts span')).toHaveText(towns)
+  await expect(page.locator('.poe-act h2')).toHaveText(towns.map((town, i) => 'Act ' + (i + 1) + ' ' + town))
+  await expect(page.locator('.poe-town .poe-place')).toHaveText(towns)
+  for (const label of [/Optional · Tidal Island/, /Optional · Library/, /Story · Grand Arena/]) {
+    await page.getByRole('button', { name: label }).click()
+    await expect(page.getByRole('dialog').getByText('Mark done')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+  }
+  await expect(page.locator('.poe-pin')).toHaveCount(44)
+  await expect(page.locator('.poe-pin').filter({ hasText: /Faustus|Lilly|Helena/ })).toHaveCount(3)
+  await page.evaluate(() => localStorage.setItem('poe1-campaign-3.30.0f', JSON.stringify({ done: ['0tidal', '0prison', '0anger', '2library', '5strand'] })))
+  await page.reload()
+  await expect(page.locator('.poe-progress')).toContainText('2 / 44')
+  await expect(page.locator('.poe-pin[aria-current]').first()).toContainText('Flooded Depths')
+})
+
+test('the last skill book in Act 4 leaves the remaining story route available', async ({ page }) => {
+  await page.goto('/#/tools/poe1')
+  const tab = page.locator('.poe-acts button').nth(3)
+  await tab.click()
+  await page.getByRole('button', { name: /An Indomitable Spirit/ }).click({ button: 'right' })
+  await expect(tab).toHaveAttribute('aria-current', 'step')
+  await expect(page.locator('.poe-act').nth(3).locator('.poe-hint')).toContainText('Malachai')
+  await page.getByRole('button', { name: /Story · Grand Arena/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('Eye of Desire')
+})
+
+for (const width of [320, 1280]) {
+  test('Act 2 links one bandit plan to three encounters at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 })
+    await page.goto('/#/tools/poe1')
+    const tab = page.locator('.poe-acts button').nth(1)
+    await tab.click()
+    const group = page.getByRole('radiogroup', { name: /Bandits/ })
+    await expect(group).toBeInViewport({ ratio: 0.9999 })
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(0)
+    for (const [choice, recipient] of [['all three', 'Eramir'], ['Oak', 'Oak'], ['Kraityn', 'Kraityn'], ['Alira', 'Alira']]) {
+      await group.getByRole('radio', { name: new RegExp(choice) }).check()
+      await expect(group.getByRole('radio', { checked: true })).toHaveCount(1)
+      await expect(group).toContainText('amulets to ' + recipient)
+      for (const name of ['Kraityn', 'Oak', 'Alira']) {
+        await expect(page.locator('.poe-linked').filter({ hasText: (name === recipient ? 'Help ' : 'Kill ') + name })).toHaveCount(1)
+      }
+      await expect(page.locator('.poe-progress')).toContainText('0 / 44')
+    }
+    await page.reload()
+    await tab.click()
+    await expect(group.getByRole('radio', { name: /Help Alira/ })).toBeChecked()
+    await page.getByRole('button', { name: /Deal with the Bandits/ }).click()
+    await expect(page.getByRole('dialog')).toContainText('Kill Kraityn and Oak')
+    await page.getByRole('button', { name: 'Mark done' }).click()
+    await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+    page.once('dialog', d => d.accept())
+    await page.getByRole('button', { name: 'Reset all' }).click()
+    await expect(group.getByRole('radio', { checked: true })).toHaveCount(0)
+  })
+}

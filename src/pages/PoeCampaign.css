@@ -130,12 +130,13 @@
 }
 
 /* Wraeclast revisits each region in the second half of the campaign. */
+.tool-page.poe1 { max-width: clamp(1090px, calc((100svh - 314px) * 2.6667 + 32px), 1580px); }
 .poe1 .poe-acts { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 .poe1 .poe-acts button { line-height: 1.35; border-bottom: 2px solid var(--border); }
 .poe1 .poe-acts button[aria-current] { border-color: var(--gold); }
 .poe1 .poe-acts button:hover { border-color: var(--gold); }
 .poe1 .poe-atlas { background: #091620; }
-.poe1 .poe-map { background: url('/images/poe1-atlas.svg') no-repeat; background-size: 100% 1000%; }
+.poe1 .poe-map { background: url('/images/poe1-atlas.svg?v=2') no-repeat; background-size: 100% 1000%; }
 .poe1 .poe-act { padding: 0; }
 .poe1 .poe-act + .poe-act { border-top: 1px solid #876d46; }
 .poe1 .poe-act-title { background: linear-gradient(90deg, #192733, #0d1b25 60%, #14232b); }
@@ -148,13 +149,42 @@
 .poe1 .poe-trial:not(.complete, [aria-current], [aria-expanded=true], :hover, :focus-visible) .poe-box { stroke: #b796e0; fill: #211e32; }
 .poe1 .poe-pin .poe-place { font-size: 15px; }
 .poe1 .poe-notes code { color: var(--jade); }
+.poe-route-note { cursor: pointer; outline: none; }
+.poe-route-note .poe-box { stroke: #ccad70; fill: #192329; }
+.poe-route-note.optional .poe-box { stroke: #93b9b1; stroke-dasharray: 5 3; fill: #122427; }
+.poe-route-note:is(:hover,:focus-visible,[aria-expanded=true]) .poe-box { stroke: white; stroke-width: 2.5; }
+.poe-route-note .poe-place { font-weight: bold; }
+.poe-note-detail { fill: #efd6a9; font-size: 13.5px; }
+.optional .poe-note-detail { fill: var(--jade); }
+.poe-choice { position: sticky; left: 0; width: 100cqw; padding: .45rem .8rem .65rem; background: #101d26; }
+.poe-choice-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem 1rem; color: #cfdbde; font-size: .8rem; margin-bottom: .45rem; }
+.poe-choice-title strong, .poe-choice-info strong { color: #ffda9c; }
+.poe-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+.poe-options label { display: flex; align-items: center; gap: .6rem; cursor: pointer; line-height: 1.4; padding: .3rem .6rem; background: #172832; border: 1px solid #38515a; border-radius: 5px; font-size: .78rem; color: var(--jade); }
+.poe-options strong { color: #f4eddb; display: block; font-size: .85rem; }
+.poe-options input { accent-color: var(--gold); margin: 0; }
+.poe-options label:is(:hover,:focus-within,:has(:checked)) { border-color: var(--gold); }
+.poe-options label:has(:checked) { background: #3a2f1e; }
+.poe-choice-info { padding: .45rem .6rem; margin-top: .5rem; border-left: 2px solid var(--gold); background: #282624; }
+.poe-choice-info strong { display: block; }
+.poe-decision-label { fill: #ffda9c; font-size: 14px; font-weight: bold; }
+.poe-linked:not(:hover,:focus-visible,[aria-expanded=true],.complete) .poe-box { stroke: #f3c77e; }
+.poe1 .poe-town .poe-place { font-size: 15px; }
 @media (min-width: 1075px) {
-  .poe1 .poe-acts span { display: block; margin: .1rem 0 0; }
+  .poe1 .poe-acts span { display: block; margin: .1rem 0 0; text-wrap: balance; }
+  .poe1 .poe-acts button { display: flex; flex-direction: column; align-items: center; padding-block: .38rem; }
+}
+@media (max-width: 950px) {
+  .poe-choice { padding: .4rem .55rem; }
+  .poe-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .28rem; }
+  .poe-options label { gap: .35rem; padding: .2rem .4rem; font-size: .72rem; line-height: 1.25; }
+  .poe-options strong, .poe-choice-title { font-size: .76rem; }
 }
 @media (max-width: 740px) {
   .poe1 .poe-acts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .poe1 .poe-acts button { padding-block: .45rem; }
-  .poe1 .poe-act-title h2 { font-size: 1.05rem; }
+  .poe1 .poe-act-title h2 { font-size: 1.05rem; white-space: normal; }
+  .poe1 .poe-act-title h2 span { white-space: nowrap; }
   .poe1 .poe-act-title h2 span { font-size: .67rem; }
   .poe1 .poe-heading h1 { font-size: .9rem; }
   .poe1 .poe-progress { min-width: 130px; }

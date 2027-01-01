@@ -18,9 +18,14 @@ cover these single-target assumptions.
   deals a quarter of the listed DPS. Attacks pause while spell casts continue.
 - The level 20 talent uses a fixed stack count, applying 0.2% magic resistance
   reduction per stack with the calculator's multiplicative resistance rule.
-  The estimate excludes Madness buildup, forced attacks, summons, Engorge
+  The estimate excludes Madness buildup and decay, forced attacks, summons, Engorge
   invulnerability and ejection. Selecting Tendril or Engorge pauses burst
   rankings. These are data-based estimates without a live combat replay.
+
+The [later 7.42a definitions](https://github.com/dotabuff/d2vpkr/blob/9616c6a738593484f55bf25d7944bf61e5b38aad/dota/scripts/npc/heroes/npc_dota_hero_bex.txt)
+retain the same values. The English tooltip now explains the recovery delay
+and rate. Grasp's slow refers to movement and the Madness attack speed bonus
+applies to the affected unit. Neither heading changes the caster's attack rate.
 
 ## Patch 7.42a shop and attack effects
 

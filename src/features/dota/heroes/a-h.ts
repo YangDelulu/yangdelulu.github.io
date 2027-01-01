@@ -75,7 +75,7 @@ export const heroModelsA: Record<string, HeroModel> = {
       const reduction = stacks * innate(c, 'bex_madness', 'magic_resist_debuff_per_stack')
       return { resistanceDelta: -(100 - c.settings.resistance) * reduction / 100 }
     },
-    notes: ['Hold Madness at the selected stacks for the level 20 resistance talent. Forced attacks by the victim and attacks by summoned units are excluded.'],
+    notes: ['Madness stacks stay fixed for the level 20 resistance talent. The estimate excludes natural stack decay, forced attacks by the victim and attacks by summoned units.'],
     coverage: {
       bex_madness: { status: 'modeled' },
       bex_cosmic_horrors: { status: 'outside-scope', reason: 'Spell impact and independent summons.' },

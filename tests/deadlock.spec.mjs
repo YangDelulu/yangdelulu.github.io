@@ -908,6 +908,15 @@ test('the reviewed roster exposes new heroes and baseline healing before Heal Am
   })
 })
 
+test('Graves uses normal summon health scaling even with a Street Brawl override', () => {
+  const ability = data.heroes.find(h => h.key === 'hero_necro').abilities.find(a => a.properties.SummonHealth)
+  const prop = ability.properties.SummonHealth
+  const values = abilityValues(ability, 0, { ELevelUpBoons: 5 })
+  expect(values.find(p => p.key === 'SummonHealth')).toMatchObject({
+    supported: true, coefficient: prop.scale.m_flStatScale, computed: prop.value + 5 * prop.scale.m_flStatScale,
+  })
+})
+
 test('disabled Deadlock scaling stays off when upgrades change the coefficient', () => {
   const property = { value: 25, raw: '25', scale: { _class: 'scale_function_tech_damage', m_flStatScale: 0.3, m_bFunctionDisabled: true } }
   const ability = { properties: { Heal: property }, upgrades: [[

@@ -42,7 +42,10 @@ payout and investment removal. See
 [planner scope and data updates](src/features/deadlock/README.md).
 
 The Path of Exile guide at `/#/tools/poe1` maps all ten acts, including passive
-skill books, the bandit choice, trial locations and Labyrinth timing. The
+skill books, hideout services, trial locations and Labyrinth timing. Each act
+shows its town. Only numbered stops count toward progress. Act 2 lets you plan
+one bandit reward and see all three encounters and the amulet hand-in.
+Flasks, early gem shopping and story-only steps are separate route notes. The
 Path of Exile 2 guide at `/#/tools/poe2` covers its six acts. Both maps let you
 jump between acts, hover for directions, select a stop to pin details or
 right-click to toggle completion. Progress saves separately in this browser.
