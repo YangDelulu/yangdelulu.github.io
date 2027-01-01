@@ -44,7 +44,9 @@ payout and investment removal. See
 The Path of Exile guide at `/#/tools/poe1` maps all ten acts, including passive
 skill books, hideout services, trial locations and Labyrinth timing. Each act
 shows its town. Only numbered stops count toward progress. Act 2 lets you plan
-one bandit reward and see all three encounters and the amulet hand-in.
+one bandit reward and check each encounter separately. Mark **Apex received**
+after the amulet hand-in to count one stop. If a boss remains after the last
+numbered stop, the map highlights the story route to the next act.
 Flasks, early gem shopping and story-only steps are separate route notes. The
 Path of Exile 2 guide at `/#/tools/poe2` covers its six acts. Both maps let you
 jump between acts, hover for directions, select a stop to pin details or

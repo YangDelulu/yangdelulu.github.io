@@ -13,7 +13,8 @@ function trial(at: string, via: string, lab: 'Normal' | 'Cruel' | 'Merciless', n
 export const acts: Act[] = [
   {
     name: 'Act 1',
-    hint: 'Defeat Merveil in the Cavern of Anger. Return for The Way Forward during Act 2.',
+    finish: ['anger'],
+    hint: 'Return to the Ship Graveyard. Cross the Cavern of Wrath and defeat Merveil in the Cavern of Anger.',
     gates: {
       mud: 'Search three rhoa nests for the glyphs. Fit them into the wall by the waterfall to open the Submerged Passage.',
       upper: 'Kill Brutus in the Warden’s Chambers. Pick up your gem reward in town, then use the waypoint to Prisoner’s Gate.',
@@ -42,23 +43,28 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 2',
-    hint: 'Take the Apex to the Dark Altar at the top of the Ancient Pyramid. Defeat the Vaal Oversoul.',
+    finish: ['pyramid'],
+    hint: 'From the Northern Forest, cross the Caverns. Use the Apex at the top of the Ancient Pyramid and defeat the Vaal Oversoul.',
     decision: {
-      id: 'bandits',
-      locations: { kraityn: 'Kraityn', west: 'Alira', oak: 'Oak' },
-      title: 'Bandits · Choose one before you fight',
-      prompt: 'Select a reward to plan your route. Every choice also grants the Apex.',
-      summary: 'Choose above the map. Kill Kraityn, Alira and Oak for Eramir’s passive point, or help one and give them the other two amulets.',
+      id: 'bandits', at: 'oak', completion: 'Apex received',
+      locations: {
+        kraityn: { name: 'Kraityn', via: 'cross kraityn' },
+        west: { name: 'Alira', via: 'town river west' },
+        oak: { name: 'Oak', via: 'river oak' },
+      },
+      title: 'Bandits · Choose one reward',
+      prompt: 'Pick a plan before fighting. Check each encounter, then the Apex for one stop.',
+      summary: 'Kill Kraityn, Alira and Oak for Eramir’s passive point, or help one and give them the other two amulets. All four choices grant the Apex.',
       options: [
-        { key: 'all', action: 'Kill all three', reward: '+1 passive point', turnIn: 'Kill Kraityn, Alira and Oak. Give all three amulets to Eramir in town.' },
-        { key: 'kraityn', action: 'Help Kraityn', reward: '8% increased movement speed', mapReward: '8% movement speed', turnIn: 'Kill Alira and Oak. Bring both amulets to Kraityn at the Broken Bridge.' },
-        { key: 'west', action: 'Help Alira', reward: '+15% to all elemental resistances', mapReward: '+15% elemental resists', turnIn: 'Kill Kraityn and Oak. Bring both amulets to Alira in the Western Forest.' },
+        { key: 'kraityn', action: 'Help Kraityn', reward: '8% increased movement speed', turnIn: 'Kill Alira and Oak. Bring both amulets to Kraityn at the Broken Bridge.' },
+        { key: 'west', action: 'Help Alira', reward: '+15% to all elemental resistances', turnIn: 'Kill Kraityn and Oak. Bring both amulets to Alira in the Western Forest.' },
         { key: 'oak', action: 'Help Oak', reward: '+40 maximum life', turnIn: 'Kill Kraityn and Alira. Bring both amulets to Oak in the Wetlands.' },
+        { key: 'all', action: 'Kill all three', reward: '+1 passive point', turnIn: 'Kill Kraityn, Alira and Oak. Give all three amulets to Eramir in town.' },
       ],
     },
     gates: {
-      kraityn: 'Kraityn is at the Broken Bridge. Choose Help if you want his reward. Otherwise kill him and take his amulet. Every choice also gives the Apex.',
-      west: 'Find Alira on one side of the road and the Weaver’s Chambers on the other. Choose Help to spare Alira or kill her for her amulet. The road ends at Captain Arteri’s blockade.',
+      kraityn: 'From the Crossroads, go to the Broken Bridge. Find Kraityn at the far end.',
+      west: 'From the Riverways, enter the Western Forest. Find Alira on one side of the road and the Weaver’s Chambers on the other. The road ends at Captain Arteri’s blockade.',
       weaver: 'Defeat the Weaver and take Maligaro’s Spike. Collect a support gem from Silk. Keep the spike and the Baleful Gem for the roots in the Wetlands.',
       ruins: 'Use Maligaro’s Spike and the Baleful Gem at the tree roots in the Wetlands. Break the Ancient Seal inside the ruins to open the route north.',
     },
@@ -84,14 +90,15 @@ export const acts: Act[] = [
       trial('crypt', 'start town fields cross fell crypt', 'Normal', 2, 'Take the Old Fields exit from town and get the Crossroads waypoint. Go through the Fellshrine Ruins. Finish the blade trial on the first floor of the Crypt, then descend for the Golden Hand.'),
       { at: 'hand', via: 'crypt hand', target: 'Through Sacred Ground', prize: '+1 passive · 2 refunds', source: 'Through_Sacred_Ground', task: 'Open the altar on the second floor and take the Golden Hand back to Yeena. Use her book and take the Crossroads waypoint back out.' },
       { ...trial('sins', 'cross sins1 sins', 'Normal', 3, 'Go through both floors of the Chamber of Sins. Finish the trial on Level 2, defeat Fidelitas, take the Baleful Gem and talk to Helena. Return to the Crossroads. Check the bandit choices at the Broken Bridge before you attack Kraityn.'), target: 'Fidelitas · Baleful Gem', msq: 'Recover the Baleful Gem' },
-      { at: 'seal', via: 'cross kraityn | town river west seal', target: 'The Way Forward', prize: '+1 passive · Act 1', source: 'The_Way_Forward', task: 'Visit Kraityn at the Broken Bridge first. Spare him only if you want his reward. From town cross the Riverways to the Western Forest. Deal with Alira, then kill Captain Arteri at the roadblock. Use his Thaumetic Emblem on the seal. Return to Lioneye’s Watch in Act 1 for Tarkleigh’s book.' },
-      { at: 'oak', via: 'west weaver | river oak', target: 'Deal with the Bandits', prize: '+1 passive or a bonus', msq: 'Obtain the Apex', source: 'Deal_with_the_Bandits', task: 'Kill the Weaver for Maligaro’s Spike, then visit Oak in the Wetlands. Pick up each slain bandit’s amulet. Choose Help for the one you spare. Claim the Apex and exactly one reward before entering the Vaal Ruins.' },
+      { at: 'seal', via: 'cross kraityn | town river west seal', target: 'The Way Forward', prize: '+1 passive · Act 1', source: 'The_Way_Forward', task: 'Kraityn and Alira are part of the separate bandit quest. Follow the Western Forest road to Captain Arteri. Kill him and use his Thaumetic Emblem on the seal. Waypoint to Lioneye’s Watch in Act 1 for Bestel’s book, then return to the Western Forest for the Weaver.' },
+      { at: 'oak', via: 'west weaver | river oak', target: 'Deal with the Bandits', prize: '+1 passive or a bonus', msq: 'Obtain the Apex', source: 'Deal_with_the_Bandits', task: 'Take Maligaro’s Spike from the Weaver, then enter the Wetlands from the Riverways. Find Oak in his camp. After the hand-in, use the spike and the Baleful Gem on the roots to enter the Vaal Ruins.' },
       { at: 'thicket', via: 'oak ruins north thicket', target: 'Safe and Sound', prize: 'Helena · first hideout', kind: 'Crafting', source: 'Safe_and_Sound', task: 'For your first hideout, talk to Helena after rescuing her, enter the Dread Thicket from the Northern Forest and clear the hideout. Speak to Helena inside. Skip this if you already have one. Crafting benches are also available in town from Act 2.' },
     ],
   },
   {
     name: 'Act 3',
-    hint: 'Use the Tower Key in the Imperial Gardens. Climb the Sceptre of God and defeat Dominus.',
+    finish: ['tower'],
+    hint: 'Return to the Imperial Gardens. Use the Tower Key, climb both sections of the Sceptre of God and defeat Dominus.',
     gates: {
       city: 'Rescue Clarissa from the guards and talk to her before entering the Sarn Encampment.',
       front: 'Get the Ribbon Spool from the Blackguard Chest. Branch to the Docks for Thaumetic Sulphite, then return here and climb the Solaris Temple.',
@@ -125,6 +132,7 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 4',
+    finish: ['kaom', 'arena', 'harvest'],
     hint: 'Collect both eyes for Dialla in the Crystal Veins. Kill Malachai, then take the Ascent from Highgate.',
     gates: {
       lake: 'Find Voll in the Dried Lake and take Deshret’s Banner. Use it on the seal beside the mine entrance in Highgate.',
@@ -143,8 +151,8 @@ export const acts: Act[] = [
     routes: ['start town lake', 'town mines1 mines veins kaomDream kaom', 'veins daresso arena', 'veins belly1 belly harvest', 'town ascent'],
     branches: [],
     routeNotes: [
-      { at: 'kaom', via: 'mines veins kaomDream kaom', target: 'King Kaom', prize: 'Eye of Fury', msq: 'Retrieve the Eye of Fury', task: 'From the Crystal Veins enter Kaom’s Dream, cross to the Stronghold and kill Kaom. Take the red jewel and portal back to the Crystal Veins waypoint.' },
-      { at: 'arena', via: 'veins daresso arena', target: 'Daresso', prize: 'Eye of Desire', msq: 'Retrieve the Eye of Desire', task: 'Go through Daresso’s Dream, clearing each locked arena. Defeat Daresso in the Grand Arena and take the second jewel to Dialla in the Crystal Veins.' },
+      { at: 'kaom', via: 'mines veins kaomDream kaom', target: 'King Kaom', prize: 'Eye of Fury', msq: 'Retrieve the Eye of Fury', task: 'From the Crystal Veins enter Kaom’s Dream, cross to the Stronghold and kill Kaom. Take the Eye of Fury and return to the Crystal Veins waypoint.' },
+      { at: 'arena', via: 'veins daresso arena', target: 'Daresso', prize: 'Eye of Desire', msq: 'Retrieve the Eye of Desire', task: 'Clear each locked arena in Daresso’s Dream. Defeat Daresso in the Grand Arena and take the Eye of Desire. Give both eyes to Dialla in the Crystal Veins once you have them.' },
       { at: 'harvest', via: 'veins belly1 belly harvest | town ascent', target: 'Malachai', prize: 'The Ascent opens', msq: 'Destroy the Beast', task: 'Fight Piety in the Belly and speak to her. In the Harvest, kill Maligaro, Shavronne and Doedre. Take all three organs to Piety, enter the Black Core and kill Malachai. Return to Highgate for the Ascent.' },
     ],
     stops: [
@@ -153,7 +161,8 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 5',
-    hint: 'Take the Sign of Purity to the Cathedral Rooftop. The first Kitava fight costs 30% to all resistances.',
+    finish: ['kitava'],
+    hint: 'From the Ruined Square, get the Sign of Purity in the Ossuary. Fight Kitava on the Cathedral Rooftop, then sail with Lilly.',
     gates: {
       square: 'Kill Justicar Casticus in the Control Blocks and take the Eyes of Zeal. Use them to enter the Templar Courts from Oriath Square.',
       ruined: 'After Innocence, take the Torched Courts into the Ruined Square. Get its waypoint. Both the Reliquary and the Ossuary branch from here.',
@@ -170,7 +179,7 @@ export const acts: Act[] = [
     branches: ['ruined relics'],
     routeNotes: [
       { at: 'innocence', via: 'blocks square courts innocence', target: 'Avarius and Innocence', prize: 'Ruined Square access', msq: 'Defeat Innocence', task: 'Open the Templar Courts with the Eyes of Zeal. Follow the stairs to the Chamber of Innocence and defeat both phases. Talk to Sin, then go through the Torched Courts.' },
-      { at: 'kitava', via: 'ruined bone | ruined kitava', target: 'Kitava · first fight', prize: '−30% all resistances', mapPrize: 'Kitava · −30% all resistances', msq: 'Face Kitava', source: 'The_Ravenous_God', task: 'Collect the Sign of Purity in the Ossuary. Back in the square, find the Cathedral Rooftop and place the sign at the cradle. After the fight, check elemental and chaos resistances. Sail with Weylam to Lioneye’s Watch.' },
+      { at: 'kitava', via: 'ruined bone | ruined kitava', target: 'Kitava · first fight', prize: '−30% all resistances', mapPrize: 'Kitava · −30% all resistances', msq: 'Face Kitava', source: 'The_Ravenous_God', task: 'Collect the Sign of Purity in the Ossuary. Back in the square, find the Cathedral Rooftop and place the sign at the cradle. After the fight, check elemental and chaos resistances. Speak to Lilly Roth at the docks and sail to Lioneye’s Watch.' },
     ],
     stops: [
       { at: 'blocks', via: 'start town blocks', target: 'In Service to Science', prize: '+1 passive point', source: 'In_Service_to_Science', task: 'Kill Overseer Krow to enter town. Search the Control Blocks for the Miasmeter and return it to Vilenta. Also kill Justicar Casticus for the Eyes of Zeal before you leave the zone.' },
@@ -201,10 +210,10 @@ export const acts: Act[] = [
       { at: 'faustus', via: 'town faustus', target: 'Meet him in town', prize: 'Hideout merchant', source: 'Merchants_Tab', task: 'Talk to Faustus in Lioneye’s Watch to add him to your hideout. He handles the Currency Exchange and Merchant’s Tabs for instant sales in trade leagues. Skip this if he is already there or you play solo self-found. Clearing the Strand is for Lilly, a separate vendor.' },
       { at: 'strand', via: 'town strand', target: 'Fallen from Grace', prize: 'Lilly · hideout gem shop', source: 'Fallen_from_Grace', task: 'Take the side exit from Lioneye’s Watch to the Twilight Strand. Kill every undead enemy and return to Lilly Roth. She joins your hideout, sells level 1 gems across classes and trades Divination Cards. Her book gives two refund points. Skip if you already have her services.' },
       { at: 'fort', via: 'town coast mud fort', target: 'Tukohama', prize: '+1 passive · Pantheon', source: 'The_Father_of_War', msq: 'Defeat Tukohama', task: 'Use the Eye of Conquest from the Dishonoured Queen to enter the fortress. Defeat Tukohama, speak with Sin and equip a minor power. Claim Tarkleigh’s book in town.' },
-      trial('prison', 'fort ridge prison', 'Cruel', 1, 'Cross the Ridge to the Lower Prison. Take the waypoint, finish the spike trial and find the way up Shavronne’s Tower. The Act 1 trial is separate.'),
+      trial('prison', 'fort ridge prison', 'Cruel', 1, 'Cross the Ridge to the Lower Prison. Take the waypoint and finish this act’s spike trial. Climb Shavronne’s Tower, defeat Shavronne and Brutus, then cross the Warden’s Chambers to Prisoner’s Gate.'),
       { at: 'fire', via: 'prison tower gate fire', target: 'Abberath', prize: '+1 passive · minor soul', source: 'The_Cloven_One', task: 'From Prisoner’s Gate find the Valley of the Fire Drinker. Follow Abberath into the second arena and kill him. Talk to Sin, then Bestel in town for your passive point.' },
       { at: 'wet', via: 'gate forest river wet', target: 'Ryslatha', prize: '+1 passive · minor soul', source: 'The_Puppet_Mistress', task: 'Branch from the Riverways into the Wetlands. Find the Spawning Ground and destroy the nests, then kill Ryslatha. Get your book from Tarkleigh and return to the Riverways.' },
-      { at: 'reef', via: 'river south cavern beacon reef', target: 'Tsoagoth, the Brine King', prize: 'Major Pantheon power', msq: 'Defeat the Brine King', source: 'The_Brine_King', task: 'Take the flag from the Cavern of Anger, fuel the Beacon and burn the flag. Sail with Weylam to the reef. Defeat the Brine King, talk to Sin and take the boat to the Bridge Encampment.' },
+      { at: 'reef', via: 'river south cavern beacon reef', target: 'Tsoagoth, the Brine King', prize: 'Major Pantheon power', msq: 'Defeat the Brine King', source: 'The_Brine_King', task: 'Take the flag from the Cavern of Anger, fuel the Beacon and burn the flag. Sail with Weylam to the reef. Defeat the Brine King, talk to Sin and sail with Weylam to the Bridge Encampment.' },
     ],
   },
   {
@@ -227,7 +236,7 @@ export const acts: Act[] = [
     routes: ['town bridge cross ruins crypt', 'cross sins sanctum', 'sins trial den ashen north cause city temple1 temple', 'north thicket'],
     branches: ['north lab'],
     stops: [
-      { ...trial('crypt', 'town bridge cross ruins crypt', 'Cruel', 2, 'Take the Crossroads waypoint and go through the Fellshrine Ruins. Finish the trial, then descend through the sarcophagus and recover Maligaro’s Map from the Container of Sins.'), target: 'Maligaro’s Map', msq: 'Recover Maligaro’s Map' },
+      { ...trial('crypt', 'town bridge cross ruins crypt', 'Cruel', 2, 'Take the Crossroads waypoint and go through the Fellshrine Ruins. Touch the trial plaque, then descend through the sarcophagus to recover Maligaro’s Map from the Container of Sins. Bring it to the Chamber of Sins Level 1.'), target: 'Maligaro’s Map', msq: 'Recover Maligaro’s Map' },
       { ...trial('trial', 'cross sins sanctum | sins trial', 'Cruel', 3, 'Use the device on Level 1 to enter Maligaro’s Sanctum. Bring his Black Venom to Silk. On Level 2 complete the last Cruel trial, then use Silk’s Obsidian Key to open the passage to the Den.'), target: 'Obsidian Key · the Den', msq: 'Open the hidden passage' },
       { at: 'ashen', via: 'trial den ashen', target: 'Greust · Ralakesh', prize: '+1 passive · minor soul', msq: 'Defeat Greust', source: 'The_Master_of_a_Million_Faces', task: 'Cross the Den and enter the Ashen Fields. Defeat the possessed Greust at the old Forest Encampment. Speak with Sin and claim your Book of Skill from Eramir in town.' },
       { at: 'thicket', via: 'ashen north thicket', target: 'Gruthkul · 7 fireflies', prize: '+1 passive · minor soul', source: 'Queen_of_Despair', task: 'Collect seven fireflies for Yeena throughout the Dread Thicket. Take the side entrance to the Den of Despair, kill Gruthkul and return to Eramir for a skill book. You still need the fireflies if you skip Gruthkul.' },
@@ -258,20 +267,21 @@ export const acts: Act[] = [
     branches: ['bath high', 'grain hidden bath', 'hidden sun'],
     routeNotes: [
       { at: 'hidden', via: 'grain hidden bath | hidden sun', target: 'Hidden grates', prize: 'Shortcut', source: 'The_Hidden_Underbelly', task: 'Look for a hidden grate in the Grain Gate, the Bath House or the Solaris Concourse. The Underbelly links all three zones. You can skip it and follow the regular route through the Imperial Fields and Grand Promenade.' },
-      { at: 'solar', via: 'grain fields solar1 solar', target: 'Dawn', prize: 'Sun Orb', msq: 'Claim the Sun Orb', source: 'Solar_Eclipse', task: 'Enter Solaris Temple Level 1 from the Imperial Fields. Take the waypoint and go up to Level 2 for Dawn and the Sun Orb. The other exit on Level 1 goes to the Solaris Concourse and Harbour Bridge. Return to Doedre’s Cesspool for the moon route.' },
+      { at: 'solar', via: 'grain fields solar1 solar', target: 'Dawn', prize: 'Sun Orb', msq: 'Claim the Sun Orb', source: 'Solar_Eclipse', task: 'Enter Solaris Temple Level 1 from the Imperial Fields. Take the waypoint, defeat Dawn on Level 2 and pick up the Sun Orb. The other exit on Level 1 goes to the Solaris Concourse and Harbour Bridge. If you still need the Moon Orb, return to Doedre’s Cesspool.' },
       { at: 'luna', via: 'bath moon luna1 luna', target: 'Dusk', prize: 'Moon Orb', msq: 'Claim the Moon Orb', source: 'Lunar_Eclipse', task: 'From the Lunaris Concourse, climb to Level 2 of Lunaris Temple. Kill Dusk and take the Moon Orb. Waypoint back to the concourse.' },
     ],
     stops: [
       { at: 'quay', via: 'start town toxic cess quay', target: 'Love is Dead', prize: '+1 passive · 2 refunds', source: 'Love_is_Dead', task: 'Kill Doedre and take the Quay exit. Find the Ankh of Eternity in the sealed casket, then follow the shore to the Resurrection Site. Help Clarissa, defeat Tolman and talk to her back in town.' },
       { at: 'grain', via: 'quay grain', target: 'The Gemling Legion', prize: '+1 passive point', source: 'The_Gemling_Legion', task: 'Hunt down the Gemling Legionnaires in the Grain Gate on the way to the Imperial Fields. Get the Book of Skill from Maramoa in town.' },
-      trial('bath', 'grain fields solar1 solar | cess prom bath', 'Merciless', 1, 'Take the Grand Promenade exit from Doedre’s Cesspool and continue to the Bath House. Finish the furnace trial and take the waypoint before the High Gardens detour.'),
+      trial('bath', 'grain fields solar1 solar | cess prom bath', 'Merciless', 1, 'On the sun route, kill Dawn in Solaris Temple Level 2 and take the Sun Orb. Return to Doedre’s Cesspool, then go through the Grand Promenade to the Bath House. Finish the furnace trial and take the waypoint.'),
       { at: 'high', via: 'bath high', target: 'Yugul', prize: '+1 passive · minor soul', source: 'Reflection_of_Terror', task: 'From the Bath House take the High Gardens branch. Enter the Pools of Terror, kill Yugul and talk to Sin. Hargan has your skill book. Return to the Bath House.' },
-      { at: 'twins', via: 'bath moon luna1 luna | moon twins', target: 'Solaris and Lunaris', prize: 'Two major powers', msq: 'Unite the orbs', task: 'Take the Harbour Bridge exit from either concourse. Place both orbs at the Statue of the Sisters. Defeat Solaris and Lunaris, speak to Sin and leave for the Blood Aqueduct.' },
+      { at: 'twins', via: 'bath moon luna1 luna | moon twins', target: 'Solaris and Lunaris', prize: 'Two major powers', msq: 'Unite the orbs', task: 'Get the Moon Orb from Dusk in Lunaris Temple Level 2 and the Sun Orb from Dawn in Solaris Temple Level 2. Return to either concourse and enter the Harbour Bridge. Place both orbs at the Statue of the Sisters. Defeat Solaris and Lunaris, speak to Sin and leave for the Blood Aqueduct.' },
     ],
   },
   {
     name: 'Act 9',
-    hint: 'Bring the acid and powder to Sin in the Quarry. Defeat the Depraved Trinity and sail with Lilly.',
+    finish: ['core'],
+    hint: 'Get the Trarthan Powder in the Refinery. Give it and the Basilisk Acid to Sin in the Quarry. Enter the Beast and defeat the Trinity.',
     gates: {
       desert: 'Open the storm-weathered chest and take the Storm Blade to Petarus and Vanja. Find the sandstorm by the Oasis, talk to Sin in Highgate and visit the pair again for the Bottled Storm.',
       lake: 'Find the Basilisk on the far side of the Boiling Lake. Kill it and take the Basilisk Acid. Return to the Foothills for the Tunnel.',
@@ -298,10 +308,10 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 10',
-    hint: 'Claim Lani’s two points in the Epilogue. Type /passives in chat to see which skill books you missed.',
+    hint: 'Use Lani’s two-point book. Type /passives in chat to check your skill points, then sail with Lilly to the Epilogue.',
     gates: {
       roof: 'Rescue Bannon on the Cathedral Rooftop. Speak to him, then head back across the roof to the Ravaged Square.',
-      canal: 'Return the Staff of Avarius to Bannon at the docks. Speak with Innocence, then meet him at the horns in the Ravaged Square to open the Canals.',
+      canal: 'Return the Staff of Purity to Bannon at the docks. Speak with Innocence, then meet him at the horns in the Ravaged Square to open the Canals.',
     },
     places: {
       town: ['Oriath Docks', 127, 314, 'town'], roof: ['Cathedral Rooftop', 157, 139],
@@ -313,13 +323,13 @@ export const acts: Act[] = [
     routes: ['town roof square courts staff', 'square canal kitava'],
     branches: ['square blocks', 'square relics', 'square bone lab'],
     routeNotes: [
-      { at: 'staff', via: 'square courts staff', target: 'Avarius, Reassembled', prize: 'Staff of Avarius', msq: 'Restore Innocence', source: 'Death_and_Rebirth', task: 'From the Ravaged Square take the Torched Courts to the Desecrated Chambers. Defeat Avarius and pick up his staff. Return it to Bannon at the Oriath Docks and speak to Innocence.' },
+      { at: 'staff', via: 'square courts staff', target: 'Avarius, Reassembled', prize: 'Staff of Purity', msq: 'Restore Innocence', source: 'Death_and_Rebirth', task: 'From the Ravaged Square take the Torched Courts to the Desecrated Chambers. Defeat Avarius and take the Staff of Purity. Give it to Bannon at the Oriath Docks and speak to Innocence.' },
     ],
     stops: [
-      { at: 'blocks', via: 'town roof square blocks', target: 'Vilenta’s Vengeance', prize: '+1 passive point', source: 'Vilentas_Vengeance', task: 'Rescue Bannon and reach the Ravaged Square. Take the branch to the Control Blocks, kill Vilenta in the arena and return to Lani at the docks for the book.' },
+      { at: 'blocks', via: 'town roof square blocks', target: 'Vilenta’s Vengeance', prize: '+1 passive point', source: 'Vilentas_Vengeance', task: 'Rescue Bannon and reach the Ravaged Square. Take the Ravaged Square waypoint. Enter the Control Blocks, kill Vilenta in the arena and return to Lani at the docks for the book.' },
       trial('bone', 'square bone', 'Merciless', 3, 'Use the Ravaged Square waypoint to find the Ossuary. Complete the dart trial and touch the last campaign plaque. The Elixir of Allure is optional.'),
       { at: 'lab', via: 'bone lab', target: 'Izaro · area level 68', prize: '+2 Ascendancy', source: 'The_Lords_Labyrinth', ascendancy: { opens: '3 trials · level 50', after: 'the Ossuary', reason: 'Finish Cruel first. Running Merciless before Kitava avoids the second resistance penalty while fighting Izaro.' }, task: 'Return to the Aspirants’ Plaza. Check the Bath House, Tunnel and Ossuary plaques. Select Merciless, defeat Izaro and take two points at the altar. Save your Offering to the Goddess for the Eternal Labyrinth.' },
-      { at: 'kitava', via: 'square courts staff | square canal kitava', target: 'Kitava · final fight', prize: '+2 passives · −30% resists', msq: 'End the hunger', source: 'An_End_to_Hunger', task: 'Meet Innocence at the horns, then cross the Canals to the Feeding Trough. Defeat Kitava. Take the exit to the Epilogue and collect Lani’s two-point book. Your total resistance penalty is now −60%. Check your equipment before maps.' },
+      { at: 'kitava', via: 'square courts staff | square canal kitava', target: 'Kitava · final fight', prize: '+2 passives · −30% resists', msq: 'End the hunger', source: 'An_End_to_Hunger', task: 'Give the Staff of Purity to Bannon. Meet Innocence at the horns in the Ravaged Square, then cross the Canals and defeat Kitava. Take Sin’s portal to Oriath Docks. Use Lani’s two-point book and check your resists (−60% total) before sailing with Lilly.' },
     ],
   },
 ]

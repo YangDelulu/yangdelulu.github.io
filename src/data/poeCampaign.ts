@@ -15,11 +15,13 @@ export type Stop = {
 }
 export type Decision = {
   id: string
+  at: string
+  completion: string
   title: string
   prompt: string
   summary: string
-  locations: Record<string, string>
-  options: { key: string, action: string, reward: string, mapReward?: string, turnIn: string }[]
+  locations: Record<string, { name: string, via: string }>
+  options: { key: string, action: string, reward: string, turnIn: string }[]
 }
 export type Act = {
   gates: Record<string, string>
@@ -29,6 +31,7 @@ export type Act = {
   routes: string[]
   branches: string[]
   routeNotes?: Stop[]
+  finish?: string[]
   decision?: Decision
   stops: Stop[]
 }

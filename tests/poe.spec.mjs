@@ -302,7 +302,7 @@ test('Wraeclast shows skill book returns, all trials, Labyrinths and Kitava pena
   const dialog = page.getByRole('dialog')
   await acts.nth(1).click()
   await page.getByRole('button', { name: /The Way Forward/ }).press('Enter')
-  await expect(dialog).toContainText('Lioneye’s Watch in Act 1')
+  await expect(dialog).toContainText('Lioneye’s Watch in Act 1 for Bestel’s book')
   await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://poedb.tw/us/The_Way_Forward')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Deal with the Bandits/ }).click()
@@ -403,9 +403,9 @@ test('PoE1 directions follow drawn connections, including intermediate floors an
     const connected = new Set(paths.flatMap(path => path.split(' ')))
     expect(connected, act.name).toEqual(new Set(Object.keys(act.places)))
     const arrows = paths.flatMap(legs)
-    for (const stop of [...act.stops, ...(act.routeNotes ?? [])]) {
+    for (const stop of [...act.stops, ...(act.routeNotes ?? []), ...Object.values(act.decision?.locations ?? {})]) {
       const directions = stop.via.split(' | ').flatMap(legs)
-      expect(arrows, act.name + ' · ' + stop.at).toEqual(expect.arrayContaining(directions))
+      expect(arrows, act.name + ' · ' + stop.via).toEqual(expect.arrayContaining(directions))
     }
   }
   await page.locator('.poe-acts button').nth(7).click()
@@ -453,10 +453,115 @@ for (const width of [320, 1280]) {
     await expect(group.getByRole('radio', { name: /Help Alira/ })).toBeChecked()
     await page.getByRole('button', { name: /Deal with the Bandits/ }).click()
     await expect(page.getByRole('dialog')).toContainText('Kill Kraityn and Oak')
-    await page.getByRole('button', { name: 'Mark done' }).click()
+    await page.getByRole('dialog').getByRole('checkbox', { name: 'Apex received' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+    await expect(page.locator('.poe-checks input:checked')).toHaveCount(4)
     page.once('dialog', d => d.accept())
     await page.getByRole('button', { name: 'Reset all' }).click()
     await expect(group.getByRole('radio', { checked: true })).toHaveCount(0)
+    await expect(page.locator('.poe-checks input:checked')).toHaveCount(0)
   })
 }
+
+test('each bandit works from the map and the checklist, with one shared hand-in', async ({ page }) => {
+  await page.goto('/#/tools/poe1')
+  const act = page.locator('.poe-act').nth(1)
+  const checks = act.getByRole('checkbox')
+  const pins = act.locator('.poe-linked')
+  const progress = page.locator('.poe-progress')
+  const dialog = page.getByRole('dialog')
+  await page.locator('.poe-acts button').nth(1).click()
+  await act.getByRole('radio', { name: /Help Alira/ }).check()
+  for (const [i, name] of ['Kill Kraityn', 'Help Alira', 'Kill Oak'].entries()) {
+    await pins.nth(i).click()
+    await dialog.getByRole('checkbox', { name }).check()
+    await expect(checks.nth(i)).toBeChecked()
+    await expect(dialog.getByRole('checkbox', { name: 'Apex received' })).not.toBeChecked()
+    await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://poedb.tw/us/Deal_with_the_Bandits')
+    await page.keyboard.press('Escape')
+    await expect(pins.nth(i)).toHaveAttribute('aria-pressed', 'true')
+  }
+  await expect(progress).toContainText('0 / 44')
+  await page.reload()
+  await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(3)
+  await expect(pins.last()).toContainText('3/3')
+  await pins.nth(1).press('Enter')
+  await dialog.getByRole('checkbox', { name: 'Apex received' }).press('Space')
+  await expect(progress).toContainText('1 / 44')
+  await expect(checks.last()).toBeChecked()
+  await checks.last().uncheck()
+  await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(3)
+  await expect(progress).toContainText('0 / 44')
+  await act.getByRole('radio', { name: /Help Oak/ }).check()
+  await expect(checks.first()).toBeChecked()
+  await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(1)
+  await checks.last().check()
+  await pins.first().click({ button: 'right' })
+  await expect(checks.last()).not.toBeChecked()
+  await expect(progress).toContainText('0 / 44')
+  await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(2)
+})
+
+test('a previous Apex save restores the quest, all encounters and its reward', async ({ page }) => {
+  await page.goto('/#/tools/poe1')
+  await page.evaluate(() => localStorage.setItem('poe1-campaign-3.30.0f', JSON.stringify({
+    done: ['1oak', '1west', '1kraityn', '1oak'], choices: { bandits: 'kraityn' },
+  })))
+  await page.reload()
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(4)
+  await expect(page.getByRole('radio', { name: /Help Kraityn/ })).toBeChecked()
+  await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+  await expect(page.locator('.poe-linked.complete')).toHaveCount(3)
+})
+
+test.describe('Act 2 touch checklist', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 740 } })
+  test('advancing keeps the next stop visible and supports a hand-in at the Broken Bridge', async ({ page }) => {
+    await page.goto('/#/tools/poe1')
+    const section = page.locator('.poe-act').nth(1)
+    await page.locator('.poe-acts button').nth(1).tap()
+    await section.getByRole('radio', { name: /Help Kraityn/ }).tap()
+    for (let i = 0; i < 5; i++) {
+      const next = section.locator('.poe-pin[aria-current]')
+      await expect(next).toBeInViewport({ ratio: 0.99999 })
+      const pin = await next.boundingBox()
+      const bar = await page.locator('.poe-bar').boundingBox()
+      expect(pin.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+      if (i < 4) {
+        await next.tap()
+        await page.getByRole('button', { name: 'Mark done' }).tap()
+      }
+    }
+    await section.getByRole('checkbox', { name: 'Kill Alira' }).tap()
+    await section.getByRole('checkbox', { name: 'Kill Oak' }).tap()
+    await section.getByRole('button', { name: /Help Kraityn · Broken Bridge/ }).tap()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('checkbox', { name: 'Help Kraityn' }).tap()
+    await expect(page.locator('.poe-progress')).toContainText('4 / 44')
+    await dialog.getByRole('checkbox', { name: 'Apex received' }).tap()
+    await expect(page.locator('.poe-progress')).toContainText('5 / 44')
+    await expect(section.locator('.poe-pin[aria-current]')).toContainText('Safe and Sound')
+  })
+})
+
+test('acts with story left highlight the way out after the last reward', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/tools/poe1')
+  const tabs = page.locator('.poe-acts button')
+  for (const i of [0, 1, 2, 3, 4, 8]) {
+    await tabs.nth(i).click()
+    const section = page.locator('.poe-act').nth(i)
+    for (const pin of await section.locator('.poe-pin').all()) {
+      if (await pin.evaluate(el => el.classList.contains('poe-linked'))) await section.getByRole('checkbox', { name: 'Apex received' }).check()
+      else await pin.click({ button: 'right' })
+    }
+    await page.mouse.move(0, 0)
+    await expect(tabs.nth(i)).toHaveAttribute('aria-current', 'step')
+    await expect(section.locator('.poe-hint')).toContainText('Story continues')
+    await expect(section.locator('.poe-leg').first()).toBeVisible()
+    await expect(section.locator('[data-continue]')).toBeInViewport({ ratio: 0.99999 })
+    await section.locator('.poe-hint button').click()
+    await expect(tabs.nth(i + 1)).toHaveAttribute('aria-current', 'step')
+  }
+})
