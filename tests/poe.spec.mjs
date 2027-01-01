@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { acts as poe1Acts } from '../src/data/poe1Campaign.ts'
 import { walkthrough } from '../src/data/poe1Walkthrough.ts'
+import { walkthrough as second } from '../src/data/poe2Walkthrough.ts'
+import { acts as poe2Acts } from '../src/data/poeCampaign.ts'
+import { campaignRoute } from '../src/data/poeRoute.ts'
 import { banditState } from '../src/data/poeBandits.ts'
 
 test.beforeEach(async ({ page }) => {
@@ -13,7 +16,7 @@ test('one illustrated campaign supports vertical scrolling and act jumps', async
   await page.locator('.orbit-card--poe2').click()
   await expect(page).toHaveURL(/#\/tools\/poe2$/)
   await expect(page.getByText('Patch 1.0.0', { exact: true })).toBeVisible()
-  await expect(page.locator('.poe-warning')).toContainText('Layouts vary')
+  await expect(page.locator('.poe-warning')).toContainText('Select for details')
   await expect(page.locator('.poe-act')).toHaveCount(6)
   const atlas = page.locator('.poe-atlas > img')
   await expect(atlas).toHaveAttribute('src', '/images/poe2-atlas.svg')
@@ -34,20 +37,20 @@ test('hover, pin, keyboard, source links and quest locks', async ({ page }) => {
   await page.goto('/#/tools/poe2')
   const acts = page.locator('.poe-acts button')
   const dialog = page.getByRole('dialog')
-  await page.getByRole('button', { name: 'Unlock Grim Tangle' }).press('Enter')
+  await page.getByRole('button', { name: /Grim Tangle, Clear the roots/ }).press('Enter')
   await expect(dialog).toContainText('Renly')
   await expect(dialog).toContainText('Tree of Souls')
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await acts.nth(1).click()
-  await expect(page.locator('.poe-hint').nth(1)).toContainText('Mawdun Quarry → Mawdun Mine')
-  await expect(page.locator('.poe-hint').nth(1)).toContainText('↩ Ardura Caravan')
-  await page.getByRole('button', { name: 'Unlock Mawdun Quarry' }).click()
+  await expect(page.locator('.poe-hint').nth(1)).toContainText('Ardura Caravan → Mawdun Quarry')
+  await expect(page.locator('.poe-hint').nth(1)).toContainText('Join the caravan')
+  await page.getByRole('button', { name: /Mawdun Quarry, Join/ }).click()
   await expect(dialog).toContainText('Asala')
   await page.getByRole('button', { name: 'Close details' }).click()
   await expect(dialog).toHaveCount(0)
   await acts.nth(4).click()
-  const crypt = page.getByRole('button', { name: /3. Blighted Crypt/ })
+  const crypt = page.getByRole('button', { name: /6. Blighted Crypt/ })
   await crypt.hover()
   await expect(page.getByRole('tooltip')).toContainText('Hallowed Tombs')
   await page.mouse.move(1, 1)
@@ -69,11 +72,11 @@ test('hover, pin, keyboard, source links and quest locks', async ({ page }) => {
 test('right click toggles progress, advances to the next act and resumes', async ({ page }) => {
   await page.goto('/#/tools/poe2')
   const next = page.locator('.poe-act').first().locator('.poe-pin[aria-current]')
-  const first = page.getByRole('button', { name: /1. Clearfell,/ })
+  const first = page.getByRole('button', { name: /1. Clearfell Encampment,/ })
   await first.click({ button: 'right' })
-  await expect(next).toContainText('Hunting Grounds')
+  await expect(next).toContainText('Clearfell')
   await first.click({ button: 'right' })
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 14; i++) {
     await expect(next).toHaveAttribute('aria-label', new RegExp('^' + i + '[.]'))
     await next.click({ button: 'right' })
   }
@@ -81,13 +84,13 @@ test('right click toggles progress, advances to the next act and resumes', async
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
   await page.reload()
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
-  await expect(page.locator('.poe-progress')).toContainText('6 / 36')
+  await expect(page.locator('.poe-progress')).toContainText('14 / 74')
   await expect(page.locator('.poe-map').nth(1)).toBeInViewport({ ratio: 1 })
 })
 
 for (const { game, edges, pins } of [
-  { game: 'poe1', edges: [16, 20, 19, 13, 10, 18, 16, 20, 12, 10], pins: [3, 6, 6, 1, 2, 7, 7, 5, 3, 4] },
-  { game: 'poe2', edges: [14, 19, 17, 17, 18, 8], pins: [6, 8, 8, 8, 4, 2] },
+  { game: 'poe1', edges: [16, 20, 19, 13, 10, 18, 16, 20, 12, 10], pins: [8, 10, 10, 7, 7, 10, 8, 9, 7, 6] },
+  { game: 'poe2', edges: [15, 19, 17, 17, 18, 8], pins: [14, 14, 14, 16, 12, 6] },
 ]) {
   test.describe(game + ' touch', () => {
     test.use({ hasTouch: true, viewport: { width: 320, height: 740 } })
@@ -185,11 +188,20 @@ for (const { game, edges, pins } of [
       })
       expect(problems, 'act ' + (i + 1)).toEqual([])
       for (const pin of await section.locator('.poe-pin').all()) {
-        await expect(pin.locator('.poe-target')).toHaveText(/\S/)
-        await expect(pin.locator('.poe-prize')).toHaveText(/\S/)
+        if (await pin.evaluate(el => el.classList.contains('poe-compact'))) {
+          await expect(pin.locator('.poe-place')).toHaveText(/\S/)
+        } else {
+          await expect(pin.locator('.poe-target')).toHaveText(/\S/)
+          await expect(pin.locator('.poe-prize')).toHaveText(/\S/)
+        }
         await pin.click()
+        const dialog = page.getByRole('dialog')
+        if (await pin.getAttribute('data-stop') === 'hub') {
+          await expect(dialog).toContainText('Boat Charter')
+        }
         await expect(section.locator('.poe-leg').first()).toBeVisible()
-        await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
+        await expect(dialog).toContainText(/\S/)
+        await expect(dialog).toBeInViewport({ ratio: 1 })
         await page.keyboard.press('Escape')
       }
       for (const gate of await section.locator('.poe-gate').all()) {
@@ -213,19 +225,22 @@ test('ascendancy timing separates access from recommendations and supports early
   await expect(sekhemas).toContainText('Balbala → Zarka')
   await expect(sekhemas).toContainText('Suggested after Keth')
   const next = desert.locator('.poe-pin[aria-current]')
-  await next.click({ button: 'right' })
+  for (const place of ['Mawdun Quarry', 'Mawdun Mine', 'Traitor’s Passage', 'Halani Gates']) {
+    await expect(next).toContainText(place)
+    await next.click({ button: 'right' })
+  }
   await expect(next).toContainText('Keth')
   await sekhemas.click({ button: 'right' })
   await expect(next).toContainText('Keth')
   await next.click({ button: 'right' })
-  await expect(next).toContainText('Bone Pits')
+  await expect(next).toContainText('Buried Shrines')
   await acts.nth(2).click()
   const jungle = sections.nth(2)
   const chaos = jungle.locator('.poe-ascendancy')
   await expect(chaos).toContainText('Xyclucian’s key')
   await expect(chaos).toContainText('Suggested after Azak Bog')
   const step = jungle.locator('.poe-pin[aria-current]')
-  for (const place of ['Jungle Ruins', 'Venom Crypts', 'Chimeral Wetlands', 'Blackjaw', 'Azak Bog']) {
+  for (const place of ['Jungle Ruins', 'Venom Crypts', 'Chimeral Wetlands', 'Blackjaw', 'Jiquani’s Sanctum', 'Azak Bog', 'Matlan Waterways']) {
     await expect(step).toContainText(place)
     await step.click({ button: 'right' })
   }
@@ -237,17 +252,17 @@ test('ascendancy timing separates access from recommendations and supports early
 
 test('MSQ flags distinguish required encounters from optional rewards and stay visible after completion', async ({ page }) => {
   await page.goto('/#/tools/poe2')
-  await expect(page.locator('.poe-legend')).toContainText('MSQ objective')
-  await expect(page.locator('.poe-msq')).toHaveCount(3)
+  await expect(page.locator('.poe-legend')).toContainText('Story')
+  await expect(page.locator('.poe-msq')).toHaveCount(5)
   for (const [act, name, objective, detail] of [
-    [3, 'Chimeral Wetlands', 'Defeat Xyclucian', 'optional Trial of Chaos'],
+    [3, 'Chimeral Wetlands', 'Defeat Xyclucian', 'Trial of Chaos'],
     [6, 'Oriana’s Dream', 'Defeat Oriana', 'Book of Specialisation'],
     [6, 'Ziggurat Refuge', 'Speak to Doryani', 'Book of Specialisation'],
   ]) {
     await page.locator('.poe-acts button').nth(act - 1).click()
     const pin = page.getByRole('button', { name: new RegExp(name + '.*MSQ') })
     await expect(pin.locator('.poe-msq')).toBeVisible()
-    if (act === 3) await expect(pin.locator('.poe-prize')).toContainText('optional')
+    if (act === 3) await expect(pin.locator('.poe-prize')).toContainText('Ascendancy key')
     await pin.hover()
     await expect(page.getByRole('tooltip')).toContainText('Main quest · ' + objective)
     await pin.click()
@@ -264,8 +279,12 @@ test('Ange follows Whakapanu Island without changing existing Act 4 completions'
   await page.locator('.poe-acts button').nth(3).click()
   const islands = page.locator('.poe-act').nth(3)
   const next = islands.locator('.poe-pin[aria-current]')
+  await expect(next).toContainText('Kingsmarch')
+  await next.click({ button: 'right' })
+  await expect(next).toContainText('Singing Caverns')
+  await next.click({ button: 'right' })
   await expect(next).toContainText('Ange')
-  await expect(islands.locator('.poe-hint')).toContainText('Whakapanu Island → Singing Caverns · ↩ Kingsmarch → Shoreline Hideout')
+  await expect(islands.locator('.poe-hint')).toContainText('Kingsmarch → Shoreline Hideout')
   await next.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Singing Caverns')
@@ -273,6 +292,8 @@ test('Ange follows Whakapanu Island without changing existing Act 4 completions'
   await expect(dialog).toContainText('select your hideout')
   await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://poe2db.tw/us/Hostile_Takeover')
   await dialog.getByText('Mark done').click()
+  await expect(next).toContainText('Volcanic Warrens')
+  await next.click({ button: 'right' })
   await expect(next).toContainText('Halls of the Dead')
   await page.reload()
   await expect(page.getByRole('button', { name: /Ange · Hostile Takeover/ })).toHaveAttribute('aria-pressed', 'true')
@@ -284,7 +305,7 @@ test('existing Chaos completion includes the newly separated key pickup', async 
   await page.reload()
   await expect(page.locator('.poe-ascendancy.complete')).toHaveCount(2)
   await expect(page.getByRole('button', { name: /3. Chimeral Wetlands/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.poe-progress')).toContainText('3 / 36')
+  await expect(page.locator('.poe-progress')).toContainText('3 / 74')
 })
 
 test('Wraeclast shows skill book returns, all trials, Labyrinths and Kitava penalties', async ({ page }) => {
@@ -333,27 +354,27 @@ test('the two campaigns resume and reset independently through site search', asy
   }
   await search('poe1')
   const progress = page.locator('.poe-progress')
-  await expect(progress).toContainText('0 / 44')
+  await expect(progress).toContainText('0 / 78')
   for (const pin of await page.locator('.poe-act').first().locator('.poe-pin').all()) {
     await pin.click({ button: 'right' })
   }
   await page.reload()
   await expect(page.locator('.poe-acts [aria-current]')).toContainText('Act 2')
-  await expect(progress).toContainText('3 / 44')
+  await expect(progress).toContainText('7 / 78')
   await expect(page.locator('.poe-trial-progress')).toHaveText('1 / 12 trials')
   page.once('dialog', d => d.accept())
   await page.getByRole('button', { name: 'Reset all' }).click()
-  await expect(progress).toContainText('0 / 44')
+  await expect(progress).toContainText('0 / 78')
   await expect(page.locator('.poe-trial-progress')).toHaveText('0 / 12 trials')
   await search('poe2')
-  await expect(progress).toContainText('1 / 36')
+  await expect(progress).toContainText('1 / 74')
 })
 
 test('keyboard focus keeps narrow-map markers in view and can open their details', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/#/tools/poe1')
   const act = page.locator('.poe-act').first()
-  await act.getByRole('button', { name: 'Unlock Mud Flats' }).focus()
+  await act.getByRole('button', { name: /Mud Flats, Open the Submerged Passage/ }).focus()
   await page.keyboard.press('Tab')
   const depths = act.getByRole('button', { name: /Flooded Depths/ })
   await expect(depths).toBeFocused()
@@ -364,24 +385,24 @@ test('keyboard focus keeps narrow-map markers in view and can open their details
   await expect(depths).toBeFocused()
 })
 
-test('PoE1 uses the ten town hubs and counts permanent rewards, not route notes', async ({ page }) => {
+test('PoE1 uses the ten town hubs and tracks story steps separately from optional detours', async ({ page }) => {
   await page.goto('/#/tools/poe1')
   const towns = ['Lioneye’s Watch', 'The Forest Encampment', 'The Sarn Encampment', 'Highgate', 'Overseer’s Tower',
     'Lioneye’s Watch', 'The Bridge Encampment', 'The Sarn Encampment', 'Highgate', 'Oriath Docks']
   await expect(page.locator('.poe-acts span')).toHaveText(towns)
   await expect(page.locator('.poe-act h2')).toHaveText(towns.map((town, i) => 'Act ' + (i + 1) + ' ' + town))
   await expect(page.locator('.poe-town .poe-place')).toHaveText(towns)
-  for (const label of [/Optional · Tidal Island/, /Optional · Library/, /Story · Grand Arena/]) {
+  for (const label of [/Optional · Tidal Island/, /Optional · Library/, /Grand Arena, Daresso/]) {
     await page.getByRole('button', { name: label }).click()
-    await expect(page.getByRole('dialog').getByText('Mark done')).toHaveCount(0)
+    await expect(page.getByRole('dialog').getByText('Mark done')).toHaveCount(1)
     await page.keyboard.press('Escape')
   }
-  await expect(page.locator('.poe-pin')).toHaveCount(44)
+  await expect(page.locator('.poe-pin')).toHaveCount(82)
   await expect(page.locator('.poe-pin').filter({ hasText: /Faustus|Lilly|Helena/ })).toHaveCount(3)
   await page.evaluate(() => localStorage.setItem('poe1-campaign-3.30.0f', JSON.stringify({ done: ['0tidal', '0prison', '0anger', '2library', '5strand'] })))
   await page.reload()
-  await expect(page.locator('.poe-progress')).toContainText('2 / 44')
-  await expect(page.locator('.poe-pin[aria-current]').first()).toContainText('Flooded Depths')
+  await expect(page.locator('.poe-progress')).toContainText('3 / 78')
+  await expect(page.locator('.poe-pin[aria-current]').first()).toContainText('Coast')
 })
 
 test('PoE1 directions follow drawn connections, including intermediate floors and optional zones', async ({ page }) => {
@@ -405,10 +426,11 @@ test('PoE1 directions follow drawn connections, including intermediate floors an
     const paths = [...act.routes, ...act.branches]
     const connected = new Set(paths.flatMap(path => path.split(' ')))
     expect(connected, act.name).toEqual(new Set(Object.keys(act.places)))
-    const steps = walkthrough[i]
-    expect(steps.filter(step => step.stop).map(step => step.stop), act.name).toEqual(act.stops.map(stop => stop.at))
-    expect(steps.filter(step => step.note).map(step => step.note).sort(), act.name).toEqual((act.routeNotes ?? []).map(note => note.at).sort())
-    expect(new Set(steps.flatMap(step => step.via.split(' ')).filter(id => id !== '|')), act.name).toEqual(connected)
+    const steps = campaignRoute(poe1Acts, walkthrough)[i].stops
+    expect(steps.map(step => step.at)).toEqual(expect.arrayContaining([...act.stops, ...act.routeNotes ?? []].map(stop => stop.at)))
+    const used = new Set(steps.flatMap(step => step.via.split(' ')).filter(id => id !== '|'))
+    const untracked = { 0: ['pool'], 1: ['den'], 5: ['tidal'], 9: ['relics'] }
+    expect([...connected].filter(id => !used.has(id))).toEqual(untracked[i] ?? [])
     const arrows = paths.flatMap(legs)
     for (const stop of [...steps, ...act.stops, ...(act.routeNotes ?? []), ...Object.values(act.decision?.locations ?? {})]) {
       const directions = stop.via.split(' | ').flatMap(legs)
@@ -416,23 +438,24 @@ test('PoE1 directions follow drawn connections, including intermediate floors an
     }
   }
   await page.locator('.poe-acts button').nth(7).click()
-  await page.getByRole('button', { name: /Story · Solaris Temple 2/ }).click()
+  await page.getByRole('button', { name: /Solaris Temple 2, Dawn/ }).click()
   const act = page.locator('.poe-act').nth(7)
   await expect(act.locator('.poe-hint')).toContainText('Imperial Fields → Solaris Temple 1 → Solaris Temple 2')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Optional · Hidden Underbelly/ }).click()
   await expect(page.getByRole('dialog')).toContainText('Bath House')
-  await expect(page.getByRole('dialog').getByText('Mark done')).toHaveCount(0)
+  await expect(page.getByRole('dialog').getByText('Mark done')).toHaveCount(1)
 })
 
 test('the last skill book in Act 4 leaves the remaining story route available', async ({ page }) => {
   await page.goto('/#/tools/poe1')
   const tab = page.locator('.poe-acts button').nth(3)
   await tab.click()
+  await page.locator('.poe-act').nth(3).locator('.poe-pin[aria-current]').click({ button: 'right' })
   await page.getByRole('button', { name: /An Indomitable Spirit/ }).click({ button: 'right' })
   await expect(tab).toHaveAttribute('aria-current', 'step')
-  await expect(page.locator('.poe-act').nth(3).locator('.poe-hint')).toContainText('Malachai')
-  await page.getByRole('button', { name: /Story · Grand Arena/ }).click()
+  await expect(page.locator('.poe-act').nth(3).locator('.poe-hint')).toContainText('Choose either dream first')
+  await page.getByRole('button', { name: /Grand Arena, Daresso/ }).click()
   await expect(page.locator('.poe-act').nth(3).locator('.poe-hint')).toContainText('Crystal Veins → Daresso’s Dream → Grand Arena')
   await expect(page.getByRole('dialog')).toContainText('Eye of Desire')
 })
@@ -453,7 +476,7 @@ for (const width of [320, 1280]) {
       for (const name of ['Kraityn', 'Oak', 'Alira']) {
         await expect(page.locator('.poe-linked').filter({ hasText: (name === recipient ? 'Help ' : 'Kill ') + name })).toHaveCount(1)
       }
-      await expect(page.locator('.poe-progress')).toContainText('0 / 44')
+      await expect(page.locator('.poe-progress')).toContainText('0 / 78')
     }
     await page.reload()
     await tab.click()
@@ -462,7 +485,7 @@ for (const width of [320, 1280]) {
     await expect(page.getByRole('dialog')).toContainText('Kill Kraityn and Oak')
     await page.getByRole('dialog').getByRole('checkbox', { name: 'Apex received' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+    await expect(page.locator('.poe-progress')).toContainText('1 / 78')
     await expect(page.locator('.poe-checks input:checked')).toHaveCount(4)
     page.once('dialog', d => d.accept())
     await page.getByRole('button', { name: 'Reset all' }).click()
@@ -489,30 +512,30 @@ test('each bandit works from the map and the checklist, with one shared hand-in'
     await page.keyboard.press('Escape')
     await expect(pins.nth(i)).toHaveAttribute('aria-pressed', 'true')
   }
-  await expect(progress).toContainText('0 / 44')
+  await expect(progress).toContainText('0 / 78')
   await page.reload()
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(3)
   await expect(act.locator('.poe-apex')).toContainText('2/2 amulets')
   await pins.nth(1).press('Enter')
   await dialog.getByRole('checkbox', { name: 'Apex received' }).press('Space')
-  await expect(progress).toContainText('1 / 44')
+  await expect(progress).toContainText('1 / 78')
   await expect(checks.last()).toBeChecked()
   await checks.last().uncheck()
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(3)
-  await expect(progress).toContainText('0 / 44')
+  await expect(progress).toContainText('0 / 78')
   await act.getByRole('radio', { name: /Help Oak/ }).check()
   await expect(checks.first()).toBeChecked()
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(1)
   await checks.last().check()
   await pins.first().click({ button: 'right' })
   await expect(checks.last()).toBeChecked()
-  await expect(progress).toContainText('1 / 44')
+  await expect(progress).toContainText('1 / 78')
   await expect(checks.first()).toBeDisabled()
   await expect(act.getByRole('radio', { name: /Help Alira/ })).toBeDisabled()
   await checks.last().uncheck()
   await pins.first().click({ button: 'right' })
   await expect(checks.last()).not.toBeChecked()
-  await expect(progress).toContainText('0 / 44')
+  await expect(progress).toContainText('0 / 78')
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(2)
 })
 
@@ -524,7 +547,7 @@ test('a previous Apex save restores the quest, all encounters and its reward', a
   await page.reload()
   await expect(page.locator('.poe-checks').getByRole('checkbox', { checked: true })).toHaveCount(4)
   await expect(page.getByRole('radio', { name: /Help Kraityn/ })).toBeChecked()
-  await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+  await expect(page.locator('.poe-progress')).toContainText('1 / 78')
   await expect(page.locator('.poe-linked.complete')).toHaveCount(3)
 })
 
@@ -535,13 +558,13 @@ test.describe('Act 2 touch checklist', () => {
     const section = page.locator('.poe-act').nth(1)
     await page.locator('.poe-acts button').nth(1).tap()
     await section.getByRole('radio', { name: /Help Kraityn/ }).tap()
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
       const next = section.locator('.poe-pin[aria-current]')
       await expect(next).toBeInViewport({ ratio: 0.99999 })
       const pin = await next.boundingBox()
       const bar = await page.locator('.poe-bar').boundingBox()
       expect(pin.y).toBeGreaterThanOrEqual(bar.y + bar.height)
-      if (i < 4) {
+      if (i < 6) {
         await next.tap()
         await page.getByRole('button', { name: 'Mark done' }).tap()
       }
@@ -551,30 +574,30 @@ test.describe('Act 2 touch checklist', () => {
     await section.getByRole('button', { name: /Help Kraityn · Broken Bridge/ }).tap()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('checkbox', { name: 'Help Kraityn' }).tap()
-    await expect(page.locator('.poe-progress')).toContainText('4 / 44')
+    await expect(page.locator('.poe-progress')).toContainText('6 / 78')
     await dialog.getByRole('checkbox', { name: 'Apex received' }).tap()
-    await expect(page.locator('.poe-progress')).toContainText('5 / 44')
-    await expect(section.locator('.poe-pin[aria-current]')).toContainText('Safe and Sound')
+    await expect(page.locator('.poe-progress')).toContainText('7 / 78')
+    await expect(section.locator('.poe-pin[aria-current]')).toContainText('Vaal Ruins')
   })
 })
 
-test('acts with story left highlight the way out after the last reward', async ({ page }) => {
+test('story exits are checkable after the last permanent reward and advance the act', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/tools/poe1')
   const tabs = page.locator('.poe-acts button')
   for (const i of [0, 1, 2, 3, 4, 8]) {
     await tabs.nth(i).click()
     const section = page.locator('.poe-act').nth(i)
-    for (const pin of await section.locator('.poe-pin').all()) {
-      await pin.click({ button: 'right' })
-    }
-    await page.mouse.move(0, 0)
+    const next = section.locator('.poe-pin[aria-current]')
+    const count = await section.locator('.poe-pin:not([data-kind=Optional])').count()
+    for (let n = 1; n < count; n++) await next.click({ button: 'right' })
     await expect(tabs.nth(i)).toHaveAttribute('aria-current', 'step')
-    await expect(section.locator('.poe-hint')).toContainText('Story continues')
+    await expect(next).toHaveAttribute('data-kind', 'Story')
+    await expect(next).toBeInViewport({ ratio: 0.99999 })
     await expect(section.locator('.poe-leg').first()).toBeVisible()
-    await expect(section.locator('[data-continue]')).toBeInViewport({ ratio: 0.99999 })
-    await section.locator('.poe-hint button').click()
+    await section.locator('.poe-advance').click()
     await expect(tabs.nth(i + 1)).toHaveAttribute('aria-current', 'step')
+    await expect(tabs.nth(i)).toContainText('✓')
   }
 })
 
@@ -618,7 +641,7 @@ for (const [plan, recipient, kills, place] of [
     await pin.click({ button: 'right' })
     await expect(pin).toHaveAttribute('aria-pressed', 'true')
     await expect(act.locator('.poe-choice-title')).toContainText('Apex received from ' + recipient)
-    await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+    await expect(page.locator('.poe-progress')).toContainText('1 / 78')
     await page.reload()
     await tab.click()
     await expect(pin).toContainText('Apex received')
@@ -635,41 +658,110 @@ for (const [plan, recipient, kills, place] of [
     await expect(act.locator('.poe-step-reward').getByRole('checkbox', { name: 'Apex received' })).toBeChecked()
     await expect(act.locator('.poe-steps')).not.toContainText('Collect the Apex')
     await act.locator('.poe-step-reward').getByRole('checkbox', { name: 'Apex received' }).uncheck()
-    await expect(page.locator('.poe-progress')).toContainText('0 / 44')
+    await expect(page.locator('.poe-progress')).toContainText('0 / 78')
     await page.getByRole('button', { name: 'Map', exact: true }).click()
     await expect(pin).toHaveAttribute('aria-pressed', 'false')
   })
 }
 
-test('returning players can hide optional services and restore their checks in both views', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+for (const [game, acts, steps, total, extra, important] of [
+  ['poe1', poe1Acts, walkthrough, 78, 4, ['faustus', 'strand', 'lab']],
+  ['poe2', poe2Acts, second, 74, 2, ['tools', 'traitor', 'chaos', 'shore']],
+]) {
+  test(game + ' has a complete ordered route with stable keys and connected directions', () => {
+    const route = campaignRoute(acts, steps)
+    const ids = new Set()
+    const objectives = route.flatMap((act, i) => {
+      const edges = new Set([...act.routes, ...act.branches].flatMap(line => {
+        const path = line.split(' ')
+        return path.slice(1).map((to, n) => path[n] + ' ' + to)
+      }))
+      let number = 0
+      for (const s of act.stops) {
+        expect(ids.has(i + s.at)).toBe(false)
+        ids.add(i + s.at)
+        expect(s.number).toEqual(s.category === 'Optional' ? undefined : ++number)
+        if (s.msq || s.kind === 'Trial' || s.ascendancy || important.includes(s.at)) expect(s.number).toBeTruthy()
+        for (const leg of s.via.split(' | ')) {
+          const path = leg.split(' ')
+          expect(act.places[path[0]]).toBeTruthy()
+          for (let n = 1; n < path.length; n++) expect(edges.has(path[n - 1] + ' ' + path[n]), act.name + ' ' + leg).toBe(true)
+        }
+      }
+      expect(act.stops.map(s => s.at)).toEqual(expect.arrayContaining(acts[i].stops.map(s => s.at)))
+      expect(act.stops.at(-1).msq).toBeTruthy()
+      return act.stops
+    })
+    expect(objectives.filter(s => s.number)).toHaveLength(total)
+    expect(objectives.filter(s => !s.number)).toHaveLength(extra)
+  })
+
+  test(game + ' Rush mode hides extras without losing them or skipping trials and trade', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#/tools/' + game)
+    const filter = page.getByRole('checkbox', { name: /Rush mode/ })
+    const progress = page.locator('.poe-progress')
+    const optional = page.locator('.poe-pin[data-kind=Optional]')
+    await expect(optional).toHaveCount(extra)
+    if (game === 'poe1') await expect(optional.filter({ hasText: 'Helena' })).toContainText('Optional · first hideout')
+    await optional.first().click({ button: 'right' })
+    await expect(progress).toContainText('0 / ' + total)
+    await filter.check()
+    await expect(optional).toHaveCount(0)
+    await expect(page.locator('.poe-pin')).toHaveCount(total)
+    await page.reload()
+    await expect(filter).toBeChecked()
+    for (const id of important) await expect(page.locator('[data-kind=Essential][data-stop=' + id + ']').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Walkthrough' }).click()
+    await expect(page.locator('.poe-step-reward')).toHaveCount(total)
+    await expect(page.locator('.poe-steps [data-kind=Story] input').first()).toBeVisible()
+    await expect(page.locator('.poe-steps [data-kind=Optional] input')).toHaveCount(0)
+    await expect(page.locator('.poe-steps')).toHaveCount(acts.length)
+    await expect(page.locator('.poe-steps h3:empty, .poe-steps p:empty')).toHaveCount(0)
+    expect(await page.locator('.poe-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.locator('.poe-step-reward input').first().check()
+    await expect(progress).toContainText('1 / ' + total)
+    await filter.uncheck()
+    await expect(progress).toContainText('1 / ' + total)
+    await expect(page.locator('.poe-steps [data-kind=Optional] input')).toHaveCount(extra)
+    await expect(page.locator('.poe-steps [data-kind=Optional] input').first()).toBeChecked()
+    await page.getByRole('button', { name: 'Map', exact: true }).click()
+    await expect(optional.first()).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.poe-pin.complete')).toHaveCount(2)
+  })
+}
+
+test('older hideout preferences keep the first hideout hidden and essential merchants visible', async ({ page }) => {
   await page.goto('/#/tools/poe1')
-  const filter = page.getByRole('checkbox', { name: 'Hideout stops' })
-  const progress = page.locator('.poe-progress')
-  await page.locator('.poe-acts button').nth(1).click()
-  const first = page.getByRole('button', { name: /Helena · Safe and Sound/ })
-  await expect(first).toContainText('Optional · first hideout')
-  await first.click({ button: 'right' })
-  await expect(progress).toContainText('1 / 44')
-  await filter.uncheck()
-  await expect(progress).toContainText('0 / 41')
-  await expect(page.locator('.poe-pin')).toHaveCount(41)
+  await page.evaluate(() => {
+    localStorage.setItem('poe1-campaign-3.30.0f-hideouts', 'off')
+    localStorage.setItem('poe1-campaign-3.30.0f', JSON.stringify({ done: ['1thicket', '5faustus', '5strand'] }))
+  })
   await page.reload()
-  await expect(filter).not.toBeChecked()
-  await page.getByRole('button', { name: 'Walkthrough' }).click()
-  await expect(page.locator('.poe-step-reward')).toHaveCount(41)
-  await expect(page.locator('.poe-steps [data-kind=Story] input')).toHaveCount(0)
-  await expect(page.locator('.poe-steps [data-kind=Optional] input')).toHaveCount(0)
-  await expect(page.locator('.poe-steps')).toHaveCount(10)
-  await expect(page.locator('.poe-steps h3:empty')).toHaveCount(0)
-  await expect(page.locator('.poe-steps p:empty')).toHaveCount(0)
-  expect(await page.locator('.poe-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-  await page.locator('.poe-step-reward input').first().check()
-  await expect(progress).toContainText('1 / 41')
-  await filter.check()
-  await expect(progress).toContainText('2 / 44')
-  await expect(page.locator('.poe-steps [data-kind=Optional] input')).toHaveCount(3)
-  await page.getByRole('button', { name: 'Map', exact: true }).click()
-  await expect(first).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.poe-pin.complete')).toHaveCount(2)
+  const mode = page.getByRole('checkbox', { name: /Rush mode/ })
+  await expect(mode).toBeChecked()
+  await expect(page.locator('.poe-progress')).toContainText('2 / 78')
+  await expect(page.locator('[data-kind=Essential].complete')).toHaveCount(2)
+  await expect(page.locator('.poe-pin[data-kind=Optional]')).toHaveCount(0)
+  await mode.uncheck()
+  await page.reload()
+  await expect(mode).not.toBeChecked()
+  await expect(page.locator('.poe-pin[data-kind=Optional].complete')).toContainText('Helena')
+  await expect(page.locator('.poe-progress')).toContainText('2 / 78')
+})
+
+test('PoE2 dream rescues work in reverse order without skipping the final boss or book', async ({ page }) => {
+  await page.goto('/#/tools/poe2')
+  await page.locator('.poe-acts button').last().click()
+  const last = page.locator('.poe-act').last()
+  for (const id of ['tavakai', 'doryani', 'asala']) {
+    await last.locator('[data-stop=' + id + ']').click({ button: 'right' })
+  }
+  for (const id of ['oriana', 'nexus', 'refuge']) {
+    await expect(last.locator('.poe-pin[aria-current]')).toHaveAttribute('data-stop', id)
+    await last.locator('.poe-advance').click()
+  }
+  await expect(last.locator('.poe-hint')).toContainText('Act complete')
+  await page.reload()
+  await expect(last.locator('.poe-pin.complete')).toHaveCount(6)
 })

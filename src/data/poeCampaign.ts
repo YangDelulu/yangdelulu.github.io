@@ -10,7 +10,6 @@ export type Stop = {
   task: string
   source?: string
   msq?: string
-  utility?: boolean
   ascendancy?: { opens: string, after: string, reason: string }
   kind?: 'Crafting' | 'Trial' | 'Check' | 'Spirit'
 }
@@ -33,7 +32,6 @@ export type Act = {
   routes: string[]
   branches: string[]
   routeNotes?: Stop[]
-  finish?: string[]
   decision?: Decision
   stops: Stop[]
 }
@@ -65,9 +63,9 @@ export const acts: Act[] = [
       farm: ['Ogham Farmlands', 874, 260],
       tools: ['Ogham Village', 1040, 385],
       ramp: ['Manor Ramparts', 1090, 180],
-      manor: ['Ogham Manor', 1025, 66],
+      manor: ['Ogham Manor', 1025, 66], count: ['Count Geonor', 780, 39],
     },
-    routes: ['start town fell wood tangle cemetery hunt farm tools ramp manor', 'wood vale', 'cemetery maus', 'cemetery tomb'],
+    routes: ['start town fell wood tangle cemetery hunt farm tools ramp manor count', 'wood vale', 'cemetery maus', 'cemetery tomb'],
     branches: ['hunt mist'],
     stops: [
       { at: 'fell', via: 'start town fell', target: 'Beira of the Rotten Pack', prize: '+10% cold resistance', task: 'Kill Beira of the Rotten Pack and use the Head of the Winter Wolf. Continue to the Grelwood.' },
@@ -75,7 +73,7 @@ export const acts: Act[] = [
       { at: 'mist', via: 'hunt mist', target: 'King in the Mists', prize: '+30 Spirit', kind: 'Spirit', task: 'Clear the ritual altars and kill the King in the Mists. Use the Gembloom Skull. Speak to Finn in town, then return to Hunting Grounds.', source: 'Freythorn' },
       { at: 'farm', via: 'hunt farm', target: 'Una’s Lute', prize: '+2 passive points', task: 'Search Una’s hut for her lute. Return it to Una in Clearfell Encampment and use the book.', source: 'The_Lost_Lute' },
       { at: 'tools', via: 'farm tools', target: 'Renly’s Smithing Tools', prize: 'Salvaging Bench', kind: 'Crafting', task: 'Take the Smithing Tools from Renly’s workshop back to Renly. Skip if the bench is already available.', source: 'Finding_the_Forge' },
-      { at: 'manor', via: 'tools ramp manor', target: 'Candlemass', prize: '+20 maximum life', task: 'Find Candlemass, the Living Rite inside the manor. Kill it and use Candlemass’ Essence before moving on.' },
+      { at: 'manor', via: 'tools ramp manor count', target: 'Candlemass', prize: '+20 maximum life', task: 'Find Candlemass, the Living Rite inside the manor. Kill it and use Candlemass’ Essence before moving on.' },
     ],
   },
   {
@@ -118,11 +116,11 @@ export const acts: Act[] = [
       { at: 'trial', via: 'hub trial', target: 'Rattlecage · first altar', prize: '+2 ascendancy points', kind: 'Trial', ascendancy: {
         opens: 'Balbala → Zarka', after: 'Keth', reason: 'Kabala gives you two passive points. Go earlier if your build needs its first ascendancy.',
       }, task: 'Bring Balbala’s Barya to Zarka and use the caravan’s Desert Map. Defeat Rattlecage and use the altar. For a hound Infernalist, take Loyal Hellhound.', source: 'Ascent_to_Power' },
-      { at: 'pits', via: 'hub bad pits', target: 'Local enemies', prize: 'Sun Clan Relic', task: 'From Mastodon Badlands, enter the Bone Pits and kill enemies until the relic drops. Keep both relics for the Valley.', source: 'The_Bone_Pits' },
+      { at: 'pits', via: 'hub bad pits', target: 'Ekbab and Iktab', prize: 'Tusks · Sun Clan Relic', msq: 'Collect the Mastodon Tusks', task: 'From Mastodon Badlands, enter the Bone Pits and kill enemies until the relic drops. Keep both relics for the Valley.', source: 'The_Bone_Pits' },
       { at: 'well', via: 'bad passage well', target: 'Lightless Passage exit', mapPrize: 'Reveal desecrated mods', prize: 'Reveal desecrated modifiers', kind: 'Crafting', task: 'Long side trip from Mastodon Badlands through Lightless Passage. Visit the Well of Souls and return to the caravan. Defer until needed.', source: 'The_Well_of_Souls' },
       { at: 'valley', via: 'hub valley', target: 'Medallion · both relics', mapPrize: '+1 charm slot & charges', prize: '+1 charm slot · charm bonus', task: 'Place both relics in the medallion at the altar before the Titan Grotto. For automatic protection, choose 30% increased charm charges gained.', source: 'Ancient_Vows' },
       { at: 'letter', via: 'valley grotto | hub letter', target: 'Final Letter → Shambrin', prize: '+2 passive points', task: 'Give Zarka the Essence of Water, Mastodon Tusks and Flame Ruby. Use the Horn at the storm. In Deshar, take the Final Letter from the fallen Dekhara to Shambrin and use the book.', source: 'Traditions_Toll' },
-      { at: 'sisters', via: 'letter path sisters', target: 'Sisters of Garukhan', mapPrize: '+10% lightning res.', prize: '+10% lightning resistance', task: 'Go through Path of Mourning to the Spires. Touch the Sisters of Garukhan shrine. Resume the caravan story toward the Dreadnought.', source: 'The_Spires_of_Deshar' },
+      { at: 'sisters', via: 'letter path sisters', target: 'Sisters of Garukhan', msq: 'Defeat Tor Gul', mapPrize: '+10% lightning res.', prize: '+10% lightning resistance', task: 'Go through Path of Mourning to the Spires. Touch the Sisters of Garukhan shrine. Resume the caravan story toward the Dreadnought.', source: 'The_Spires_of_Deshar' },
     ],
   },
   {
@@ -159,8 +157,8 @@ export const acts: Act[] = [
     branches: ['jungle crypt', 'wet chaos', 'canals bog', 'city vault'],
     stops: [
       { at: 'jungle', via: 'start town jungle', target: 'Mighty Silverfist', prize: '+2 passive points', task: 'Kill Mighty Silverfist and use the book. Save the waypoint here for the return to the Waterways.' },
-      { at: 'crypt', via: 'jungle crypt', target: 'Corpse-snake Venom', mapPrize: '+30% ailment threshold', prize: 'Venom Draught', task: 'Take the side entrance in Jungle Ruins. Bring Corpse-snake Venom back to Servi. Pick 30% increased elemental ailment threshold. Return for Infested Barrens.', source: 'The_Slithering_Dead' },
-      { at: 'wet', via: 'jungle barrens wet', msq: 'Defeat Xyclucian', target: 'Xyclucian, the Chimera', prize: 'Chimeral Inscribed Ultimatum', mapPrize: 'Chaos key (optional)', kind: 'Trial', task: 'Defeat Xyclucian to reach Jiquani’s Machinarium. Pick up the Chimeral Inscribed Ultimatum for the optional Trial of Chaos. Run it now or save the Wetlands waypoint and come back after Azak Bog for more Spirit.', source: 'Chimeral_Wetlands' },
+      { at: 'crypt', via: 'jungle crypt', target: 'Corpse-snake Venom', mapPrize: '+30% ailment threshold', prize: 'Venom Draught', task: 'Take the side entrance in Jungle Ruins. Bring Corpse-snake Venom back to Servi. Choose one draught. For ailment protection, pick 30% increased elemental ailment threshold. Return for Infested Barrens.', source: 'The_Slithering_Dead' },
+      { at: 'wet', via: 'jungle barrens wet', msq: 'Defeat Xyclucian', target: 'Xyclucian, the Chimera', prize: 'Chimeral Inscribed Ultimatum', mapPrize: 'Ascendancy key', kind: 'Trial', task: 'Defeat Xyclucian to reach Jiquani’s Machinarium. Pick up the Chimeral Inscribed Ultimatum for the Trial of Chaos. Run it now or save the Wetlands waypoint and come back after Azak Bog for more Spirit.', source: 'Chimeral_Wetlands' },
       { at: 'machine', via: 'wet machine', target: 'Blackjaw', prize: '+10% fire resistance', task: 'Find Blackjaw, the Remnant and use the Flame Core. Finish the Sanctum branch before returning to Jungle Ruins.' },
       { at: 'bog', via: 'machine sanctum | jungle canals bog', target: 'Ignagduk', prize: '+30 Spirit', kind: 'Spirit', task: 'Return to Jungle Ruins and enter the Matlan Waterways. Take the Azak Bog exit, defeat Ignagduk and consume the Gemrot Skull. Finish draining the water and return to town.', source: 'The_Matlan_Waterways' },
       { at: 'chaos', via: 'wet chaos', target: 'Four rounds · altar', prize: '+2 ascendancy points', kind: 'Trial', ascendancy: {
@@ -205,7 +203,7 @@ export const acts: Act[] = [
     stops: [
       { at: 'end', via: 'hub bay end', target: 'Hartlin’s ingots → Freya', prize: '+2 passive points', task: 'Sail to Kedge Bay, then Journey’s End. Take Hartlin’s ingots to Dannig. Return with the spikes, free Freya and survive the encounter. Claim Tujen’s Mist-shrouded Tome in Kingsmarch.', source: 'Dark_Mists' },
       { at: 'shark', via: 'hub shark', target: 'The Great White One', prize: 'Shark Fin', task: 'In Kingsmarch, talk to Ange and ask around about the Singing Caverns before sailing to Whakapanu Island. Hunt the Great White One and keep the fin for Kaimana. Continue to the Singing Caverns for Ange’s quest.', source: 'Tribal_Medicine' },
-      { at: 'shore', via: 'shark caves | hub shore', target: 'Ange · Hostile Takeover', prize: 'Hideout merchant', task: 'Talk to Ange in Kingsmarch. If she sends you straight to your hideout, meet her there. Otherwise, ask around town about the Singing Caverns, then defeat Diamora there on Whakapanu Island. Return to Ange and travel with her to the Shoreline. Clear it, speak to Ange and select your hideout. Speak to her again there to manage your shop.', source: 'Hostile_Takeover' },
+      { at: 'shore', via: 'shark caves | hub shore', target: 'Ange · Hostile Takeover', prize: 'Hideout merchant', task: 'If your shop is open, mark this done. Speak to Ange in Kingsmarch. If she sends you straight to your hideout, meet her there. Otherwise, after defeating Diamora in the Singing Caverns, return to Ange and travel with her to the Shoreline. Clear it, speak to Ange and select your hideout. Speak to her again there to manage your shop.', source: 'Hostile_Takeover' },
       { at: 'eye', via: 'hub kin warrens | hub eye', target: 'Matiki → Navali’s Rest', mapPrize: '5% increased max mana', prize: '5% increased maximum mana', task: 'Free Matiki and talk to him before sailing to the Eye. Check the cage after Krutog in the Volcanic Warrens first, then follow the quest marker if it differs. Visit Navali’s Rest before the Halls.', source: 'Eye_of_Hinekora' },
       { at: 'halls', via: 'eye halls', target: 'Three tattoo tests', mapPrize: '+5% to each elemental res.', prize: 'Three tattoo choices', task: 'Complete Tawhoa, Tasalio and Ngamahu’s tests. Use each tattoo. For easier gearing, take +5% lightning, +5% cold and +5% fire resistance. Defeat Yama and continue to the trial.', source: 'Halls_of_the_Dead' },
       { at: 'trial', via: 'halls trial', target: 'Tattoo of Hinekora', prize: '+2 passive points', task: 'Finish Trial of the Ancestors, speak to Navali and use the Tattoo of Hinekora. Count the Yama map marker and this reward once. Return to Kingsmarch.', source: 'Trial_of_the_Ancestors' },

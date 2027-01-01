@@ -41,22 +41,24 @@ top of the planner. Draggable egg pops show estimated hold time, expected farmin
 payout and investment removal. See
 [planner scope and data updates](src/features/deadlock/README.md).
 
-The Path of Exile guide at `/#/tools/poe1` offers a map and an ordered
-walkthrough of all ten acts. Both views share the same progress. The 41
-permanent reward stops include passive points, Pantheon powers and the
-trials and Labyrinths for Ascendancy. **Hideout stops** adds three optional
-checks for Helena, Faustus and Lilly. Turning it off keeps their saved checks.
-The first hideout is only useful if you still need one.
+Campaign Rush covers all ten Path of Exile acts at `/#/tools/poe1` and all
+six Path of Exile 2 acts at `/#/tools/poe2`. The map and walkthrough share
+progress for each game in this browser. Select a marker for instructions,
+right-click to toggle it, or check the step in the walkthrough. Follow the
+highlighted route to the next numbered objective. A ↩ indicates a return
+to a waypoint, junction or hub.
 
-In Act 2, pick a reward before fighting. The guide tracks each encounter
-and counts only the amulets needed for that choice. Mark **Apex received**
-after the hand-in to complete one stop. Uncheck it to correct the plan.
-Story directions, flasks and early gem shopping carry no checklist credit.
-If a boss remains after the last stop, the map highlights the remaining route.
-The Path of Exile 2 guide at `/#/tools/poe2` covers its six acts. Both maps let you
-jump between acts, hover for directions, select a stop to pin details or
-right-click to toggle completion. Progress saves separately in this browser.
-Check the patch shown on each page before following its route.
+Numbered steps include story objectives, permanent bonuses and essential
+unlocks. Trials, Faustus, Lilly, Renly’s bench and Ange stay on the route
+in Rush mode. Blue + detours such as the first hideout and Quicksilver
+Flask never affect completion. Rush mode hides them and keeps their checks.
+If an unlock is already available, mark it done.
+
+For PoE1 Act 2, pick a reward before fighting. The guide tracks each
+encounter and counts only the amulets needed for that choice. Mark
+**Apex received** after the hand-in to complete one step. Uncheck it to
+correct the plan. Check the patch shown on each page before following
+its route.
 
 ## Verification
 

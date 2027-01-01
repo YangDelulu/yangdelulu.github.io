@@ -13,7 +13,6 @@ function trial(at: string, via: string, lab: 'Normal' | 'Cruel' | 'Merciless', n
 export const acts: Act[] = [
   {
     name: 'Act 1',
-    finish: ['anger'],
     hint: 'Return to the Ship Graveyard. Cross the Cavern of Wrath and defeat Merveil in the Cavern of Anger.',
     gates: {
       mud: 'Search three rhoa nests for the glyphs. Fit them into the wall by the waterfall to open the Submerged Passage.',
@@ -43,7 +42,6 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 2',
-    finish: ['pyramid'],
     hint: 'From the Northern Forest, cross the Caverns. Use the Apex at the top of the Ancient Pyramid and defeat the Vaal Oversoul.',
     decision: {
       // Keep the original Wetlands save key for the shared reward.
@@ -93,12 +91,11 @@ export const acts: Act[] = [
       { ...trial('sins', 'cross sins1 sins', 'Normal', 3, 'Go through both floors of the Chamber of Sins. Finish the trial on Level 2, defeat Fidelitas, take the Baleful Gem and talk to Helena. Return to the Crossroads. Check the bandit choices at the Broken Bridge before you attack Kraityn.'), target: 'Fidelitas · Baleful Gem', msq: 'Recover the Baleful Gem' },
       { at: 'seal', via: 'cross kraityn | town river west seal', target: 'The Way Forward', prize: '+1 passive · Act 1', source: 'The_Way_Forward', task: 'Kraityn and Alira are part of the separate bandit quest. Follow the Western Forest road to Captain Arteri. Kill him and use his Thaumetic Emblem on the seal. Waypoint to Lioneye’s Watch in Act 1 for Bestel’s book, then return to the Western Forest for the Weaver.' },
       { at: 'oak', via: 'west weaver | river oak', target: 'Deal with the Bandits', prize: '+1 passive or a bonus', msq: 'Obtain the Apex', source: 'Deal_with_the_Bandits', task: 'Take Maligaro’s Spike from the Weaver, then enter the Wetlands from the Riverways. Find Oak in his camp. After the hand-in, use the spike and the Baleful Gem on the roots to enter the Vaal Ruins.' },
-      { at: 'thicket', utility: true, via: 'oak ruins north thicket', target: 'Helena · Safe and Sound', prize: 'Optional · first hideout', kind: 'Crafting', source: 'Safe_and_Sound', task: 'Skip this detour if you already have a hideout. For your first one, talk to Helena after rescuing her. Clear the hideout inside the Dread Thicket and speak to Helena there. Use the crafting bench if she asks.' },
+      { at: 'thicket', via: 'oak ruins north thicket', target: 'Helena · Safe and Sound', prize: 'Optional · first hideout', kind: 'Crafting', source: 'Safe_and_Sound', task: 'Skip this detour if you already have a hideout. For your first one, talk to Helena after rescuing her. Clear the hideout inside the Dread Thicket and speak to Helena there. Use the crafting bench if she asks.' },
     ],
   },
   {
     name: 'Act 3',
-    finish: ['tower'],
     hint: 'Return to the Imperial Gardens. Use the Tower Key, climb both sections of the Sceptre of God and defeat Dominus.',
     gates: {
       city: 'Rescue Clarissa from the guards and talk to her before entering the Sarn Encampment.',
@@ -133,7 +130,6 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 4',
-    finish: ['kaom', 'arena', 'harvest'],
     hint: 'Collect both eyes for Dialla in the Crystal Veins. Kill Malachai, then take the Ascent from Highgate.',
     gates: {
       lake: 'Find Voll in the Dried Lake and take Deshret’s Banner. Use it on the seal beside the mine entrance in Highgate.',
@@ -162,7 +158,6 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 5',
-    finish: ['kitava'],
     hint: 'From the Ruined Square, get the Sign of Purity in the Ossuary. Fight Kitava on the Cathedral Rooftop, then sail with Lilly.',
     gates: {
       square: 'Kill Justicar Casticus in the Control Blocks and take the Eyes of Zeal. Use them to enter the Templar Courts from Oriath Square.',
@@ -183,7 +178,7 @@ export const acts: Act[] = [
       { at: 'kitava', via: 'ruined bone | ruined kitava', target: 'Kitava · first fight', prize: '−30% all resistances', mapPrize: 'Kitava · −30% all resistances', msq: 'Face Kitava', source: 'The_Ravenous_God', task: 'Collect the Sign of Purity in the Ossuary. Back in the square, find the Cathedral Rooftop and place the sign at the cradle. After the fight, check elemental and chaos resistances. Speak to Lilly Roth at the docks and sail to Lioneye’s Watch.' },
     ],
     stops: [
-      { at: 'blocks', via: 'start town blocks', target: 'In Service to Science', prize: '+1 passive point', source: 'In_Service_to_Science', task: 'Kill Overseer Krow to enter town. Search the Control Blocks for the Miasmeter and return it to Vilenta. Also kill Justicar Casticus for the Eyes of Zeal before you leave the zone.' },
+      { at: 'blocks', via: 'start town blocks', target: 'In Service to Science', msq: 'Get the Eyes of Zeal', prize: '+1 passive point', source: 'In_Service_to_Science', task: 'Kill Overseer Krow to enter town. Search the Control Blocks for the Miasmeter and return it to Vilenta. Also kill Justicar Casticus for the Eyes of Zeal before you leave the zone.' },
       { at: 'relics', via: 'blocks square courts innocence burnt ruined relics', target: 'Kitava’s Torments', prize: '+1 passive · 2 refunds', source: 'Kitavas_Torments', task: 'Take the Ruined Square waypoint. In the Reliquary, open the three separate cases for the Karui artefacts. Deliver all three to Lani in the tower and use her book.' },
     ],
   },
@@ -208,8 +203,8 @@ export const acts: Act[] = [
     routes: ['town coast mud fort ridge prison tower gate forest river south cavern beacon reef'],
     branches: ['town faustus', 'town strand', 'coast tidal', 'gate fire', 'river wet'],
     stops: [
-      { at: 'faustus', utility: true, via: 'town faustus', target: 'Hideout merchant', prize: 'Optional · trade', source: 'Merchants_Tab', task: 'Talk to Faustus in Lioneye’s Watch to add him to your hideout. He handles the Currency Exchange and Merchant’s Tabs for instant sales in trade leagues. Skip this if he is already there or you play solo self-found. Clearing the Strand is for Lilly, a separate vendor.' },
-      { at: 'strand', utility: true, via: 'town strand', target: 'Lilly · Fallen from Grace', prize: 'Optional · gem shop', source: 'Fallen_from_Grace', task: 'Take the side exit from Lioneye’s Watch to the Twilight Strand. Kill every undead enemy and return to Lilly Roth. She joins your hideout, sells level 1 gems across classes and trades Divination Cards. Her book gives two refund points. Skip if you already have her services.' },
+      { at: 'faustus', via: 'town faustus', target: 'Hideout merchant', prize: 'Faustus · trade', source: 'Merchants_Tab', task: 'Talk to Faustus in Lioneye’s Watch to add him to your hideout. He handles the Currency Exchange and Merchant’s Tabs for instant sales in trade leagues. If he is already there or you play solo self-found, mark this step done. Clearing the Strand is for Lilly, a separate vendor.' },
+      { at: 'strand', via: 'town strand', target: 'Lilly · Fallen from Grace', prize: 'Gem shop', source: 'Fallen_from_Grace', task: 'Take the side exit from Lioneye’s Watch to the Twilight Strand. Kill every undead enemy and return to Lilly Roth. She joins your hideout, sells level 1 gems across classes and trades Divination Cards. Her book gives two refund points. If she already sells gems in your hideout, mark this done.' },
       { at: 'fort', via: 'town coast mud fort', target: 'Tukohama', prize: '+1 passive · Pantheon', source: 'The_Father_of_War', msq: 'Defeat Tukohama', task: 'Use the Eye of Conquest from the Dishonoured Queen to enter the fortress. Defeat Tukohama, speak with Sin and equip a minor power. Claim Tarkleigh’s book in town.' },
       trial('prison', 'fort ridge prison', 'Cruel', 1, 'Cross the Ridge to the Lower Prison. Take the waypoint and finish this act’s spike trial. Climb Shavronne’s Tower, defeat Shavronne and Brutus, then cross the Warden’s Chambers to Prisoner’s Gate.'),
       { at: 'fire', via: 'prison tower gate fire', target: 'Abberath', prize: '+1 passive · minor soul', source: 'The_Cloven_One', task: 'From Prisoner’s Gate find the Valley of the Fire Drinker. Follow Abberath into the second arena and kill him. Talk to Sin, then Bestel in town for your passive point.' },
@@ -240,7 +235,7 @@ export const acts: Act[] = [
       { ...trial('crypt', 'town bridge cross ruins crypt', 'Cruel', 2, 'Take the Crossroads waypoint and go through the Fellshrine Ruins. Touch the trial plaque, then descend through the sarcophagus to recover Maligaro’s Map from the Container of Sins. Bring it to the Chamber of Sins Level 1.'), target: 'Maligaro’s Map', msq: 'Recover Maligaro’s Map' },
       { ...trial('trial', 'cross sins sanctum | sins trial', 'Cruel', 3, 'Use the device on Level 1 to enter Maligaro’s Sanctum. Bring his Black Venom to Silk. On Level 2 complete the last Cruel trial, then use Silk’s Obsidian Key to open the passage to the Den.'), target: 'Obsidian Key · the Den', msq: 'Open the hidden passage' },
       { at: 'ashen', via: 'trial den ashen', target: 'Greust · Ralakesh', prize: '+1 passive · minor soul', msq: 'Defeat Greust', source: 'The_Master_of_a_Million_Faces', task: 'Cross the Den and enter the Ashen Fields. Defeat the possessed Greust at the old Forest Encampment. Speak with Sin and claim your Book of Skill from Eramir in town.' },
-      { at: 'thicket', via: 'ashen north thicket', target: 'Gruthkul · 7 fireflies', prize: '+1 passive · minor soul', source: 'Queen_of_Despair', task: 'Collect seven fireflies for Yeena throughout the Dread Thicket. Take the side entrance to the Den of Despair, kill Gruthkul and return to Eramir for a skill book. You still need the fireflies if you skip Gruthkul.' },
+      { at: 'thicket', via: 'ashen north thicket', target: 'Gruthkul · 7 fireflies', msq: 'Collect seven fireflies', prize: '+1 passive · minor soul', source: 'Queen_of_Despair', task: 'Collect seven fireflies for Yeena throughout the Dread Thicket. Take the side entrance to the Den of Despair, kill Gruthkul and return to Eramir for a skill book. You still need the fireflies if you skip Gruthkul.' },
       { at: 'lab', via: 'north lab', target: 'Izaro · area level 55', prize: '+2 Ascendancy', source: 'The_Lords_Labyrinth', ascendancy: { opens: '3 trials · level 40', after: 'the Thicket', reason: 'Complete Normal first. Your three Cruel plaques are in the Act 6 prison and the Act 7 Crypt and Chamber of Sins.' }, task: 'Take the waypoint to the Aspirants’ Plaza. Select Cruel, defeat Izaro and use the altar for your next two points. If you need more levels, return early in Act 8.' },
       { at: 'cause', via: 'north cause', target: 'Kishara’s Star', prize: '+1 passive · 2 refunds', source: 'Kisharas_Star', task: 'From the Northern Forest go to the Causeway. Check the lockbox near the Vaal City exit for Kishara’s Star. Return it to Weylam in the Bridge Encampment.' },
       { at: 'temple', via: 'cause city temple1 temple', target: 'Arakaali', prize: 'Major Pantheon power', msq: 'Defeat Arakaali', source: 'The_Mother_of_Spiders', task: 'Give the seven fireflies to Yeena in the Vaal City. Descend both levels of the Temple of Decay. Kill Arakaali in her web, talk to Sin and continue to the Sarn Ramparts.' },
@@ -281,7 +276,6 @@ export const acts: Act[] = [
   },
   {
     name: 'Act 9',
-    finish: ['core'],
     hint: 'Get the Trarthan Powder in the Refinery. Give it and the Basilisk Acid to Sin in the Quarry. Enter the Beast and defeat the Trinity.',
     gates: {
       desert: 'Open the storm-weathered chest and take the Storm Blade to Petarus and Vanja. Find the sandstorm by the Oasis, talk to Sin in Highgate and visit the pair again for the Bottled Storm.',
