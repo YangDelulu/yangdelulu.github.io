@@ -41,14 +41,19 @@ top of the planner. Draggable egg pops show estimated hold time, expected farmin
 payout and investment removal. See
 [planner scope and data updates](src/features/deadlock/README.md).
 
-The Path of Exile guide at `/#/tools/poe1` maps all ten acts, including passive
-skill books, hideout services, trial locations and Labyrinth timing. Each act
-shows its town. Only numbered stops count toward progress. Act 2 lets you plan
-one bandit reward and check each encounter separately. Mark **Apex received**
-after the amulet hand-in to count one stop. If a boss remains after the last
-numbered stop, the map highlights the story route to the next act.
-Flasks, early gem shopping and story-only steps are separate route notes. The
-Path of Exile 2 guide at `/#/tools/poe2` covers its six acts. Both maps let you
+The Path of Exile guide at `/#/tools/poe1` offers a map and an ordered
+walkthrough of all ten acts. Both views share the same progress. The 41
+permanent reward stops include passive points, Pantheon powers and the
+trials and Labyrinths for Ascendancy. **Hideout stops** adds three optional
+checks for Helena, Faustus and Lilly. Turning it off keeps their saved checks.
+The first hideout is only useful if you still need one.
+
+In Act 2, pick a reward before fighting. The guide tracks each encounter
+and counts only the amulets needed for that choice. Mark **Apex received**
+after the hand-in to complete one stop. Uncheck it to correct the plan.
+Story directions, flasks and early gem shopping carry no checklist credit.
+If a boss remains after the last stop, the map highlights the remaining route.
+The Path of Exile 2 guide at `/#/tools/poe2` covers its six acts. Both maps let you
 jump between acts, hover for directions, select a stop to pin details or
 right-click to toggle completion. Progress saves separately in this browser.
 Check the patch shown on each page before following its route.

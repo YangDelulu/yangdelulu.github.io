@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { acts as poe1Acts } from '../src/data/poe1Campaign.ts'
+import { walkthrough } from '../src/data/poe1Walkthrough.ts'
+import { banditState } from '../src/data/poeBandits.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -306,6 +308,7 @@ test('Wraeclast shows skill book returns, all trials, Labyrinths and Kitava pena
   await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://poedb.tw/us/The_Way_Forward')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Deal with the Bandits/ }).click()
+  await expect(page.locator('.poe-act').nth(1).locator('.poe-leg')).toHaveCount(4)
   await expect(dialog).toContainText('Eramir')
   await expect(dialog).toContainText('Kraityn')
   await acts.nth(4).click()
@@ -402,8 +405,12 @@ test('PoE1 directions follow drawn connections, including intermediate floors an
     const paths = [...act.routes, ...act.branches]
     const connected = new Set(paths.flatMap(path => path.split(' ')))
     expect(connected, act.name).toEqual(new Set(Object.keys(act.places)))
+    const steps = walkthrough[i]
+    expect(steps.filter(step => step.stop).map(step => step.stop), act.name).toEqual(act.stops.map(stop => stop.at))
+    expect(steps.filter(step => step.note).map(step => step.note).sort(), act.name).toEqual((act.routeNotes ?? []).map(note => note.at).sort())
+    expect(new Set(steps.flatMap(step => step.via.split(' ')).filter(id => id !== '|')), act.name).toEqual(connected)
     const arrows = paths.flatMap(legs)
-    for (const stop of [...act.stops, ...(act.routeNotes ?? []), ...Object.values(act.decision?.locations ?? {})]) {
+    for (const stop of [...steps, ...act.stops, ...(act.routeNotes ?? []), ...Object.values(act.decision?.locations ?? {})]) {
       const directions = stop.via.split(' | ').flatMap(legs)
       expect(arrows, act.name + ' · ' + stop.via).toEqual(expect.arrayContaining(directions))
     }
@@ -485,7 +492,7 @@ test('each bandit works from the map and the checklist, with one shared hand-in'
   await expect(progress).toContainText('0 / 44')
   await page.reload()
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(3)
-  await expect(pins.last()).toContainText('3/3')
+  await expect(act.locator('.poe-apex')).toContainText('2/2 amulets')
   await pins.nth(1).press('Enter')
   await dialog.getByRole('checkbox', { name: 'Apex received' }).press('Space')
   await expect(progress).toContainText('1 / 44')
@@ -498,6 +505,12 @@ test('each bandit works from the map and the checklist, with one shared hand-in'
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(1)
   await checks.last().check()
   await pins.first().click({ button: 'right' })
+  await expect(checks.last()).toBeChecked()
+  await expect(progress).toContainText('1 / 44')
+  await expect(checks.first()).toBeDisabled()
+  await expect(act.getByRole('radio', { name: /Help Alira/ })).toBeDisabled()
+  await checks.last().uncheck()
+  await pins.first().click({ button: 'right' })
   await expect(checks.last()).not.toBeChecked()
   await expect(progress).toContainText('0 / 44')
   await expect(act.getByRole('checkbox', { checked: true })).toHaveCount(2)
@@ -509,7 +522,7 @@ test('a previous Apex save restores the quest, all encounters and its reward', a
     done: ['1oak', '1west', '1kraityn', '1oak'], choices: { bandits: 'kraityn' },
   })))
   await page.reload()
-  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(4)
+  await expect(page.locator('.poe-checks').getByRole('checkbox', { checked: true })).toHaveCount(4)
   await expect(page.getByRole('radio', { name: /Help Kraityn/ })).toBeChecked()
   await expect(page.locator('.poe-progress')).toContainText('1 / 44')
   await expect(page.locator('.poe-linked.complete')).toHaveCount(3)
@@ -553,8 +566,7 @@ test('acts with story left highlight the way out after the last reward', async (
     await tabs.nth(i).click()
     const section = page.locator('.poe-act').nth(i)
     for (const pin of await section.locator('.poe-pin').all()) {
-      if (await pin.evaluate(el => el.classList.contains('poe-linked'))) await section.getByRole('checkbox', { name: 'Apex received' }).check()
-      else await pin.click({ button: 'right' })
+      await pin.click({ button: 'right' })
     }
     await page.mouse.move(0, 0)
     await expect(tabs.nth(i)).toHaveAttribute('aria-current', 'step')
@@ -564,4 +576,100 @@ test('acts with story left highlight the way out after the last reward', async (
     await section.locator('.poe-hint button').click()
     await expect(tabs.nth(i + 1)).toHaveAttribute('aria-current', 'step')
   }
+})
+
+test('all reward plans and partial bandit saves count only the required amulets', () => {
+  const decision = poe1Acts[1].decision
+  const locations = ['kraityn', 'west', 'oak']
+  for (const plan of ['', 'kraityn', 'west', 'oak', 'all']) {
+    for (let mask = 0; mask < 8; mask++) {
+      const encounters = locations.filter((_, i) => mask & (1 << i)).map(id => '1' + id)
+      for (const claimed of [true, false]) {
+        const state = banditState(decision, 1, { choices: { bandits: plan }, encounters, done: claimed ? ['1oak'] : [] })
+        const required = plan ? locations.filter(id => id !== plan) : []
+        expect(state.required).toBe(required.length)
+        expect(state.count).toBe(required.filter(id => encounters.includes('1' + id)).length)
+        expect(state.ready).toBe(!claimed && !!plan && required.every(id => encounters.includes('1' + id)))
+        if (claimed) {
+          expect(state.message).toContain('Apex received')
+          expect(state.message).not.toMatch(/hand.in|[Cc]ollect|[Gg]ive|[Bb]ring/)
+        }
+      }
+    }
+  }
+})
+
+for (const [plan, recipient, kills, place] of [
+  ['Help Alira', 'Alira', ['Kraityn', 'Oak'], 'Western Forest'],
+  ['Help Kraityn', 'Kraityn', ['Oak', 'Alira'], 'Broken Bridge'],
+  ['Help Oak', 'Oak', ['Alira', 'Kraityn'], 'Wetlands'],
+  ['Kill all three', 'Eramir', ['Oak', 'Kraityn', 'Alira'], 'The Forest Encampment'],
+]) {
+  test('Apex hand-in stays complete after reload for ' + recipient, async ({ page }) => {
+    await page.goto('/#/tools/poe1')
+    const tab = page.locator('.poe-acts button').nth(1)
+    const act = page.locator('.poe-act').nth(1)
+    await tab.click()
+    await act.getByRole('radio', { name: new RegExp(plan) }).check()
+    for (const name of kills) await act.getByRole('checkbox', { name: 'Kill ' + name }).check()
+    const pin = act.locator('.poe-apex')
+    await expect(pin).toContainText(kills.length + '/' + kills.length + ' amulets')
+    await expect(act.locator('[data-recipient] .poe-place')).toHaveText(place)
+    await pin.click({ button: 'right' })
+    await expect(pin).toHaveAttribute('aria-pressed', 'true')
+    await expect(act.locator('.poe-choice-title')).toContainText('Apex received from ' + recipient)
+    await expect(page.locator('.poe-progress')).toContainText('1 / 44')
+    await page.reload()
+    await tab.click()
+    await expect(pin).toContainText('Apex received')
+    await expect(act.locator('[data-recipient]')).toHaveCount(0)
+    await expect(act.locator('.poe-choice-title')).not.toContainText('amulets')
+    for (const node of await act.locator('.poe-linked,.poe-apex').all()) {
+      await node.click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toContainText('Apex received from ' + recipient)
+      await expect(dialog).not.toContainText(/Collect the Apex|[Bb]ring both|Obtain the Apex/)
+      await page.keyboard.press('Escape')
+    }
+    await page.getByRole('button', { name: 'Walkthrough' }).click()
+    await expect(act.locator('.poe-step-reward').getByRole('checkbox', { name: 'Apex received' })).toBeChecked()
+    await expect(act.locator('.poe-steps')).not.toContainText('Collect the Apex')
+    await act.locator('.poe-step-reward').getByRole('checkbox', { name: 'Apex received' }).uncheck()
+    await expect(page.locator('.poe-progress')).toContainText('0 / 44')
+    await page.getByRole('button', { name: 'Map', exact: true }).click()
+    await expect(pin).toHaveAttribute('aria-pressed', 'false')
+  })
+}
+
+test('returning players can hide optional services and restore their checks in both views', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/tools/poe1')
+  const filter = page.getByRole('checkbox', { name: 'Hideout stops' })
+  const progress = page.locator('.poe-progress')
+  await page.locator('.poe-acts button').nth(1).click()
+  const first = page.getByRole('button', { name: /Helena · Safe and Sound/ })
+  await expect(first).toContainText('Optional · first hideout')
+  await first.click({ button: 'right' })
+  await expect(progress).toContainText('1 / 44')
+  await filter.uncheck()
+  await expect(progress).toContainText('0 / 41')
+  await expect(page.locator('.poe-pin')).toHaveCount(41)
+  await page.reload()
+  await expect(filter).not.toBeChecked()
+  await page.getByRole('button', { name: 'Walkthrough' }).click()
+  await expect(page.locator('.poe-step-reward')).toHaveCount(41)
+  await expect(page.locator('.poe-steps [data-kind=Story] input')).toHaveCount(0)
+  await expect(page.locator('.poe-steps [data-kind=Optional] input')).toHaveCount(0)
+  await expect(page.locator('.poe-steps')).toHaveCount(10)
+  await expect(page.locator('.poe-steps h3:empty')).toHaveCount(0)
+  await expect(page.locator('.poe-steps p:empty')).toHaveCount(0)
+  expect(await page.locator('.poe-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.locator('.poe-step-reward input').first().check()
+  await expect(progress).toContainText('1 / 41')
+  await filter.check()
+  await expect(progress).toContainText('2 / 44')
+  await expect(page.locator('.poe-steps [data-kind=Optional] input')).toHaveCount(3)
+  await page.getByRole('button', { name: 'Map', exact: true }).click()
+  await expect(first).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.poe-pin.complete')).toHaveCount(2)
 })

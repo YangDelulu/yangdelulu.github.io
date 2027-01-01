@@ -10,18 +10,20 @@ export type Stop = {
   task: string
   source?: string
   msq?: string
+  utility?: boolean
   ascendancy?: { opens: string, after: string, reason: string }
   kind?: 'Crafting' | 'Trial' | 'Check' | 'Spirit'
 }
 export type Decision = {
   id: string
   at: string
+  position: [number, number]
   completion: string
   title: string
   prompt: string
   summary: string
   locations: Record<string, { name: string, via: string }>
-  options: { key: string, action: string, reward: string, turnIn: string }[]
+  options: { key: string, action: string, reward: string, recipient: string, destination: string, handIn: string }[]
 }
 export type Act = {
   gates: Record<string, string>
